@@ -1,6 +1,6 @@
-import {SecuritiesTable} from "@/app/(dashboard)/explore/components/SecuritiesTable";
-import {getSecurities} from "@/lib/api/security/security";
-import {getMetrics} from "@/lib/api/metric/metric";
+import {SecuritiesTable} from "@/components/dashboard/securities-table";
+import {getSecurities} from "@/lib/api/security";
+import {getMetrics} from "@/lib/api/metric";
 
 export default async function Page() {
   const securities = await getSecurities()

@@ -1,10 +1,10 @@
 import {SidebarInset, SidebarProvider, SidebarTrigger} from "@/components/ui/sidebar";
-import {AppSidebar} from "./components/AppSidebar";
+import {AppSidebar} from "@/components/dashboard/app-sidebar";
 import {Separator} from "@/components/ui/separator";
-import {getUser} from "@/lib/api/me/me";
-import {getPortfolios} from "@/lib/api/porfolio/portfolio";
-import {getUniverses} from "@/lib/api/universe/universe";
-import {getStrategies} from "@/lib/api/strategy/strategy";
+import {getUser} from "@/lib/api/me";
+import {getPortfolios} from "@/lib/api/portfolio";
+import {getUniverses} from "@/lib/api/universe";
+import {getStrategies} from "@/lib/api/strategy";
 
 export default async function DashboardLayout({children}: Readonly<{ children: React.ReactNode; }>) {
   const user = await getUser()
