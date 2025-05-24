@@ -1,0 +1,76 @@
+import {
+  Table as ReactTable,
+  ColumnDef,
+  flexRender,
+} from "@tanstack/react-table";
+import * as React from "react";
+import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table";
+import {SortableContext, verticalListSortingStrategy} from "@dnd-kit/sortable";
+import {TablePagination} from "@/components/TablePagination";
+import {useMemo} from "react";
+import {UniqueIdentifier} from "@dnd-kit/core";
+
+type BaseEntity = {
+  id: UniqueIdentifier;
+};
+
+type DataTableProps<TData extends BaseEntity> = {
+  data: TData[]
+  table: ReactTable<TData>
+  columns: ColumnDef<TData>[]
+};
+
+export function DataTable<TData extends BaseEntity>({ data, table, columns }: DataTableProps<TData>): JSX.Element {
+  const dataIds = useMemo<UniqueIdentifier[]>(
+    () => data.map((item) => item.id ?? "unknown-id"),
+    [data]
+  );
+
+  return (
+    <>
+      <div className="overflow-auto border rounded-lg flex-1 min-h-0">
+        <Table>
+          <TableHeader className="bg-muted sticky top-0 z-10">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id} colSpan={header.colSpan}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody className="**:data-[slot=table-cell]:first:w-8">
+            {table.getRowModel().rows?.length ? (
+              <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
+                {table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                    className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </SortableContext>
+            ) : (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="h-24 text-center">
+                  No results.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+      <TablePagination table={table} />
+    </>
+  );
+}
