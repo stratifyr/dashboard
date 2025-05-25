@@ -38,8 +38,8 @@ export function PortfolioForm({ universes, strategies }: PortfolioFormProps) {
       universeId: 0,
       strategyId: 0,
       rebalanceInterval: 2,
-      cash: 500000,
       noOfHoldings: 20,
+      initialInvestment: 500000,
     }
   })
 
@@ -123,10 +123,10 @@ export function PortfolioForm({ universes, strategies }: PortfolioFormProps) {
         />
         <FormField
           control={form.control}
-          name="cash"
+          name="initialInvestment"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Cash (₹)</FormLabel>
+              <FormLabel>Investment (₹)</FormLabel>
               <FormControl>
                 <CurrencyInput
                   placeholder="5,00,000"

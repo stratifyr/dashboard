@@ -8,10 +8,12 @@ export type Portfolio = {
   name: string
   rebalanceInterval: number
   noOfHoldings: number
-  cash: string
-  invested: string
-  marketValue: string
-  pl: string
+  initialInvestment: string
+  cashFlows: string
+  cashBalance: string
+  holdingsInvestedAmount: string
+  holdingsMarketValue: string
+  profitLoss: string
   createdAt: string
   updatedAt: string
   universe: {
@@ -24,54 +26,56 @@ export type Portfolio = {
       id: number
       metricId: number
       name: string
-      type: string
+      type: "SMA" | "EMA" | "RSI" | "ROC" | "VMA" | "ATR"
       period: number
       indicator: "Trend" | "Momentum" | "Volume" | "Volatility"
       weight: string
     }[]
   }
-  portfolioSecurities: {
-    id: number
-    securityId: number
-    isin: string
-    symbol: string
-    industry: string
-    name: string
-    image: string
-    quantity: number
-    averagePrice: string
-    ltp: string
-    fixedAllocation: string
-    idealAllocation: string
-    currentAllocation: string
-    invested: string
-    marketValue: string
-    profitLoss: string
-    zScore: string
-    zRank: number
-    marketData: {
-      date: string
-      open: string
-      close: string
-      high: string
-      low: string
-      volume: bigint
-      metrics: {
-        name: string
-        type: string
-        weight: string
-        value: string
-        normalizedValue: string
-        zNormalizedValue: string
-      }[]
-    }
-    suggestions: {
-      type: "BUY" | "REPLACE"
-      securityId: number
-      symbol: string
-      quantity: number
-      ltp: string
+  portfolioSecurities: PortfolioSecurity[]
+}
+
+export type PortfolioSecurity = {
+  id: number
+  securityId: number
+  isin: string
+  symbol: string
+  industry: string
+  name: string
+  image: string
+  quantity: number
+  averagePrice: string
+  ltp: string
+  fixedAllocation: string
+  idealAllocation: string
+  currentAllocation: string
+  invested: string
+  marketValue: string
+  profitLoss: string
+  zScore: string
+  zRank: number
+  marketData: {
+    date: string
+    open: string
+    close: string
+    high: string
+    low: string
+    volume: number
+    metrics: {
+      name: string
+      type: string
+      weight: string
+      value: string
+      normalizedValue: string
+      zNormalizedValue: string
     }[]
+  }
+  suggestions: {
+    type: "BUY" | "REPLACE"
+    securityId: number
+    symbol: string
+    quantity: number
+    ltp: string
   }[]
 }
 
@@ -80,8 +84,8 @@ export type PortfolioCreate = {
   universeId: number
   strategyId: number
   rebalanceInterval: number
-  cash: number
   noOfHoldings: number
+  initialInvestment: number
 }
 
 export const PortfolioCreateSchema = z.object({
@@ -94,9 +98,9 @@ export const PortfolioCreateSchema = z.object({
   rebalanceInterval: z.number()
     .min(2, { message: "Must be greater than 1 (T+1 settlement)." })
     .max(365, { message: "Choose a value lesser than 365" }),
-  cash: z.number()
-    .positive({ message: "Cash must be a positive number." }),
   noOfHoldings: z.number()
     .min(1, { message: "Portfolio should have at least one stock." })
     .max(500, { message: "Portfolio should not have more than 500 stocks." }),
+  initialInvestment: z.number()
+    .positive({ message: "Initial investment must be a positive number." }),
 });

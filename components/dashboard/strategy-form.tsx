@@ -8,8 +8,7 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {useForm} from "react-hook-form";
 import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
 import * as React from "react";
-import {Label} from "@/components/ui/label";
-import {CircleCheck, X} from "lucide-react";
+import {CircleCheck, Plus, X} from "lucide-react";
 import {Metric} from "@/lib/types/metric";
 import {createStrategy} from "@/lib/actions/strategy";
 import {StrategyCreateSchema} from "@/lib/types/strategy";
@@ -83,9 +82,11 @@ export function StrategyForm({ metrics, onSuccess }: StrategyFormProps) {
             <FormItem>
               <FormLabel>Formula</FormLabel>
               <FormControl>
-                <div>
-                  {strategyMetrics.map((metric, index) => (
-                    <div key={metric.metricId} className="flex-col justify-items-center">
+                <div className="flex flex-1 flex-col max-h-[calc(100vh-220px)] overflow-y-auto mb-2">
+                  {strategyMetrics.map((metric, index) => {
+                    const [name, sub] = (selectedMetrics.find((m) => m.id === metric.metricId)?.name || "").split("_");
+                    return (
+                      <div key={metric.metricId} className="flex-col justify-items-center">
                       <div className="flex flex-row gap-2 items-center">
                         <Input
                           className="max-w-[4rem]"
@@ -94,8 +95,9 @@ export function StrategyForm({ metrics, onSuccess }: StrategyFormProps) {
                           value={metric.weight.toFixed(2)}
                           onChange={(e) => handleWeightChange(index, parseFloat(e.target.value))}
                         />
-                        <div className="flex flex-row gap-1 w-[90px] justify-between">
-                          <Label>{selectedMetrics.find((m) => m.id === metric.metricId)?.name}</Label>
+                        <div className="flex flex-row gap-2 w-[120px] justify-between">
+                          <span> % </span>
+                          <span>{name}<sub>{sub}</sub></span>
                           <Button
                             variant="secondary"
                             className="size-5"
@@ -106,8 +108,9 @@ export function StrategyForm({ metrics, onSuccess }: StrategyFormProps) {
                           </Button>
                         </div>
                       </div>
+                      {index != (strategyMetrics.length-1) && <Plus className="m-1 text-muted-foreground"/> }
                     </div>
-                  ))}
+                  )})}
                 </div>
               </FormControl>
               <FormMessage />

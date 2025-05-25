@@ -70,7 +70,9 @@ export function DataTable<TData extends BaseEntity>({ data, table, columns }: Da
           </TableBody>
         </Table>
       </div>
-      <TablePagination table={table} />
+      <div className="sticky bottom-0 pb-2">
+        <TablePagination table={table} />
+      </div>
     </>
   );
 }

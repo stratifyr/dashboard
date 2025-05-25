@@ -16,8 +16,8 @@ export async function createPortfolio(prevState: FormState, formData: FormData):
     universeId: Number(formData.get("universeId")),
     strategyId: Number(formData.get("strategyId")),
     rebalanceInterval: Number(formData.get("rebalanceInterval")),
-    cash: Number(formData.get("cash")),
     noOfHoldings: Number(formData.get("noOfHoldings")),
+    initialInvestment: Number(formData.get("initialInvestment")),
   });
 
   if (!parsed.success) {

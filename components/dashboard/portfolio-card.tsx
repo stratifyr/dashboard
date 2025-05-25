@@ -1,0 +1,198 @@
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {Portfolio} from "@/lib/types/portfolio";
+import {Label} from "@/components/ui/label";
+import {Box, Droplet, EllipsisVertical, Gauge, Globe, RotateCw, TrendingUp, TrendingUpDown} from "lucide-react";
+import {Badge} from "@/components/ui/badge";
+import * as React from "react";
+import {Button} from "@/components/ui/button";
+import {asINR, formattedDuration} from "@/lib/utils";
+
+export default function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {
+  return (
+    <div className="relative">
+      <Card className="p-2 rounded-md">
+        <Button
+          variant="ghost"
+          className="p-0 w-6 h-6 flex items-center justify-center text-xs absolute top-2 right-2"
+        >
+          <EllipsisVertical size={14} />
+        </Button>
+
+        <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
+          <InfoBlock portfolio={portfolio} />
+          <div className="flex flex-wrap gap-3 md:gap-5 w-full justify-center items-center">
+            <InvestmentBlock portfolio={portfolio} />
+            <ValueBlock portfolio={portfolio} />
+            <PLBlock portfolio={portfolio} />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function InfoBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <h2 className="text-base md:text-lg font-semibold truncate">{portfolio.name}</h2>
+        <Badge variant="outline" className="text-xs flex items-center gap-1">
+          <Box size={12} /> {portfolio.noOfHoldings} Stocks
+        </Badge>
+        <Badge variant="outline" className="text-xs flex items-center gap-1">
+          <RotateCw size={12} /> {portfolio.rebalanceInterval}
+        </Badge>
+      </div>
+      <div className="text-xs text-muted-foreground flex flex-row gap-5">
+        <div className="flex items-center gap-2">
+          <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
+            {portfolio.universe.name} | {portfolio.strategy.name} | {formattedDuration(portfolio.createdAt)}
+          </Label>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatBlock({
+                     title,
+                     value,
+                     percentage,
+                     color,
+                     details,
+                   }: {
+  title: string;
+  value: string;
+  percentage?: number;
+  color?: "green" | "red" | "default";
+  details: {
+    label: string;
+    value?: string;
+    percentage?: number;
+    color?: "green" | "red" | "default";
+  }[];
+}): JSX.Element {
+
+  const colorClass = color === "green" ? "text-green-700" : color === "red" ? "text-red-700" : "";
+
+  return (
+    <div className="flex-1 min-w-[120px] max-w-[260px] flex flex-col items-center text-center border-t md:border-t-0 p-1">
+      <Label className="text-xs text-muted-foreground p-0">{title}</Label>
+      <span className={`text-2xl font-bold ${colorClass} whitespace-nowrap`}>
+        {value}
+        {percentage != undefined && (percentage > 0 ?
+          <span className="text-lg font-bold"> (+{percentage}%)</span> :
+          <span className="text-lg font-bold"> ({percentage}%)</span>
+        )}
+      </span>
+      <div className="w-full md:h-[1px] bg-gray-200 my-1" />
+      <div className="text-xs text-muted-foreground w-full space-y-1 flex flex-col hidden sm:flex">
+      {details.map((detail, idx) => {
+          const colorClass =
+            detail.color === "green"
+              ? "text-green-700"
+              : detail.color === "red"
+                ? "text-red-700"
+                : "";
+
+          return (
+            <div key={idx} className="flex justify-between items-center w-full">
+              <span className="flex-1 text-left whitespace-nowrap truncate">{detail.label}:</span>
+              {detail.value !== undefined &&
+                <span className={`flex-[1.2] whitespace-nowrap font-semibold text-right ${colorClass}`}>{detail.value}</span>}
+              {detail.percentage !== undefined && (
+                <span className={`w-[40px] whitespace-nowrap font-semibold text-right ${colorClass}`}>
+                  {detail.value ? ` (${detail.percentage}%)` : `${detail.percentage>0 && `+`}${detail.percentage}%`}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function InvestmentBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
+  const totalInvestment = Number(portfolio.holdingsInvestedAmount) + Number(portfolio.cashBalance)
+  const netCashFlow = Number(portfolio.cashFlows) + Number(portfolio.initialInvestment)
+  const compounded = totalInvestment - netCashFlow
+  const netCashFlowPercentage = Math.round(netCashFlow/totalInvestment*100)
+  const compoundedPercentage = 100-netCashFlowPercentage
+
+  return (
+    <StatBlock
+      title="Investment"
+      value={`₹${asINR(totalInvestment)}`}
+      details={[
+        {
+          label: "Cash Flows",
+          value: `₹${asINR(netCashFlow)}`,
+          percentage: netCashFlowPercentage,
+        },
+        {
+          label: "Re-Invested",
+          value: `₹${asINR(compounded)}`,
+          percentage: compoundedPercentage,
+          color: compounded > 0 ? "green" : compounded < 0 ? "red" : "default"
+        },
+      ]}
+    />
+  );
+}
+
+function ValueBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
+  const holdingsValue = Number(portfolio.holdingsMarketValue)
+  const cash = Number(portfolio.cashBalance)
+  const totalValue = holdingsValue + cash
+  const holdingsPercentage = Math.round(holdingsValue/totalValue*100)
+  const cashPercentage = 100-holdingsPercentage
+
+  return (
+    <StatBlock
+      title="Present Value"
+      value={`₹${asINR(Number(portfolio.holdingsMarketValue) + Number(portfolio.cashBalance))}`}
+      details={[
+        {
+          label: "Holdings",
+          value: `₹${asINR(holdingsValue)}`,
+          percentage: holdingsPercentage,
+        },
+        {
+          label: "Cash",
+          value: `₹${asINR(cash)}`,
+          percentage: cashPercentage,
+        },
+      ]}
+    />
+  );
+}
+
+function PLBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
+  const profitLoss = Number(portfolio.profitLoss)
+  const totalInvested = Number(portfolio.holdingsInvestedAmount) + Number(portfolio.cashBalance)
+  const plPercentage = Math.round(profitLoss/totalInvested*100)
+  const totalInFlow = Number(portfolio.cashFlows) + Number(portfolio.initialInvestment)
+  const abrPercentage = Math.round(profitLoss/totalInFlow*100)
+
+  return (
+    <StatBlock
+      title="P&L"
+      value={`₹${asINR(Number(profitLoss))}`}
+      percentage={plPercentage}
+      color={plPercentage > 0 ? "green" : plPercentage < 0 ? "red" : "default"}
+      details={[
+        {
+          label: "Absolute Return (ABR)",
+          percentage: abrPercentage,
+          color: abrPercentage > 0 ? "green" : abrPercentage < 0 ? "red" : "default"
+        },
+        {
+          label: "Extended Internal Rate of Return (XIRR)",
+          percentage: plPercentage,
+          color: plPercentage > 0 ? "green" : plPercentage < 0 ? "red" : "default"
+        },
+      ]}
+    />
+  );
+}

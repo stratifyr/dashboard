@@ -31,8 +31,7 @@ export const StrategyCreateSchema = z.object({
     })
   ).refine(metrics => {
     const total = metrics.reduce((acc, m) => acc + m.weight, 0);
-    console.log("Sum of weights:", total);
-    return Math.ceil(total) === 100;
+    return Math.round(total) === 100;
   }, {
     message: "Weights must sum to 100",
     path: ["strategyMetrics"]
