@@ -6,6 +6,7 @@ import {Badge} from "@/components/ui/badge";
 import * as React from "react";
 import {Button} from "@/components/ui/button";
 import {asINR, formattedDuration} from "@/lib/utils";
+import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from "@/components/ui/accordion";
 
 export default function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {
   return (
@@ -20,8 +21,10 @@ export default function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {
 
         <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
           <InfoBlock portfolio={portfolio} />
-          <div className="flex flex-wrap gap-3 md:gap-5 w-full justify-center items-center">
-            <InvestmentBlock portfolio={portfolio} />
+          <div className="flex flex-row sm:flex-row gap-2 md:gap-5 w-full justify-center">
+            <div className="hidden md:block">
+              <InvestmentBlock portfolio={portfolio} />
+            </div>
             <ValueBlock portfolio={portfolio} />
             <PLBlock portfolio={portfolio} />
           </div>
@@ -76,39 +79,98 @@ function StatBlock({
   const colorClass = color === "green" ? "text-green-700" : color === "red" ? "text-red-700" : "";
 
   return (
-    <div className="flex-1 min-w-[120px] max-w-[260px] flex flex-col items-center text-center border-t md:border-t-0 p-1">
-      <Label className="text-xs text-muted-foreground p-0">{title}</Label>
-      <span className={`text-2xl font-bold ${colorClass} whitespace-nowrap`}>
-        {value}
-        {percentage != undefined && (percentage > 0 ?
-          <span className="text-lg font-bold"> (+{percentage}%)</span> :
-          <span className="text-lg font-bold"> ({percentage}%)</span>
-        )}
-      </span>
-      <div className="w-full md:h-[1px] bg-gray-200 my-1" />
-      <div className="text-xs text-muted-foreground w-full space-y-1 flex flex-col hidden sm:flex">
-      {details.map((detail, idx) => {
-          const colorClass =
-            detail.color === "green"
-              ? "text-green-700"
-              : detail.color === "red"
-                ? "text-red-700"
-                : "";
-
-          return (
-            <div key={idx} className="flex justify-between items-center w-full">
-              <span className="flex-1 text-left whitespace-nowrap truncate">{detail.label}:</span>
-              {detail.value !== undefined &&
-                <span className={`flex-[1.2] whitespace-nowrap font-semibold text-right ${colorClass}`}>{detail.value}</span>}
-              {detail.percentage !== undefined && (
-                <span className={`w-[40px] whitespace-nowrap font-semibold text-right ${colorClass}`}>
-                  {detail.value ? ` (${detail.percentage}%)` : `${detail.percentage>0 && `+`}${detail.percentage}%`}
+    <div className="p-0">
+      {/* Hidden Accordion for small screens */}
+      <div className="block sm:hidden">
+        <div className="min-w-[50px] max-w-[275px] flex flex-col items-center text-center p-1 overflow-hidden">
+          <Label className="text-xs text-muted-foreground p-0 truncate">{title}</Label>
+          <span
+            className={`text-lg sm:text-2xl font-bold ${colorClass} whitespace-nowrap`}
+          >
+            {value}
+            {percentage !== undefined &&
+              (percentage > 0 ? (
+                <span className="text-sm sm:text-lg font-bold whitespace-nowrap">
+              (+{percentage}%)
                 </span>
-              )}
-            </div>
-          );
-        })}
+              ) : (
+                <span className="text-sm sm:text-lg font-bold whitespace-nowrap">
+                  ({percentage}%)
+                </span>
+              ))}
+          </span>
+        </div>
       </div>
+
+      {/* Accordion for larger screens */}
+      <Accordion type="single" collapsible className="hidden sm:block p-0">
+        <AccordionItem value="item-1" className="flex flex-wrap">
+          <AccordionTrigger className="p-0">
+            <div className="min-w-[50px] sm:min-w-[150px] max-w-[275px] flex flex-col items-center text-center p-1 overflow-hidden">
+              <Label className="text-xs text-muted-foreground p-0 truncate">
+                {title}
+              </Label>
+              <span
+                className={`text-lg sm:text-2xl font-bold ${colorClass} whitespace-nowrap`}
+              >
+            {value}
+                {percentage !== undefined &&
+                  (percentage > 0 ? (
+                    <span className="text-sm sm:text-lg font-bold whitespace-nowrap">
+                  (+{percentage}%)
+                </span>
+                  ) : (
+                    <span className="text-sm sm:text-lg font-bold whitespace-nowrap">
+                  ({percentage}%)
+                </span>
+                  ))}
+          </span>
+            </div>
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="text-xs text-muted-foreground w-full space-y-1 flex flex-col flex p-1">
+              {details.map((detail, idx) => {
+                const colorClass =
+                  detail.color === "green"
+                    ? "text-green-700"
+                    : detail.color === "red"
+                      ? "text-red-700"
+                      : "";
+
+                return (
+                  <div
+                    key={idx}
+                    className="flex justify-between items-center w-full"
+                  >
+                <span className="text-left whitespace-nowrap pr-2">
+                  {detail.label}:
+                </span>
+                    <div className="flex items-center space-x-1">
+                      {detail.value !== undefined && (
+                        <span
+                          className={`whitespace-nowrap font-semibold text-right ${colorClass}`}
+                        >
+                      {detail.value}
+                    </span>
+                      )}
+                      {detail.percentage !== undefined && (
+                        <span
+                          className={`whitespace-nowrap font-semibold text-right ${colorClass}`}
+                          style={{ width: "40px", textAlign: "right" }}
+                        >
+                      {detail.value
+                        ? `(${detail.percentage}%)`
+                        : `${detail.percentage > 0 ? `+${detail.percentage}%` : `${detail.percentage}%`}`}
+                    </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </div>
   );
 }
@@ -134,7 +196,6 @@ function InvestmentBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
           label: "Re-Invested",
           value: `₹${asINR(compounded)}`,
           percentage: compoundedPercentage,
-          color: compounded > 0 ? "green" : compounded < 0 ? "red" : "default"
         },
       ]}
     />
@@ -183,12 +244,12 @@ function PLBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
       color={plPercentage > 0 ? "green" : plPercentage < 0 ? "red" : "default"}
       details={[
         {
-          label: "Absolute Return (ABR)",
+          label: "ABR",
           percentage: abrPercentage,
           color: abrPercentage > 0 ? "green" : abrPercentage < 0 ? "red" : "default"
         },
         {
-          label: "Extended Internal Rate of Return (XIRR)",
+          label: "XIRR",
           percentage: plPercentage,
           color: plPercentage > 0 ? "green" : plPercentage < 0 ? "red" : "default"
         },
