@@ -2,11 +2,7 @@
 
 import {postStrategy} from "@/lib/api/strategy";
 import {StrategyCreateSchema} from "@/lib/types/strategy";
-
-export type FormState = {
-  success?: boolean;
-  message?: string;
-} | undefined;
+import {FormState} from "@/lib/types/form-state";
 
 export async function createStrategy(prevState: FormState, formData: FormData): Promise<FormState> {
   const strategyMetricsRaw = formData.getAll("strategyMetrics");

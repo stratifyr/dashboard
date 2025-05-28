@@ -26,7 +26,7 @@ export async function login(prevState: FormState, formData: FormData): Promise<F
   }
 
   const { username, password } = parsed.data
-  let portfolios: Portfolio[] = []
+  let portfolios: Portfolio[] | null = []
 
   try {
     const token = await loginWithCredentials(username, password)
@@ -49,9 +49,13 @@ export async function login(prevState: FormState, formData: FormData): Promise<F
   }
 
 
-  portfolios.length == 0
-    ? redirect("/explore/securities")
-    : redirect(`/portfolios/${portfolios[0].id}/holdings`)
+  if (portfolios) {
+    portfolios?.length > 0
+      ? redirect("/explore/securities")
+      : redirect(`/portfolios/${portfolios[0].id}/holdings`)
+  }
+
+  redirect("/explore/securities")
 }
 
 export async function logout() {

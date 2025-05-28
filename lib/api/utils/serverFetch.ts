@@ -1,10 +1,10 @@
 import {cookies} from 'next/headers';
-import {redirect} from 'next/navigation';
+import {notFound, redirect} from 'next/navigation';
 
 export async function serverFetch<T>(
   path: string,
   options: Omit<RequestInit, 'headers'> & { headers?: HeadersInit } = {}
-): Promise<T> {
+): Promise<T|null> {
   const cookieStore = await cookies();
   const token = cookieStore.get('token')?.value;
 
@@ -24,6 +24,10 @@ export async function serverFetch<T>(
     redirect('/login')
   }
 
+  if (resp.status == 404 ) {
+    notFound()
+  }
+
   if (!resp.ok) {
     let errorMessage = `something went wrong!`
     try {
@@ -35,6 +39,10 @@ export async function serverFetch<T>(
       // ignore parse errors
     }
     throw new Error(errorMessage)
+  }
+
+  if (resp.status == 204) {
+    return null
   }
 
   const res = await resp.json()

@@ -1,3 +1,5 @@
+"use client"
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {Portfolio} from "@/lib/types/portfolio";
 import {Label} from "@/components/ui/label";
@@ -7,29 +9,87 @@ import * as React from "react";
 import {Button} from "@/components/ui/button";
 import {asINR, formattedDuration} from "@/lib/utils";
 import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from "@/components/ui/accordion";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
+import {useState} from "react";
+import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
+import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
+import {AddFundsForm} from "@/components/dashboard/add-funds-form";
+import {WithdrawFundsForm} from "@/components/dashboard/withdraw-funds-form";
+import {DeletePortfolioForm} from "@/components/dashboard/delete-portfolio-form";
 
 export default function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {
-  return (
-    <div className="relative">
-      <Card className="p-2 rounded-md">
-        <Button
-          variant="ghost"
-          className="p-0 w-6 h-6 flex items-center justify-center text-xs absolute top-2 right-2"
-        >
-          <EllipsisVertical size={14} />
-        </Button>
+  const [addFundsDialogOpen, setAddFundsDialogOpen] = useState(false);
+  const [withdrawFundsDialogOpen, setWithdrawFundsDialogOpen] = useState(false);
+  const [deletePortfolioDialogOpen, setDeletePortfolioDialogOpen] = useState(false);
 
-        <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
-          <InfoBlock portfolio={portfolio} />
-          <div className="flex flex-row sm:flex-row gap-2 md:gap-5 w-full justify-center">
-            <div className="hidden md:block">
-              <InvestmentBlock portfolio={portfolio} />
+  return (
+    <div>
+      <div className="relative">
+        <Card className="p-2 rounded-md">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="p-0 w-6 h-6 flex items-center justify-center text-xs absolute top-2 right-2"
+              >
+                <EllipsisVertical size={14} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={()=>setAddFundsDialogOpen(true)}>
+                Add Funds
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={()=>setWithdrawFundsDialogOpen(true)}>
+                Withdraw Funds
+              </DropdownMenuItem>
+              <DropdownMenuSeparator/>
+              <DropdownMenuItem variant="destructive" onClick={()=>setDeletePortfolioDialogOpen(true)}>
+                Delete Portfolio
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
+            <InfoBlock portfolio={portfolio} />
+            <div className="flex flex-row sm:flex-row gap-2 md:gap-5 w-full justify-center">
+              <div className="hidden md:block">
+                <InvestmentBlock portfolio={portfolio} />
+              </div>
+              <ValueBlock portfolio={portfolio} />
+              <PLBlock portfolio={portfolio} />
             </div>
-            <ValueBlock portfolio={portfolio} />
-            <PLBlock portfolio={portfolio} />
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
+      <Dialog open={addFundsDialogOpen} onOpenChange={setAddFundsDialogOpen}>
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+          <DialogHeader>
+            <DialogTitle>Add Funds</DialogTitle>
+          </DialogHeader>
+          <AddFundsForm portfolio={portfolio} onSuccess={()=>setAddFundsDialogOpen(false)}/>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={withdrawFundsDialogOpen} onOpenChange={setWithdrawFundsDialogOpen}>
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+          <DialogHeader>
+            <DialogTitle>Withdraw Funds</DialogTitle>
+          </DialogHeader>
+          <WithdrawFundsForm portfolio={portfolio} onSuccess={()=>setWithdrawFundsDialogOpen(false)}/>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={deletePortfolioDialogOpen} onOpenChange={setDeletePortfolioDialogOpen}>
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+          <DialogHeader>
+            <DialogTitle>Are you sure?</DialogTitle>
+          </DialogHeader>
+          <DeletePortfolioForm portfolio={portfolio} onSuccess={()=>setDeletePortfolioDialogOpen(false)}/>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

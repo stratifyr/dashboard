@@ -104,3 +104,48 @@ export const PortfolioCreateSchema = z.object({
   initialInvestment: z.number()
     .positive({ message: "Initial investment must be a positive number." }),
 });
+
+export type PortfolioUpdate = {
+  name?: string
+  universeId?: number
+  strategyId?: number
+  rebalanceInterval?: number
+  addFunds?: number
+  withdrawFunds?: number
+}
+
+export const PortfolioUpdateSchema = (cashBalance: number) => z
+  .object({
+    name: z.string()
+      .min(3, { message: "Name must be at least 3 characters." })
+      .optional(),
+    universeId: z.number()
+      .min(1, { message: "Please select a valid universe." })
+      .optional(),
+    strategyId: z.number()
+      .min(1, { message: "Please select a valid strategy." })
+      .optional(),
+    rebalanceInterval: z.number()
+      .min(2, { message: "Must be greater than 1 (T+1 settlement)." })
+      .max(365, { message: "Choose a value less than 365." })
+      .optional(),
+    addFunds: z.number()
+      .positive({ message: "Fund addition must be a positive value." })
+      .optional(),
+    withdrawFunds: z.number()
+      .positive({ message: "Withdrawal must be a positive amount." })
+      .max(cashBalance, { message: "Insufficient cash balance." })
+      .optional(),
+  })
+  .refine(
+    (data) =>
+      data.name ||
+      data.universeId ||
+      data.strategyId ||
+      data.rebalanceInterval ||
+      data.addFunds ||
+      data.withdrawFunds,
+    {
+      message: "No updates detected.",
+    }
+  );

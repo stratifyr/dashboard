@@ -2,11 +2,7 @@
 
 import {postUniverse} from "@/lib/api/universe";
 import {UniverseCreateSchema} from "@/lib/types/universe";
-
-export type FormState = {
-  success?: boolean;
-  message?: string;
-} | undefined;
+import {FormState} from "@/lib/types/form-state";
 
 export async function createUniverse(prevState: FormState, formData: FormData): Promise<FormState> {
   const securityIdsRaw = formData.getAll("securityIds")
