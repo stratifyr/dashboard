@@ -7,7 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function asINR(value: number): string {
-  return value.toLocaleString("en-IN");
+  return value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 }
 
 export function formatVolume(value: number): string {

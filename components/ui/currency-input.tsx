@@ -3,36 +3,42 @@ import * as React from "react";
 import {Input} from "@/components/ui/input";
 import {asINR} from "@/lib/utils";
 
-export function CurrencyInput({ placeholder, field }: { placeholder: string, field: any }): JSX.Element {
-  const [displayValue, setDisplayValue] = useState(() => asINR(field.value || 0))
+export function CurrencyInput({ placeholder, field }: { placeholder: string; field: any }): JSX.Element {
+  const [displayValue, setDisplayValue] = useState(() => asINR(field.value || 0));
 
   useEffect(() => {
-    setDisplayValue(asINR(field.value || 0))
-  }, [field.value])
+    setDisplayValue(asINR(field.value || 0));
+  }, [field.value]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const rawValue = e.target.value.replace(/,/g, "")
-    const numericValue = parseInt(rawValue) || 0
+    const rawValue = e.target.value;
+    const numericValue = parseFloat(rawValue.replace(/,/g, "")) || 0;
 
-    setDisplayValue(asINR(numericValue))
+    // Update the display value as the user types
+    setDisplayValue(rawValue);
 
-    field.onChange(numericValue)
-  }
+    // Only update the field when the input is a valid number
+    if (!isNaN(numericValue)) {
+      field.onChange(numericValue);
+    }
+  };
+
+  const handleBlur = () => {
+    const numericValue = parseFloat(displayValue.replace(/,/g, "")) || 0;
+    setDisplayValue(asINR(numericValue)); // Format the value on blur
+    field.onChange(numericValue);
+  };
 
   return (
     <>
       <Input
         value={displayValue}
         onChange={handleChange}
+        onBlur={handleBlur}
         placeholder={placeholder}
-        inputMode="numeric"
+        inputMode="decimal"
       />
-      <input
-        type="hidden"
-        name={field.name}
-        value={field.value ?? ""}
-        readOnly
-      />
+      <input type="hidden" name={field.name} value={field.value ?? ""} readOnly />
     </>
-  )
+  );
 }

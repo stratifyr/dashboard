@@ -23,7 +23,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
-  DropdownMenuContent,
+  DropdownMenuContent, DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
@@ -36,20 +36,22 @@ import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
 import {
   ArrowUpDown, Box,
   Droplet,
-  Gauge, LockIcon, Plus, RotateCw,
+  Gauge, LockIcon, MoreVerticalIcon, Plus, RotateCw,
   TrendingUp, TrendingUpDown, XIcon
 } from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 import {Metric} from "@/lib/types/metric";
 import {Security} from "@/lib/types/security";
 import {TableColumnSelect} from "@/components/TableColumnSelect";
-import {formatVolume} from "@/lib/utils";
+import {cn, formatVolume} from "@/lib/utils";
 import {DataTable} from "@/components/DataTable";
-import {Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger} from "@/components/ui/sheet";
-import {UniverseForm} from "@/components/dashboard/universe-form";
 import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
 import {Portfolio, PortfolioSecurity} from "@/lib/types/portfolio";
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from "@/components/ui/tooltip";
+import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
+import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
+import {AddFundsForm} from "@/components/dashboard/add-funds-form";
+import {AddUnitsForm} from "@/components/dashboard/add-units-form";
 
 export const metricColumns = (metrics: Metric[]): ColumnDef<PortfolioSecurity>[] =>
   metrics.map((metric) => ({
@@ -533,6 +535,63 @@ export function HoldingsTable({ portfolio }: { portfolio: Portfolio }) {
       enableSorting: true,
     },
     ...metricColumns(portfolio.strategy.metrics),
+    {
+      id: "actions",
+      cell: ({ row }) => {
+        const canAddUnits = Number(row.original.ltp) <= Number(portfolio.cashBalance)
+        const canSellUnits = row.original.quantity > 0
+        const hasSuggestions = row.original.suggestions && row.original.suggestions.length > 0 || false;
+        const hasBuySuggestion = row.original.suggestions && row.original.suggestions.some(s => s.type === "BUY")
+        const hasReplaceSuggestion = row.original.suggestions && row.original.suggestions.some(s => s.type === "REPLACE")
+
+        return (
+          <div >
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className={cn(
+                    "flex size-8 text-muted-foreground data-[state=open]:bg-muted",
+                    hasSuggestions &&
+                    "animate-pulse border text-yellow-500"
+                  )}
+                  size="icon"
+                >
+                  <MoreVerticalIcon />
+                  <span className="sr-only">Open menu</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" >
+                {canAddUnits && (
+                  <DropdownMenuItem
+                    className={hasBuySuggestion ? cn("animate-pulse bg-yellow-100"): ""}
+                    onSelect={()=>{
+                      setAddUnitsDialogOpen(true)
+                      setSelectedPortfolioSecurity(row.original)
+                    }}
+                  >
+                    Add Units
+                  </DropdownMenuItem>
+                )}
+                {canSellUnits && (
+                  <>
+                    <DropdownMenuItem>
+                      Sell Units
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className={hasReplaceSuggestion ? cn("animate-pulse bg-yellow-100"): ""}
+                    >
+                      Replace
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        );
+      },
+      enableHiding: false,
+    }
   ]
 
   const [sorting, setSorting] = useState<SortingState>([])
@@ -541,7 +600,9 @@ export function HoldingsTable({ portfolio }: { portfolio: Portfolio }) {
   const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 20})
   const hiddenColumns: VisibilityState = { isin: false, industry: false, volume: false }
   const [columnVisibility, setColumnVisibility] = useColumnVisibility("holdings", hiddenColumns);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [addUnitsDialogOpen, setAddUnitsDialogOpen] = useState(false);
+  const [selectedPortfolioSecurity, setSelectedPortfolioSecurity] = useState<PortfolioSecurity>(portfolio.portfolioSecurities[0]);
+
   const table = useReactTable({
     data: portfolio.portfolioSecurities,
     columns,
@@ -585,6 +646,14 @@ export function HoldingsTable({ portfolio }: { portfolio: Portfolio }) {
           </TabsContent>
         </div>
       </Tabs>
+      <Dialog open={addUnitsDialogOpen} onOpenChange={setAddUnitsDialogOpen}>
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+          <DialogHeader>
+            <DialogTitle>Add Units</DialogTitle>
+          </DialogHeader>
+          <AddUnitsForm portfolio={portfolio} portfolioSecurity={selectedPortfolioSecurity} onSuccess={()=>setAddUnitsDialogOpen(false)}/>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

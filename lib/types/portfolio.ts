@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {asINR} from "@/lib/utils";
 
 export type Portfolio = {
   id: number
@@ -70,13 +71,54 @@ export type PortfolioSecurity = {
       zNormalizedValue: string
     }[]
   }
-  suggestions: {
+  suggestions?: {
     type: "BUY" | "REPLACE"
     securityId: number
     symbol: string
     quantity: number
     ltp: string
   }[]
+}
+
+export type PortfolioUniverse = {
+  universeId: number
+  strategyId: number
+  userId: number
+  name: string
+  createdAt: string
+  updatedAt: string
+  universeSecurities: UniverseSecurity[]
+}
+
+export type UniverseSecurity = {
+  id: number
+  securityId: number
+  status: string
+  isin: string
+  symbol: string
+  industry: string
+  name: string
+  image: string
+  ltp: string
+  zScore: string
+  zRank: number
+  marketData: {
+    date: string
+    open: string
+    close: string
+    high: string
+    low: string
+    volume: number
+    metrics: {
+      id: number
+      name: string
+      type: string
+      weight: string
+      value: string
+      normalizedValue: string
+      zNormalizedValue: string
+    }[]
+  }
 }
 
 export type PortfolioCreate = {
@@ -149,3 +191,90 @@ export const PortfolioUpdateSchema = (cashBalance: number) => z
       message: "No updates detected.",
     }
   );
+
+export type PortfolioSecurityUpdate = {
+  replacementSecurityId?: number
+  fixedAllocation?: number
+  buyQty?: number
+  buyPrice?: number
+  sellQty?: number
+  sellPrice?: number
+  exitToCash?: boolean
+}
+
+export const PortfolioSecurityUpdateSchema = (
+  portfolioSecurity: PortfolioSecurity,
+  cashBalance: number,
+  action: "BUY" | "SELL" | "REPLACE",
+  replacementSecurity?: UniverseSecurity,
+  buyPrice?: number,
+  sellPrice?: number) => {
+
+  let minUnits: number = 1
+  let maxUnits: number
+  let closePrice: number = Number(portfolioSecurity.marketData.close)
+  let upperBound: number = Number(portfolioSecurity.ltp)*1.2
+  let lowerBound: number = Number(portfolioSecurity.ltp)*0.8
+
+  switch (action){
+    case "BUY":
+      maxUnits = Math.floor(cashBalance / Number(buyPrice || portfolioSecurity.ltp))
+      break
+    case "SELL":
+      maxUnits = portfolioSecurity.quantity
+      break
+    case "REPLACE":
+      minUnits = 1
+      maxUnits = Math.floor((cashBalance + Number(sellPrice || portfolioSecurity.ltp)) / Number(buyPrice || replacementSecurity?.ltp))
+      upperBound = Number(replacementSecurity?.ltp)*1.2
+      lowerBound = Number(replacementSecurity?.ltp)*0.8
+  }
+
+  return z.object({
+    replacementSecurityId: z.number()
+      .min(1, {message: "Please select a security."})
+      .optional(),
+    fixedAllocation: z.number()
+      .min(1, {message: "Allocation must be at-least 1 %"})
+      .max(100, {message: "Allocation cannot exceed 100 %"})
+      .optional(),
+    buyQty: z.number()
+      .min(1, { message: "Must be at least 1 unit" })
+      .max(maxUnits, { message: "Insufficient cash balance." })
+      .optional(),
+    buyPrice: z.number()
+      .positive({ message: "Should be a positive number." })
+      .refine((val) => val >= lowerBound && val <= upperBound, {
+        message: `Must be within ±20% of ₹${asINR(closePrice)}.`,
+      })
+      .optional(),
+    sellQty: z
+      .number()
+      .min(1, { message: "Must be at least 1 unit" })
+      .max(maxUnits, {
+        message: "Must be less than to the units currently held",
+      })
+      .optional(),
+    sellPrice: z
+      .number()
+      .positive({ message: "Should be a positive number." })
+      .refine((val) => val >= lowerBound && val <= upperBound, {
+        message: `Must be within ±20% of ₹${asINR(closePrice)}.`,
+      })
+      .optional(),
+    exitToCash: z.boolean().optional(),
+  })
+    .refine(
+      (data) =>
+        data.replacementSecurityId ||
+        data.fixedAllocation ||
+        data.buyQty ||
+        data.buyPrice ||
+        data.sellQty ||
+        data.sellPrice ||
+        data.exitToCash,
+      {
+        message: "No updates detected.",
+      }
+    );
+}

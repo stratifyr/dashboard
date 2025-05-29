@@ -1,5 +1,11 @@
 import {serverFetch} from "@/lib/api/utils/serverFetch";
-import {Portfolio, PortfolioCreate, PortfolioUpdate} from "@/lib/types/portfolio";
+import {
+  Portfolio,
+  PortfolioCreate,
+  PortfolioSecurity,
+  PortfolioSecurityUpdate,
+  PortfolioUpdate
+} from "@/lib/types/portfolio";
 
 export async function getPortfolios(): Promise<Portfolio[] | null> {
   return await serverFetch("/api/portfolio-service/portfolios", {method: "GET"})
@@ -35,5 +41,15 @@ export async function deletePortfolio(id: number): Promise<void | null> {
     headers: {
       "Content-Type": "application/json"
     }
+  })
+}
+
+export async function patchPortfolioSecurity(id: number, payload: PortfolioSecurityUpdate): Promise<PortfolioSecurity | null> {
+  return await serverFetch(`/api/portfolio-service/portfolio-securities/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
   })
 }
