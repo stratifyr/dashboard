@@ -4,7 +4,7 @@ import {z} from "zod";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {CurrencyInput} from "@/components/ui/currency-input";
-import {CircleCheck, X} from "lucide-react";
+import {CircleCheck} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import * as React from "react";
 import {
@@ -15,6 +15,7 @@ import {
 import {useUpdatePortfolioSecurityAction} from "@/lib/hooks/use-update-portfolio-security-action";
 import {Input} from "@/components/ui/input";
 import {asINR} from "@/lib/utils";
+import {SecurityBlock} from "@/components/dashboard/security-block";
 
 type AddUnitsFormFormProps = {
   portfolio: Portfolio
@@ -75,6 +76,7 @@ export function AddUnitsForm({ portfolio, portfolioSecurity, onSuccess }: AddUni
 
   return (
     <Form {...form}>
+      <SecurityBlock portfolio={portfolio} portfolioSecurity={portfolioSecurity}/>
       <form action={formAction} className="space-y-4">
         <FormField
           control={form.control}
@@ -115,7 +117,7 @@ export function AddUnitsForm({ portfolio, portfolioSecurity, onSuccess }: AddUni
 
         <div className="flex flex-row gap-2 items-center">
           <Button disabled={isPending || formState?.success} type="submit">
-            Add
+            Save
           </Button>
           {formState?.success && <CircleCheck size={20} className="text-green-600" />}
         </div>

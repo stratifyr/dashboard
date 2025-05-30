@@ -18,7 +18,7 @@ export function useUpdatePortfolioSecurityAction(
         formData,
         portfolio.id,
         portfolioSecurity,
-        portfolio.cashBalance,
+        Number(portfolio.cashBalance),
         action,
         replacementSecurity,
         buyPrice,

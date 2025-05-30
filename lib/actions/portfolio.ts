@@ -103,7 +103,7 @@ export async function updatePortfolioSecurity(
     buyPrice: formData.get("buyPrice") ? Number(formData.get("buyPrice")) : undefined,
     sellQty: formData.get("sellQty") ? Number(formData.get("sellQty")) : undefined,
     sellPrice: formData.get("sellPrice") ? Number(formData.get("sellPrice")) : undefined,
-    exitToCash: formData.get("sellPrice") ? Number(formData.get("sellPrice")) : undefined,
+    exitToCash: formData.get("exitToCash") ? Boolean(formData.get("exitToCash")) : undefined,
   });
 
   if (!parsed.success) {

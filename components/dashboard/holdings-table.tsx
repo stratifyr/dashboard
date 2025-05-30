@@ -48,10 +48,10 @@ import {DataTable} from "@/components/DataTable";
 import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
 import {Portfolio, PortfolioSecurity} from "@/lib/types/portfolio";
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from "@/components/ui/tooltip";
-import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
-import {AddFundsForm} from "@/components/dashboard/add-funds-form";
+import {Dialog, DialogContent} from "@/components/ui/dialog";
 import {AddUnitsForm} from "@/components/dashboard/add-units-form";
+import {SellUnitsForm} from "@/components/dashboard/sell-units-form";
+import {ExitHoldingForm} from "@/components/dashboard/exit-holding-form";
 
 export const metricColumns = (metrics: Metric[]): ColumnDef<PortfolioSecurity>[] =>
   metrics.map((metric) => ({
@@ -214,7 +214,7 @@ export function HoldingsTable({ portfolio }: { portfolio: Portfolio }) {
                 style: 'currency',
                 currency: 'INR',
               }).format(
-                Number(row.original.ltp)
+                Number(row.original.averagePrice)
               )}
             </Badge>
             {row.original.fixedAllocation && (
@@ -575,13 +575,27 @@ export function HoldingsTable({ portfolio }: { portfolio: Portfolio }) {
                 )}
                 {canSellUnits && (
                   <>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={()=>{
+                        setSellUnitsDialogOpen(true)
+                        setSelectedPortfolioSecurity(row.original)
+                      }}
+                    >
                       Sell Units
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       className={hasReplaceSuggestion ? cn("animate-pulse bg-yellow-100"): ""}
                     >
                       Replace
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onSelect={()=>{
+                        setExitHoldingDialogOpen(true)
+                        setSelectedPortfolioSecurity(row.original)
+                      }}
+                    >
+                      Exit to Cash
                     </DropdownMenuItem>
                   </>
                 )}
@@ -601,6 +615,8 @@ export function HoldingsTable({ portfolio }: { portfolio: Portfolio }) {
   const hiddenColumns: VisibilityState = { isin: false, industry: false, volume: false }
   const [columnVisibility, setColumnVisibility] = useColumnVisibility("holdings", hiddenColumns);
   const [addUnitsDialogOpen, setAddUnitsDialogOpen] = useState(false);
+  const [sellUnitsDialogOpen, setSellUnitsDialogOpen] = useState(false);
+  const [exitHoldingDialogOpen, setExitHoldingDialogOpen] = useState(false);
   const [selectedPortfolioSecurity, setSelectedPortfolioSecurity] = useState<PortfolioSecurity>(portfolio.portfolioSecurities[0]);
 
   const table = useReactTable({
@@ -647,11 +663,18 @@ export function HoldingsTable({ portfolio }: { portfolio: Portfolio }) {
         </div>
       </Tabs>
       <Dialog open={addUnitsDialogOpen} onOpenChange={setAddUnitsDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
-          <DialogHeader>
-            <DialogTitle>Add Units</DialogTitle>
-          </DialogHeader>
+        <DialogContent className="sm:rounded-lg">
           <AddUnitsForm portfolio={portfolio} portfolioSecurity={selectedPortfolioSecurity} onSuccess={()=>setAddUnitsDialogOpen(false)}/>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={sellUnitsDialogOpen} onOpenChange={setSellUnitsDialogOpen}>
+        <DialogContent className="sm:rounded-lg">
+          <SellUnitsForm portfolio={portfolio} portfolioSecurity={selectedPortfolioSecurity} onSuccess={()=>setSellUnitsDialogOpen(false)}/>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={exitHoldingDialogOpen} onOpenChange={setExitHoldingDialogOpen}>
+        <DialogContent className="sm:rounded-lg">
+          <ExitHoldingForm portfolio={portfolio} portfolioSecurity={selectedPortfolioSecurity} onSuccess={()=>setExitHoldingDialogOpen(false)}/>
         </DialogContent>
       </Dialog>
     </>

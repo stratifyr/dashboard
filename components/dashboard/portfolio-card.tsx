@@ -48,7 +48,6 @@ export default function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {
               <DropdownMenuItem onClick={()=>setWithdrawFundsDialogOpen(true)}>
                 Withdraw Funds
               </DropdownMenuItem>
-              <DropdownMenuSeparator/>
               <DropdownMenuItem variant="destructive" onClick={()=>setDeletePortfolioDialogOpen(true)}>
                 Delete Portfolio
               </DropdownMenuItem>
@@ -117,13 +116,7 @@ function InfoBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
   );
 }
 
-function StatBlock({
-                     title,
-                     value,
-                     percentage,
-                     color,
-                     details,
-                   }: {
+function StatBlock({title, value, percentage, color, details,}: {
   title: string;
   value: string;
   percentage?: number;
@@ -135,7 +128,6 @@ function StatBlock({
     color?: "green" | "red" | "default";
   }[];
 }): JSX.Element {
-
   const colorClass = color === "green" ? "text-green-700" : color === "red" ? "text-red-700" : "";
 
   return (
@@ -151,7 +143,7 @@ function StatBlock({
             {percentage !== undefined &&
               (percentage > 0 ? (
                 <span className="text-sm sm:text-lg font-bold whitespace-nowrap">
-              (+{percentage}%)
+                  (+{percentage}%)
                 </span>
               ) : (
                 <span className="text-sm sm:text-lg font-bold whitespace-nowrap">
@@ -245,16 +237,16 @@ function InvestmentBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
   return (
     <StatBlock
       title="Investment"
-      value={`₹${asINR(totalInvestment)}`}
+      value={`₹${asINR(Math.round(totalInvestment))}`}
       details={[
         {
           label: "Cash Flows",
-          value: `₹${asINR(netCashFlow)}`,
+          value: `₹${asINR(Math.round(netCashFlow))}`,
           percentage: netCashFlowPercentage,
         },
         {
-          label: "Re-Invested",
-          value: `₹${asINR(compounded)}`,
+          label: "Compounded",
+          value: `₹${asINR(Math.round(compounded))}`,
           percentage: compoundedPercentage,
         },
       ]}
@@ -272,16 +264,16 @@ function ValueBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
   return (
     <StatBlock
       title="Present Value"
-      value={`₹${asINR(Number(portfolio.holdingsMarketValue) + Number(portfolio.cashBalance))}`}
+      value={`₹${asINR(Math.round(Number(portfolio.holdingsMarketValue) + Number(portfolio.cashBalance)))}`}
       details={[
         {
           label: "Holdings",
-          value: `₹${asINR(holdingsValue)}`,
+          value: `₹${asINR(Math.round(holdingsValue))}`,
           percentage: holdingsPercentage,
         },
         {
           label: "Cash",
-          value: `₹${asINR(cash)}`,
+          value: `₹${asINR(Math.round(cash))}`,
           percentage: cashPercentage,
         },
       ]}
@@ -292,14 +284,14 @@ function ValueBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
 function PLBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
   const profitLoss = Number(portfolio.profitLoss)
   const totalInvested = Number(portfolio.holdingsInvestedAmount) + Number(portfolio.cashBalance)
-  const plPercentage = Math.round(profitLoss/totalInvested*100)
+  const plPercentage = Number((profitLoss/totalInvested*100).toFixed(2))
   const totalInFlow = Number(portfolio.cashFlows) + Number(portfolio.initialInvestment)
-  const abrPercentage = Math.round(profitLoss/totalInFlow*100)
+  const abrPercentage = Number((profitLoss/totalInFlow*100).toFixed(2))
 
   return (
     <StatBlock
       title="P&L"
-      value={`₹${asINR(Number(profitLoss))}`}
+      value={`₹${asINR(Math.round(Number(profitLoss)))}`}
       percentage={plPercentage}
       color={plPercentage > 0 ? "green" : plPercentage < 0 ? "red" : "default"}
       details={[
