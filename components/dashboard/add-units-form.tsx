@@ -7,90 +7,72 @@ import {CurrencyInput} from "@/components/ui/currency-input";
 import {CircleCheck} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import * as React from "react";
-import {
-  Portfolio,
-  PortfolioSecurity,
-  PortfolioSecurityUpdateSchema,
-} from "@/lib/types/portfolio";
-import {useUpdatePortfolioSecurityAction} from "@/lib/hooks/use-update-portfolio-security-action";
+import {Portfolio} from "@/lib/types/portfolio";
 import {Input} from "@/components/ui/input";
 import {asINR} from "@/lib/utils";
 import {SecurityBlock} from "@/components/dashboard/security-block";
+import {
+  BuyPortfolioSecuritySchema,
+  PortfolioSecurity,
+} from "@/lib/types/portfolio-security";
+import {useBuyPortfolioSecurityAction} from "@/lib/hooks/use-buy-holding-action";
 
 type AddUnitsFormFormProps = {
   portfolio: Portfolio
-  portfolioSecurity: PortfolioSecurity
+  security: PortfolioSecurity
   onSuccess?: () => void
 }
 
-export function AddUnitsForm({ portfolio, portfolioSecurity, onSuccess }: AddUnitsFormFormProps) {
-  const schema = PortfolioSecurityUpdateSchema(
-    portfolioSecurity,
-    Number(portfolio.cashBalance),
-    "BUY",
-    undefined,
-    Number(portfolioSecurity.ltp),
-    undefined
-  );
+export function AddUnitsForm({ portfolio, security, onSuccess }: AddUnitsFormFormProps) {
+  const suggestedQty = security.suggestions?.find((s)=>s.type=="BUY")?.quantity || 1
+  const schema = BuyPortfolioSecuritySchema(portfolio, security);
+  const buyPortfolioSecurityAction = useBuyPortfolioSecurityAction(portfolio, security);
+  const [formState, formAction, isPending] = useActionState(buyPortfolioSecurityAction, undefined);
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
-      buyQty: 1,
-      buyPrice: Number(portfolioSecurity.ltp),
+      buyQty: suggestedQty,
+      buyPrice: Number(security.ltp),
     },
     mode: "onChange",
   });
 
-  const buyPrice = form.watch("buyPrice");
-  const maxQty = Math.floor(Number(portfolio.cashBalance) / (buyPrice || 1));
-
-  const updatePortfolioSecurityAction = useUpdatePortfolioSecurityAction(
-    "BUY",
-    portfolio,
-    portfolioSecurity,
-    undefined,
-    buyPrice,
-    undefined
-  );
-
-  const [formState, formAction, isPending] = useActionState(updatePortfolioSecurityAction, undefined);
-
-  useEffect(() => {
-    const recommendedBuyQty = portfolioSecurity.suggestions?.find((s) => s.type === "BUY")?.quantity || 1;
-    const defaultBuyPrice = Number(portfolioSecurity.ltp || 0);
-
-    form.reset({
-      buyQty: recommendedBuyQty,
-      buyPrice: defaultBuyPrice,
-    });
-  }, [portfolioSecurity, form]);
-
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 100);
     }
   }, [formState]);
 
   return (
     <Form {...form}>
-      <SecurityBlock portfolio={portfolio} portfolioSecurity={portfolioSecurity}/>
+      <SecurityBlock
+        portfolio={portfolio}
+        zRank={security.zRank}
+        symbol={security.symbol}
+        name={security.name}
+        ltp={Number(security.ltp)}
+        prevClose={Number(security.marketData.close)}
+        qty={security.quantity}
+        averagePrice={Number(security.averagePrice)}
+      />
       <form action={formAction} className="space-y-4">
         <FormField
           control={form.control}
           name="buyQty"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Bought Units</FormLabel>
+              <FormLabel>Units</FormLabel>
               <FormControl>
                 <Input
                   type="number"
+                  inputMode="numeric"
                   min={1}
-                  max={maxQty}
                   {...field}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    field.onChange(value === "" ? 0 : Number(value));
+                  }}
                 />
               </FormControl>
               <FormMessage />
@@ -102,7 +84,7 @@ export function AddUnitsForm({ portfolio, portfolioSecurity, onSuccess }: AddUni
           name="buyPrice"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Avg Buy Price</FormLabel>
+              <FormLabel>Buy Price (₹)</FormLabel>
               <FormControl>
                 <CurrencyInput placeholder={asINR(field.value || 0)} field={field} />
               </FormControl>
@@ -116,7 +98,7 @@ export function AddUnitsForm({ portfolio, portfolioSecurity, onSuccess }: AddUni
         )}
 
         <div className="flex flex-row gap-2 items-center">
-          <Button disabled={isPending || formState?.success} type="submit">
+          <Button disabled={!form.formState.isValid || isPending || formState?.success} type="submit">
             Save
           </Button>
           {formState?.success && <CircleCheck size={20} className="text-green-600" />}

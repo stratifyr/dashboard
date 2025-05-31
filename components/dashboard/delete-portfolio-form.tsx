@@ -1,16 +1,9 @@
-import {useActionState, useEffect, useState} from "react";
-import {useForm} from "react-hook-form";
-import {z} from "zod";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {CurrencyInput} from "@/components/ui/currency-input";
+import {useActionState, useEffect} from "react";
 import {CircleCheck, X} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import * as React from "react";
-import {Portfolio, PortfolioUpdateSchema} from "@/lib/types/portfolio";
-import {useUpdatePortfolioAction} from "@/lib/hooks/use-update-portfolio-action";
+import {Portfolio} from "@/lib/types/portfolio";
 import {useDeletePortfolioAction} from "@/lib/hooks/use-delete-portfolio-action";
-import {Label} from "@/components/ui/label";
 
 type DeletePortfolioFormProps = {
   portfolio: Portfolio

@@ -7,31 +7,23 @@ import {CurrencyInput} from "@/components/ui/currency-input";
 import {CircleCheck, X} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import * as React from "react";
-import {
-  Portfolio,
-  PortfolioSecurity,
-  PortfolioSecurityUpdateSchema,
-} from "@/lib/types/portfolio";
-import {useUpdatePortfolioSecurityAction} from "@/lib/hooks/use-update-portfolio-security-action";
+import {Portfolio} from "@/lib/types/portfolio";
 import {Input} from "@/components/ui/input";
 import {asINR} from "@/lib/utils";
 import {SecurityBlock} from "@/components/dashboard/security-block";
+import {useSellPortfolioSecurityAction} from "@/lib/hooks/use-sell-holding-action";
+import {PortfolioSecurity, SellPortfolioSecuritySchema} from "@/lib/types/portfolio-security";
 
-type SellUnitsFormFormProps = {
+type SellUnitsFormProps = {
   portfolio: Portfolio
   portfolioSecurity: PortfolioSecurity
   onSuccess?: () => void
 }
 
-export function SellUnitsForm({ portfolio, portfolioSecurity, onSuccess }: SellUnitsFormFormProps) {
-  const schema = PortfolioSecurityUpdateSchema(
-    portfolioSecurity,
-    Number(portfolio.cashBalance),
-    "SELL",
-    undefined,
-    undefined,
-    Number(portfolioSecurity.ltp)
-  );
+export function SellUnitsForm({ portfolio, portfolioSecurity, onSuccess }: SellUnitsFormProps) {
+  const schema = SellPortfolioSecuritySchema(portfolioSecurity);
+  const sellPortfolioSecurityAction = useSellPortfolioSecurityAction(portfolio, portfolioSecurity);
+  const [formState, formAction, isPending] = useActionState(sellPortfolioSecurityAction, undefined);
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -42,45 +34,42 @@ export function SellUnitsForm({ portfolio, portfolioSecurity, onSuccess }: SellU
     mode: "onChange",
   });
 
-  const sellPrice = form.watch("sellPrice");
-  const maxQty = portfolioSecurity.quantity;
-
-  const updatePortfolioSecurityAction = useUpdatePortfolioSecurityAction(
-    "SELL",
-    portfolio,
-    portfolioSecurity,
-    undefined,
-    undefined,
-    sellPrice
-  );
-
-  const [formState, formAction, isPending] = useActionState(updatePortfolioSecurityAction, undefined);
-
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 100);
     }
   }, [formState]);
 
   return (
     <Form {...form}>
-      <SecurityBlock portfolio={portfolio} portfolioSecurity={portfolioSecurity}/>
+      <SecurityBlock
+        portfolio={portfolio}
+        zRank={portfolioSecurity.zRank}
+        symbol={portfolioSecurity.symbol}
+        name={portfolioSecurity.name}
+        ltp={Number(portfolioSecurity.ltp)}
+        prevClose={Number(portfolioSecurity.marketData.close)}
+        qty={portfolioSecurity.quantity}
+        averagePrice={Number(portfolioSecurity.averagePrice)}
+      />
       <form action={formAction} className="space-y-4">
         <FormField
           control={form.control}
           name="sellQty"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Sold Units</FormLabel>
+              <FormLabel>Units</FormLabel>
               <FormControl>
                 <Input
                   type="number"
+                  inputMode="numeric"
                   min={1}
-                  max={maxQty}
+                  max={portfolioSecurity.quantity}
                   {...field}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    field.onChange(value === "" ? 0 : Number(value));
+                  }}
                 />
               </FormControl>
               <FormMessage />
@@ -92,7 +81,7 @@ export function SellUnitsForm({ portfolio, portfolioSecurity, onSuccess }: SellU
           name="sellPrice"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Avg Sell Price</FormLabel>
+              <FormLabel>Sell Price (₹)</FormLabel>
               <FormControl>
                 <CurrencyInput placeholder={asINR(field.value || 0)} field={field} />
               </FormControl>
@@ -106,7 +95,7 @@ export function SellUnitsForm({ portfolio, portfolioSecurity, onSuccess }: SellU
         )}
 
         <div className="flex flex-row gap-2 items-center">
-          <Button disabled={isPending || formState?.success} type="submit">
+          <Button disabled={!form.formState.isValid || isPending || formState?.success} type="submit">
             Save
           </Button>
           {formState?.success && <CircleCheck size={20} className="text-green-600" />}

@@ -1,54 +1,69 @@
 import {Badge} from "@/components/ui/badge";
 import {Box, XIcon} from "lucide-react";
 import * as React from "react";
-import {Portfolio, PortfolioSecurity} from "@/lib/types/portfolio";
+import {Portfolio} from "@/lib/types/portfolio";
 import {Label} from "@/components/ui/label";
 
 type SecurityBlockProps = {
   portfolio: Portfolio
-  portfolioSecurity: PortfolioSecurity
+  zRank: number,
+  symbol: string,
+  name: string,
+  ltp: number,
+  prevClose: number,
+  qty?: number,
+  averagePrice?: number
 }
 
-export function SecurityBlock({portfolio, portfolioSecurity}: SecurityBlockProps): JSX.Element {
+export function SecurityBlock({
+                                portfolio,
+                                zRank,
+                                symbol,
+                                name,
+                                ltp,
+                                prevClose,
+                                qty,
+                                averagePrice,
+                                variant = "default"
+}: SecurityBlockProps & { variant?: "default" | "compact" }): JSX.Element {
   return (
-    <div className="flex flex-row justify-between items-center pr-7">
+    <div className={variant=="compact" ? "flex flex-row justify-between items-center w-full": "flex flex-row justify-between items-center pr-7"}>
       <div className="flex flex-col gap-1">
         <div className="flex flex-row gap-2 items-center">
           <Badge
             variant="outline"
-            className={portfolioSecurity.zRank<=(portfolio.noOfHoldings) ?
-              "rounded-full font-semibold bg-green-50 text-green-700" :
-              "rounded-full font-semibold bg-red-50 text-red-700"
+            className={zRank<=(portfolio.noOfHoldings) ?
+              "rounded-full w-[30px] font-semibold bg-green-50 text-green-700" :
+              "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
             }
           >
-            {portfolioSecurity.zRank}
+            {zRank}
           </Badge>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3">
-            <span className="text-lg font-semibold">{portfolioSecurity.symbol}</span>
-            <Badge className="text-xs" variant="outline">
-              <Box/>
-              {portfolioSecurity.quantity}
-              <XIcon/>
-              {new Intl.NumberFormat('en-IN', {
-                style: 'currency',
-                currency: 'INR',
-              }).format(
-                Number(portfolioSecurity.averagePrice)
+            <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3">
+              <span className={variant=="compact" ? "": "text-lg font-semibold"}>{symbol}</span>
+              {qty != undefined && qty > 0 && averagePrice && (
+              <Badge className="text-xs" variant="outline">
+                <Box/>
+                {qty}
+                <XIcon/>
+                {new Intl.NumberFormat('en-IN', {
+                  style: 'currency',
+                  currency: 'INR',
+                }).format(
+                  Number(averagePrice)
+                )}
+              </Badge>
               )}
-            </Badge>
-          </div>
+            </div>
         </div>
-        <span className="text-muted-foreground hidden sm:block">{portfolioSecurity.name}</span>
+        <span className={variant=="compact" ? "text-muted-foreground text-xs": "text-muted-foreground hidden sm:block"}>{name}</span>
       </div>
-      <LTPBlock portfolioSecurity={portfolioSecurity}/>
+      <LTPBlock ltp={ltp} prevClose={prevClose}/>
     </div>
   )
 }
 
-function LTPBlock({portfolioSecurity}: {portfolioSecurity: PortfolioSecurity}): JSX.Element {
-  const ltp = parseFloat(portfolioSecurity.ltp);
-  const open = parseFloat(portfolioSecurity.marketData.open);
-
+function LTPBlock({ltp, prevClose}: {ltp: number, prevClose: number}): JSX.Element {
   const formattedPrice = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
@@ -56,20 +71,20 @@ function LTPBlock({portfolioSecurity}: {portfolioSecurity: PortfolioSecurity}): 
   }).format(ltp);
 
   let percentChange = 0;
-  if (open) {
-    percentChange = ((ltp - open) / open) * 100;
+  if (prevClose) {
+    percentChange = ((ltp - prevClose) / prevClose) * 100;
   }
 
-  const formattedChange = open > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
+  const formattedChange = prevClose > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
 
   return (
-    <div className="flex flex-col gap-2 text-lg pt-1">
+    <div className="flex flex-col gap-2 pt-1 text-right">
       <Label className={percentChange >= 0 ? "text-green-700" : "text-red-700"}>
         {formattedPrice}
       </Label>
-      <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="outline">
+      <span className={percentChange >= 0 ? "text-green-700 text-xs" : "text-red-700 text-xs"}>
         {formattedChange}
-      </Badge>
+      </span>
     </div>
   )
 }
