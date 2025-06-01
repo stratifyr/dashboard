@@ -51,8 +51,8 @@ export async function login(prevState: FormState, formData: FormData): Promise<F
 
   if (portfolios) {
     portfolios?.length > 0
-      ? redirect("/explore/securities")
-      : redirect(`/portfolios/${portfolios[0].id}/holdings`)
+      ? redirect(`/portfolios/${portfolios[0].id}/holdings`)
+      : redirect("/explore/securities")
   }
 
   redirect("/explore/securities")

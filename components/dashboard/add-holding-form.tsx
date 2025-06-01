@@ -34,8 +34,6 @@ export function AddHoldingForm({ portfolio, security, onSuccess }: AddHoldingFor
         name={security.name}
         ltp={Number(security.ltp)}
         prevClose={Number(security.marketData.close)}
-        qty={security.quantity}
-        averagePrice={Number(security.averagePrice)}
       />
       <p className="text-sm text-gray-600">
         Please confirm to add this stock to your portfolio. You can specify the desired units later.

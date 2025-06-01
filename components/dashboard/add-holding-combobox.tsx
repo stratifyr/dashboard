@@ -58,8 +58,6 @@ export function AddHoldingCombobox({portfolio, universe}: AddHoldingComboboxProp
                       name={security.name}
                       ltp={Number(security.ltp)}
                       prevClose={Number(security.marketData.close)}
-                      qty={security.quantity}
-                      averagePrice={Number(security.averagePrice)}
                       variant="compact"
                     />
                   </CommandItem>

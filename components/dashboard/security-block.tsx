@@ -5,8 +5,8 @@ import {Portfolio} from "@/lib/types/portfolio";
 import {Label} from "@/components/ui/label";
 
 type SecurityBlockProps = {
-  portfolio: Portfolio
-  zRank: number,
+  portfolio?: Portfolio
+  zRank?: number,
   symbol: string,
   name: string,
   ltp: number,
@@ -30,15 +30,17 @@ export function SecurityBlock({
     <div className={variant=="compact" ? "flex flex-row justify-between items-center w-full": "flex flex-row justify-between items-center pr-7"}>
       <div className="flex flex-col gap-1">
         <div className="flex flex-row gap-2 items-center">
-          <Badge
-            variant="outline"
-            className={zRank<=(portfolio.noOfHoldings) ?
-              "rounded-full w-[30px] font-semibold bg-green-50 text-green-700" :
-              "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
-            }
-          >
-            {zRank}
-          </Badge>
+          {portfolio && zRank && (
+            <Badge
+              variant="outline"
+              className={zRank<=(portfolio.noOfHoldings) ?
+                "rounded-full w-[30px] font-semibold bg-green-50 text-green-700" :
+                "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
+              }
+            >
+              {zRank}
+            </Badge>
+          )}
             <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3">
               <span className={variant=="compact" ? "": "text-lg font-semibold"}>{symbol}</span>
               {qty != undefined && qty > 0 && averagePrice && (

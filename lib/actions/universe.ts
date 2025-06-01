@@ -1,8 +1,9 @@
 'use server'
 
-import {postUniverse} from "@/lib/api/universe";
-import {UniverseCreateSchema} from "@/lib/types/universe";
+import {patchUniverse, postUniverse} from "@/lib/api/universe";
+import {UniverseCreateSchema, UniverseUpdateSchema} from "@/lib/types/universe";
 import {FormState} from "@/lib/types/form-state";
+import {revalidatePath} from "next/cache";
 
 export async function createUniverse(prevState: FormState, formData: FormData): Promise<FormState> {
   const securityIdsRaw = formData.getAll("securityIds")
@@ -14,11 +15,7 @@ export async function createUniverse(prevState: FormState, formData: FormData): 
   });
 
   if (!parsed.success) {
-    return {
-      message: `Invalid params: ${parsed.error.errors
-        .map((err) => `${err.path.join(".")}: ${err.message}`)
-        .join(", ")}`,
-    };
+    return { message: parsed.error.errors[0].message };
   }
 
   try {
@@ -32,3 +29,24 @@ export async function createUniverse(prevState: FormState, formData: FormData): 
   return {success: true}
 }
 
+export async function editUniverse(prevState: FormState, formData: FormData, id: number, portfolioId?: number): Promise<FormState> {
+  const parsed = UniverseUpdateSchema.safeParse({
+    name: formData.get("name"),
+  });
+
+  if (!parsed.success) {
+    return { message: parsed.error.errors[0].message };
+  }
+
+  try {
+    await patchUniverse(id, parsed.data);
+  } catch (error) {
+    return {
+      message: error instanceof Error ? error.message : "something went wrong!",
+    }
+  }
+
+  portfolioId && revalidatePath(`/portfolios/${portfolioId}/holdings`);
+
+  return {success: true}
+}
