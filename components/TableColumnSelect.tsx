@@ -23,12 +23,11 @@ export function TableColumnSelect({ table }: TableColumnSelectProps): JSX.Elemen
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
           <IconLayoutColumns />
-          <span className="hidden lg:inline">Customize Columns</span>
-          <span className="lg:hidden">Columns</span>
+          <span className="hidden lg:inline">Columns</span>
           <IconChevronDown />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent className="max-w-[150px] px-1 py-2" align="end">
         {table
           .getAllColumns()
           .filter((column) => typeof column.accessorFn !== "undefined" && column.getCanHide())
@@ -38,12 +37,12 @@ export function TableColumnSelect({ table }: TableColumnSelectProps): JSX.Elemen
             return (
               <DropdownMenuCheckboxItem
                 key={column.id}
-                className="capitalize"
+                className="capitalize py-0.5"
                 checked={column.getIsVisible()}
                 onCheckedChange={(value) => column.toggleVisibility(!!value)}
               >
-                <Badge variant="outline" className="text-muted-foreground px-1.5">
-                  {name}<sub>{subscript}</sub>
+                <Badge className="text-muted-foreground capitalize" variant="ghost">
+                  {name}{subscript}
                 </Badge>
               </DropdownMenuCheckboxItem>
             )

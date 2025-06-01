@@ -20,7 +20,11 @@ type DataTableProps<TData extends BaseEntity> = {
   columns: ColumnDef<TData>[]
 };
 
-export function DataTable<TData extends BaseEntity>({ data, table, columns }: DataTableProps<TData>): JSX.Element {
+export function DataTable<TData extends BaseEntity>({
+                                                      data,
+                                                      table,
+                                                      columns,
+                                                    }: DataTableProps<TData>): JSX.Element {
   const dataIds = useMemo<UniqueIdentifier[]>(
     () => data.map((item) => item.id ?? "unknown-id"),
     [data]
@@ -30,11 +34,16 @@ export function DataTable<TData extends BaseEntity>({ data, table, columns }: Da
     <>
       <div className="overflow-auto border rounded-lg flex-1 min-h-0">
         <Table>
+          {/* Table Header */}
           <TableHeader className="bg-muted sticky top-0 z-10">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan}>
+                  <TableHead
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    className="text-left px-4 py-2" // Adjust alignment here
+                  >
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}
@@ -43,7 +52,9 @@ export function DataTable<TData extends BaseEntity>({ data, table, columns }: Da
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody className="**:data-[slot=table-cell]:first:w-8">
+
+          {/* Table Body */}
+          <TableBody>
             {table.getRowModel().rows?.length ? (
               <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
                 {table.getRowModel().rows.map((row) => (
@@ -53,7 +64,10 @@ export function DataTable<TData extends BaseEntity>({ data, table, columns }: Da
                     className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
+                      <TableCell
+                        key={cell.id}
+                        className="py-2 text-left" // Adjust alignment here
+                      >
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}
@@ -70,6 +84,8 @@ export function DataTable<TData extends BaseEntity>({ data, table, columns }: Da
           </TableBody>
         </Table>
       </div>
+
+      {/* Pagination */}
       <div className="sticky bottom-0 pb-2">
         <TablePagination table={table} />
       </div>

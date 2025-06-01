@@ -45,7 +45,6 @@ import {cn, formatVolume} from "@/lib/utils";
 import {DataTable} from "@/components/DataTable";
 import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
 import {Portfolio} from "@/lib/types/portfolio";
-import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from "@/components/ui/tooltip";
 import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
 import {AddUnitsForm} from "@/components/dashboard/add-units-form";
 import {SellUnitsForm} from "@/components/dashboard/sell-units-form";
@@ -57,6 +56,7 @@ import {PortfolioUniverse} from "@/lib/types/portfolio-universe";
 import {DeleteHoldingForm} from "@/components/dashboard/delete-holding-form";
 import {AddHoldingCombobox} from "@/components/dashboard/add-holding-combobox";
 import {EditHoldingForm} from "@/components/dashboard/edit-holding-form";
+import {TableColumnSort} from "@/components/TableColumnSort";
 
 export const metricColumns = (metrics: Metric[]): ColumnDef<PortfolioSecurity>[] =>
   metrics.map((metric) => ({
@@ -65,11 +65,7 @@ export const metricColumns = (metrics: Metric[]): ColumnDef<PortfolioSecurity>[]
       const [name, subscript] = metric.name.split("_");
 
       return (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
+        <div className="flex justify-left gap-2 pl-3">
           <span>{name}<sub>{subscript}</sub></span>
           <Badge className="p-1" variant="outline">
             {metric.indicator == "Trend" ? <TrendingUp className="size-3"/> :
@@ -77,8 +73,7 @@ export const metricColumns = (metrics: Metric[]): ColumnDef<PortfolioSecurity>[]
                     metric.indicator == "Volume" ? <Droplet className="size-3"/> :
                       metric.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
           </Badge>
-          <ArrowUpDown className="text-muted-foreground opacity-50" />
-        </Button>
+        </div>
       );
     },
     cell: ({ row }) => {
@@ -135,32 +130,23 @@ export const metricColumns = (metrics: Metric[]): ColumnDef<PortfolioSecurity>[]
         </div>
       );
     },
-    enableHiding: true,
     sortingFn: (rowA, rowB) => {
       const metricA = rowA.original.marketData.metrics.find((m) => m.name === metric.name)
       const metricB = rowB.original.marketData.metrics.find((m) => m.name === metric.name)
 
       return Number(metricA?.zNormalizedValue) - Number(metricB?.zNormalizedValue);
     },
+    enableHiding: true,
     enableSorting: true,
   }));
 
 export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, universe: PortfolioUniverse }) {
   const columns: ColumnDef<PortfolioSecurity>[] = [
     {
-      accessorKey: "zRank",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            Rank
-            <ArrowUpDown className="text-muted-foreground opacity-50" />
-          </Button>
-        );
-      },
+      accessorKey: "Rank",
+      header: ({ column }) => (
+        <span className="justify-center items-center px-2">Rank</span>
+      ),
       cell: ({ row }) => {
         return (
           <div className="flex flex-col items-center gap-2">
@@ -179,71 +165,72 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
           </div>
         );
       },
-      enableHiding: false,
-      enableSorting: true,
-    },
-    {
-      accessorKey: "image",
-      header: "",
-      cell: ({ row }) => (
-        <Avatar>
-          <AvatarImage src={row.original.image} alt={row.original.image} />
-          <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
-        </Avatar>
-      ),
-      enableHiding: false
-    },
-    {
-      accessorKey: "name",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            Name
-            <ArrowUpDown className="text-muted-foreground opacity-50"/>
-          </Button>
-        );
+      sortingFn: (rowA, rowB) => {
+        const rankA = rowA.original.zRank
+        const rankB = rowB.original.zRank
+
+        return rankA - rankB;
       },
+      enableHiding: false,
+    },
+    {
+      accessorKey: "symbol",
+      header: ({ column }) => (
+        <span className="pl-15">Name</span>
+      ),
       cell: ({ row }) => (
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-row gap-2 items-center">
-            <Label>{row.original.symbol}</Label>
-            <Badge variant="outline">
-              <Box/>
-              {row.original.quantity}
-              <XIcon/>
-              {new Intl.NumberFormat('en-IN', {
-                style: 'currency',
-                currency: 'INR',
-              }).format(
-                Number(row.original.averagePrice)
-              )}
-            </Badge>
-            <Button
-              variant="ghost"
-              onClick={()=>{
-                setEditHoldingDialogOpen(true)
-                setSelectedPortfolioSecurity(row.original)
-              }}
-              className="w-5 h-5 text-muted-foreground"
-            >
-              <SquarePen/>
-            </Button>
-            {row.original.fixedAllocation && (
-              <>
-                <Badge variant="outline">
-                  <LockIcon className="text-muted-foreground"/>
+        <div className="flex flex-row items-center">
+          <Avatar className="hidden sm:block mx-5">
+            <AvatarImage src={row.original.image} alt={row.original.image} />
+            <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-col sm:flex-row gap-1 sm:gap-1 items-start">
+              {/* Row with zRank and Symbol */}
+              <div className="flex flex-row gap-2 items-center text-left">
+                <Badge
+                  variant="outline"
+                  className={
+                    row.original.zRank <= portfolio.noOfHoldings
+                      ? "rounded-full w-[30px] font-semibold bg-green-50 text-green-700"
+                      : "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
+                  }
+                >
+                  {row.original.zRank}
                 </Badge>
-              </>
-            )}
+                <Label>{row.original.symbol}</Label>
+              </div>
+
+              {/* Row with Quantity and Average Price */}
+              <div className="flex flex-row gap-1 items-center text-left">
+                <Badge variant="ghost" className="text-left">
+                  <Box />
+                  {row.original.quantity}
+                  <XIcon />
+                  {new Intl.NumberFormat("en-IN", {
+                    style: "currency",
+                    currency: "INR",
+                  }).format(Number(row.original.averagePrice))}
+                </Badge>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setEditHoldingDialogOpen(true);
+                    setSelectedPortfolioSecurity(row.original);
+                  }}
+                  className="w-5 h-5 text-muted-foreground"
+                >
+                  <SquarePen />
+                </Button>
+              </div>
+            </div>
+
+            <Label className="text-muted-foreground small hidden sm:block">{row.original.name}</Label>
           </div>
-          <Label className="text-muted-foreground small">{row.original.name}</Label>
         </div>
       ),
       enableHiding: false,
+      enableSorting: true,
     },
     {
       accessorKey: "industry",
@@ -293,9 +280,176 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
       filterFn: (row, columnId, filterValue) => {
         return row.getValue(columnId) === filterValue;
       },
+      enableSorting: false
     },
     {
-      accessorKey: "ltp",
+      accessorKey: "investment",
+      header: ({ column }) => {
+        return (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="flex items-center gap-1"
+          >
+            Invested
+            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50"/>
+          </Button>
+        );
+      },
+      cell: ({ row }) => {
+        const invested = parseFloat(row.original.invested);
+        const totalInvestment = parseFloat(portfolio.holdingsInvestedAmount)+parseFloat(portfolio.cashBalance);
+
+        const formattedValue = new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 2,
+        }).format(invested);
+
+        const percent = invested / totalInvestment * 100
+        const formattedPercent = totalInvestment > 0 ? `${percent.toFixed(2)}%` : "N/A"
+
+        return (
+          <div className="flex flex-col gap-2 pl-3">
+            <Label >
+              {formattedValue}
+            </Label>
+            <Badge variant="ghost">
+              {formattedPercent}
+            </Badge>
+          </div>
+        );
+      },
+      sortingFn: (rowA, rowB) => {
+        const valueA = parseFloat(rowA.original.invested);
+        const valueB = parseFloat(rowB.original.invested);
+        return valueA - valueB;
+      },
+      enableSorting: true,
+      enableHiding: false,
+    },
+    {
+      accessorKey: "value",
+      header: ({ column }) => (
+        <span className="pl-15">Value</span>
+      ),
+      cell: ({ row }) => {
+        const invested = parseFloat(row.original.invested);
+        const value = parseFloat(row.original.marketValue);
+        const percent = parseFloat(row.original.currentAllocation)
+
+        const formattedInvested = new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 2,
+        }).format(invested);
+        const formattedValue = new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 2,
+        }).format(value);
+
+        const formattedPercent = percent > 0 ? `${percent.toFixed(2)}%` : "0.00%"
+
+        return (
+          <div className="flex flex-col gap-1 max-w-[150px]">
+            <div className="flex flex-row items-center justify-end gap-1">
+              <span>
+                {formattedValue}
+              </span>
+              <span>
+                ({formattedPercent})
+              </span>
+            </div>
+
+            <div className="flex flex-row items-center justify-end text-xs gap-1">
+              <div className="flex items-center gap-1">
+                <span className="text-muted-foreground">Invested </span>
+                <span>
+                  {formattedInvested}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      },
+      sortingFn: (rowA, rowB) => {
+        const valueA = parseFloat(rowA.original.marketValue);
+        const valueB = parseFloat(rowB.original.marketValue);
+        return valueA - valueB;
+      },
+      enableSorting: true,
+    },
+    {
+      accessorKey: "P&L",
+      header: ({ column }) => (
+        <span className="pl-15">P&L</span>
+      ),
+      cell: ({ row }) => {
+        const ltp = parseFloat(row.original.ltp);
+        const open = parseFloat(row.original.marketData?.close);
+
+        const formattedLTP = new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 2,
+        }).format(ltp);
+
+        let ltpPercent = 0;
+        if (open) {
+          ltpPercent = ((ltp - open) / open) * 100;
+        }
+
+        const formattedLTPPercent = open > 0 ? `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%` : "N/A"
+
+        const pl = parseFloat(row.original.profitLoss);
+        const invested = parseFloat(row.original.invested);
+
+        const formattedPL = new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 2,
+        }).format(pl);
+
+        const plPercent = (pl / invested) * 100;
+
+        const formattedPLPercent = invested > 0 ? `${plPercent >= 0 ? "+" : ""}${plPercent.toFixed(2)}%` : "0.00%"
+
+        return (
+          <div className="flex flex-col gap-1 max-w-[150px]">
+            <div className="flex flex-row items-center justify-end gap-1">
+              <span className={plPercent ? (plPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
+                {formattedPL}
+              </span>
+              <span className={plPercent ? (plPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
+                ({formattedPLPercent})
+              </span>
+            </div>
+
+            <div className="flex flex-row items-center justify-end text-xs gap-1">
+              <div className="flex items-center gap-1">
+                <span className="text-muted-foreground">LTP</span>
+                <span className={ltpPercent ? (ltpPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
+                  {formattedLTP}
+                </span>
+              </div>
+              <span className={ltpPercent ? (ltpPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
+                ({formattedLTPPercent})
+              </span>
+            </div>
+          </div>
+        );
+      },
+      sortingFn: (rowA, rowB) => {
+        const valueA = parseFloat(rowA.original.profitLoss);
+        const valueB = parseFloat(rowB.original.profitLoss);
+        return valueA - valueB;
+      },
+      enableSorting: true,
+    },
+    {
+      accessorKey: "LTP",
       header: ({ column }) => {
         return (
           <Button
@@ -349,155 +503,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
         return percentChangeA - percentChangeB;
       },
       enableSorting: true,
-    },
-    {
-      accessorKey: "investment",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-1"
-          >
-            Invested
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50"/>
-          </Button>
-        );
-      },
-      cell: ({ row }) => {
-        const invested = parseFloat(row.original.invested);
-        const totalInvestment = parseFloat(portfolio.holdingsInvestedAmount)+parseFloat(portfolio.cashBalance);
-
-        const formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(invested);
-
-        const percent = invested / totalInvestment * 100
-        const formattedPercent = totalInvestment > 0 ? `${percent.toFixed(2)}%` : "N/A"
-
-        return (
-          <div className="flex flex-col gap-2 pl-3">
-            <Label >
-              {formattedValue}
-            </Label>
-            <Badge variant="ghost">
-              {formattedPercent}
-            </Badge>
-          </div>
-        );
-      },
-      sortingFn: (rowA, rowB) => {
-        const valueA = parseFloat(rowA.original.invested);
-        const valueB = parseFloat(rowB.original.invested);
-        return valueA - valueB;
-      },
-      enableSorting: true,
-    },
-    {
-      accessorKey: "value",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-1"
-          >
-            Value
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50"/>
-          </Button>
-        );
-      },
-      cell: ({ row }) => {
-        const value = parseFloat(row.original.marketValue);
-        const percent = parseFloat(row.original.currentAllocation)
-
-        const formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(value);
-
-
-        const formattedPercent = percent > 0 ? `${percent.toFixed(2)}%` : "0.00%"
-
-        return (
-          <div className="flex flex-col gap-2 pl-3">
-            <Label >
-              {formattedValue}
-            </Label>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Badge variant="ghost">
-                    {formattedPercent} <Info/>
-                  </Badge>
-                </TooltipTrigger>
-                <TooltipContent side="right" align="center">
-                  <Label className="max-w-sm">
-                    Ideal Allocation: {row.original.idealAllocation}%
-                  </Label>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-        )},
-      sortingFn: (rowA, rowB) => {
-        const valueA = parseFloat(rowA.original.marketValue);
-        const valueB = parseFloat(rowB.original.marketValue);
-        return valueA - valueB;
-      },
-      enableSorting: true,
-    },
-    {
-      accessorKey: "pl",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-1"
-          >
-            P&L
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50"/>
-          </Button>
-        );
-      },
-      cell: ({ row }) => {
-        const pl = parseFloat(row.original.profitLoss);
-        const invested = parseFloat(row.original.invested);
-
-        const formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(pl);
-
-        const percent = (pl / invested) * 100;
-
-        const formattedChange = invested > 0 ? `${percent >= 0 ? "+" : ""}${percent.toFixed(2)}%` : "0.00%"
-
-        return (
-          <div className="flex flex-col gap-2 pl-3">
-            <Label className={percent ? (percent >= 0 ? "text-green-700" : "text-red-700") : ""}>
-              {formattedValue}
-            </Label>
-            <Badge className={percent ? (percent >= 0 ? "text-green-700" : "text-red-700") : ""} variant="ghost">
-              {formattedChange}
-            </Badge>
-          </div>
-        );
-      },
-      sortingFn: (rowA, rowB) => {
-        const valueA = parseFloat(rowA.original.profitLoss);
-        const valueB = parseFloat(rowB.original.profitLoss);
-        return valueA - valueB;
-      },
-      enableSorting: true,
+      enableHiding: false,
     },
     ...metricColumns(portfolio.strategy.metrics),
     {
@@ -511,7 +517,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
         const hasReplaceSuggestion = row.original.suggestions && row.original.suggestions.some(s => s.type === "REPLACE")
 
         return (
-          <div >
+          <div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -591,11 +597,11 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
     }
   ]
 
-  const [sorting, setSorting] = useState<SortingState>([])
+  const [sorting, setSorting] = useState<SortingState>([{ id: "Rank", desc: false }])
   const [rowSelection, setRowSelection] = useState({})
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 20})
-  const hiddenColumns: VisibilityState = { isin: false, industry: false, investment: false }
+  const hiddenColumns: VisibilityState = { Rank: false, industry: false, investment: false, value: false, LTP: false }
   portfolio.strategy.metrics.forEach((metric) => (hiddenColumns[metric.name] = false))
   const [columnVisibility, setColumnVisibility] = useColumnVisibility("holdings", hiddenColumns);
   const [addUnitsDialogOpen, setAddUnitsDialogOpen] = useState(false);
@@ -644,6 +650,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
             />
             <div className="flex flex-row gap-1">
               <AddHoldingCombobox portfolio={portfolio} universe={universe.universeSecurities}/>
+              <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
             </div>
           </div>

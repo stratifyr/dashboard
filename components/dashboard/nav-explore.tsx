@@ -16,16 +16,16 @@ const navItems: {
   icon: LucideIcon
   path: string
 }[] = [
-  {
-    name: "Portfolios",
-    icon: Briefcase,
-    path: "/explore/portfolios"
-  },
-  {
-    name: "Universes",
-    icon: Globe,
-    path: "/explore/universes"
-  },
+  // {
+  //   name: "Portfolios",
+  //   icon: Briefcase,
+  //   path: "/explore/portfolios"
+  // },
+  // {
+  //   name: "Universes",
+  //   icon: Globe,
+  //   path: "/explore/universes"
+  // },
   {
     name: "Securities",
     icon: Box,

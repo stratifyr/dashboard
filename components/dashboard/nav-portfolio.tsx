@@ -32,11 +32,11 @@ const navItems: {
     icon: Brain,
     path: "/portfolios/[id]/strategy"
   },
-  {
-    name: "Back Tests",
-    icon: HistoryIcon,
-    path: "/portfolios/[id]/back-tests"
-  }
+  // {
+  //   name: "Back Tests",
+  //   icon: HistoryIcon,
+  //   path: "/portfolios/[id]/back-tests"
+  // }
 ]
 
 export function NavPortfolio() {
