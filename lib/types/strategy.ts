@@ -7,11 +7,17 @@ export type Strategy = {
   createdAt: string
   updatedAt: string
 
-  strategyMetrics: {
-    id: number
-    metricId: number
-    weight: number
-  }[]
+  strategyMetrics: StrategyMetric[]
+}
+
+export type StrategyMetric = {
+  id: number
+  metricId: number
+  name: string
+  type: "SMA" | "EMA" | "RSI" | "ROC" | "VMA" | "ATR"
+  period: number
+  indicator: "Trend" | "Momentum" | "Volume" | "Volatility"
+  weight: string
 }
 
 export type StrategyCreate = {
@@ -51,7 +57,10 @@ export const StrategyUpdateSchema = z.object({
   strategyMetrics: z.array(
     z.object({
       metricId: z.number().int().positive(),
-      weight: z.number().min(0).max(100),
+      weight: z
+        .number()
+        .min(1, "Weight must be between 1-100 %")
+        .max(100,"Weight must be between 1-100 %"),
     })
   ).refine(metrics => {
     const total = metrics.reduce((acc, m) => acc + m.weight, 0);
@@ -59,5 +68,5 @@ export const StrategyUpdateSchema = z.object({
   }, {
     message: "Weights must sum to 100",
     path: ["strategyMetrics"]
-  }).optional()
+  })
 });

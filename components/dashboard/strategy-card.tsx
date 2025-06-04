@@ -23,7 +23,6 @@ export default function StrategyCard({ portfolio }: { portfolio: Portfolio }) {
     .reduce((sum, m) => sum + parseFloat(m.weight), 0);
   const volatilityWeight = portfolio.strategy.metrics.filter(m => m.indicator === "Volatility")
     .reduce((sum, m) => sum + parseFloat(m.weight), 0);
-  const [editStrategyNameDialogOpen, setEditStrategyNameDialogOpen] = useState(false);
 
   return (
     <>
@@ -31,32 +30,23 @@ export default function StrategyCard({ portfolio }: { portfolio: Portfolio }) {
         <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
           <div className="flex items-center gap-2">
             <h2 className="text-base md:text-lg font-semibold truncate">{portfolio.strategy.name}</h2>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setEditStrategyNameDialogOpen(true);
-              }}
-              className="w-5 h-5 text-muted-foreground"
-            >
-              <SquarePen />
-            </Button>
-            <Badge variant="outline" className="text-xs flex items-center gap-1">
-              {trendWeight > 0 && <><span>{trendWeight}%</span><TrendingUp size={6} /></>}
-              {momentumWeight > 0 && <><span>{momentumWeight}%</span><Gauge size={6} /></>}
-              {volumeWeight > 0 && <><span>{volumeWeight}%</span><Droplet size={6} /></>}
-              {volatilityWeight > 0 && <><span>{volatilityWeight}%</span><TrendingUpDown size={6} /></>}
+            <Badge variant="outline" className="flex items-center gap-2 text-xs">
+              <div className="flex flex-row items-center gap-1">
+                {trendWeight > 0 && <><span>{trendWeight}%</span><TrendingUp size={12} /></>}
+              </div>
+              <div className="flex flex-row items-center gap-1">
+                {momentumWeight > 0 && <><span>{momentumWeight}%</span><Gauge size={12} /></>}
+              </div>
+              <div className="flex flex-row items-center gap-1">
+                {volumeWeight > 0 && <><span>{volumeWeight}%</span><Droplet size={12} /></>}
+              </div>
+              <div className="flex flex-row items-center gap-1">
+                {volatilityWeight > 0 && <><span>{volatilityWeight}%</span><TrendingUpDown size={12} /></>}
+              </div>
             </Badge>
           </div>
         </CardContent>
       </Card>
-      <Dialog open={editStrategyNameDialogOpen} onOpenChange={setEditStrategyNameDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
-          <DialogHeader>
-            <DialogTitle>Edit Strategy</DialogTitle>
-          </DialogHeader>
-          <EditPortfolioUniverseForm portfolio={portfolio} onSuccess={()=>setEditStrategyNameDialogOpen(false)}/>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

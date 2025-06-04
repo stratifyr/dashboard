@@ -1,5 +1,6 @@
 import {z} from "zod";
 import {PortfolioSecurity} from "@/lib/types/portfolio-security";
+import {StrategyMetric} from "@/lib/types/strategy";
 
 export type Portfolio = {
   id: number
@@ -23,15 +24,7 @@ export type Portfolio = {
   }
   strategy: {
     name: string
-    metrics: {
-      id: number
-      metricId: number
-      name: string
-      type: "SMA" | "EMA" | "RSI" | "ROC" | "VMA" | "ATR"
-      period: number
-      indicator: "Trend" | "Momentum" | "Volume" | "Volatility"
-      weight: string
-    }[]
+    metrics: StrategyMetric[]
   }
   portfolioSecurities: PortfolioSecurity[]
 }

@@ -1,0 +1,267 @@
+"use client"
+
+import * as React from "react"
+import {
+  IconChevronDown,
+} from "@tabler/icons-react"
+import {
+  ColumnDef,
+  ColumnFiltersState,
+  SortingState,
+  VisibilityState,
+  getCoreRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from "@tanstack/react-table"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Tabs,
+  TabsContent,
+} from "@/components/ui/tabs"
+import {
+  Droplet,
+  Gauge, Pencil, Plus,
+  TrendingUp, TrendingUpDown
+} from "lucide-react";
+import {useMemo, useState} from "react";
+import {Metric} from "@/lib/types/metric";
+import {TableColumnSelect} from "@/components/TableColumnSelect";
+import {DataTable} from "@/components/DataTable";
+import {Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger} from "@/components/ui/sheet";
+import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
+import {StrategyForm} from "@/components/dashboard/strategy-form";
+import {Portfolio} from "@/lib/types/portfolio";
+import {Strategy, StrategyMetric} from "@/lib/types/strategy";
+import {useIsMobile} from "@/lib/hooks/use-mobile";
+import {UpdateStrategyForm} from "@/components/dashboard/strategy-update-form";
+
+const columns: ColumnDef<StrategyMetric>[] = [
+  {
+    accessorKey: "name",
+    header: "Name",
+    cell: ({ row }) => {
+      const { type, period } = row.original;
+      const typeMap: Record<any, string> = {
+        SMA: "Simple Moving Average",
+        EMA: "Exponential Moving Average",
+        RSI: "Relative Strength Index",
+        ROC: "Rate of Change",
+        ATR: "Average True Range",
+        VMA: "Volume Moving Average",
+      };
+
+      const explanation = `${typeMap[type] || type} for last ${period} trading days`;
+      const [name, subscript] = row.original.name.split("_");
+
+      return (
+      <div className="flex flex-col gap-2 pl-2 min-h-[120px] justify-center">
+        <div className="flex flex-row gap-2">
+          <span>{name}<sub>{subscript}</sub></span>
+          <Badge className="py-0 text-xs text-muted-foreground items-center" variant="outline">
+            {row.original.indicator}
+            {row.original.indicator == "Trend" ? <TrendingUp className="size-3"/> :
+              row.original.indicator == "Momentum" ? <Gauge className="size-3"/> :
+                row.original.indicator == "Volume" ? <Droplet className="size-3"/> :
+                  row.original.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
+          </Badge>
+        </div>
+        <span className="text-xs text-muted-foreground">{explanation}</span>
+      </div>
+    )},
+    enableHiding: false,
+  },
+  {
+    accessorKey: "weight",
+    header: "Weight",
+    cell: ({ row }) => (
+      <span className="flex justify-end max-w-[65px]">{row.original.weight} %</span>
+    ),
+    enableHiding: true,
+    sortingFn: (rowA, rowB) => {
+      return Number(rowA.original.weight) - Number(rowB.original.weight);
+    },
+  },
+  {
+    accessorKey: "normalization",
+    header: "Normalization",
+    cell: ({ row }) => {
+      const n = row.original.period
+
+      return (
+        <div>
+          {row.original.type=="SMA" ? (
+            <div className="flex flex-col gap-1">
+              <span>(P<sub>t</sub> - SMA<sub>{n}</sub>) / P<sub>t</sub></span>
+              <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
+            </div>
+            ) :
+            row.original.type=="EMA" ? (
+              <div className="flex flex-col gap-1">
+                <span>(P<sub>t</sub> - EMA<sub>{n}</sub>) / P<sub>t</sub></span>
+                <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
+              </div>
+              ) :
+              row.original.type=="RSI"? (
+                <div className="flex flex-col gap-1">
+                  <span>RSI<sub>{n}</sub> / 100 </span>
+                  <span className="text-xs text-muted-foreground">(70 - RSI<sub>{n}</sub>) if RSI<sub>{n}</sub> {`>`} 70; (RSI<sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {`<`}30</span>
+                </div>
+              ) : row.original.type=="ROC"? (
+                <div className="flex flex-col gap-1 items-center">
+                  <div className="flex flex-col gap-1">
+                    <span>ROC<sub>{n}</sub></span>
+                    <div className="border-t-1"></div>
+                    <span>100</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">Normalize P/L % as (-1, 1)</span>
+                </div>
+              ): row.original.type=="VMA"? (
+                <div className="flex flex-col gap-1">
+                  <span>(V<sub>t</sub> - VMA<sub>{n}</sub>) / V<sub>t</sub></span>
+                  <span className="text-xs text-muted-foreground">V<sub>t</sub> : Total volume on the last trading day </span>
+                </div>
+              ): row.original.type=="ATR"? (
+                <div className="flex flex-col gap-1">
+                  <span>ATR<sub>{n}</sub> / P<sub>t</sub></span>
+                  <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
+                </div>
+              ): "N/A"}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "zNormalization",
+    header: "ZNormalization",
+    cell: ({ row }) => {
+      const n = row.original.period
+      const type = row.original.type
+
+      return (
+        <div className="flex flex-col gap-1 items-center">
+          <div className="flex flex-col gap-1">
+            <span>{type}<sub>{n}</sub> - {type}<sub>{n}</sub><sup>zmax</sup></span>
+            <div className="border-t-1"></div>
+            <span>{type}<sub>{n}</sub><sup>zmax</sup> - {type}<sub>{n}</sub><sup>zmin</sup></span>
+          </div>
+          <div className="flex flex-col">
+            <span className="text-xs text-muted-foreground pt-1">{type}<sub>{n}</sub><sup>zmax</sup> - max(stock universe)</span>
+            <span className="text-xs text-muted-foreground">{type}<sub>{n}</sub><sup>zmin</sup> - min(stock universe)</span>
+          </div>
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "interpretation",
+    header: "Interpretation",
+    cell: ({ row }) => {
+      const { type } = row.original;
+
+      const interpretations = {
+        SMA: "If the price is below the SMA, it may signal a bearish trend; if the price is above, it may indicate a bullish trend.",
+        EMA: "Similar to SMA, the EMA suggests a bearish trend when prices are below and a bullish trend when prices are above. It reacts faster to recent price changes.",
+        RSI: "RSI above 70 often signals overbought conditions, suggesting a potential price correction. RSI below 30 indicates oversold conditions, suggesting a potential price rebound.",
+        ROC: "A positive Rate of Change indicates increasing upward momentum, while a negative Rate of Change reflects increasing downward momentum.",
+        ATR: "Higher Average True Range values signify increased market volatility, whereas lower values suggest a more stable market.",
+        VMA: "A rising Volume Moving Average indicates strong participation in the price movement, potentially reinforcing the trend.",
+      };
+
+      const interpretation = interpretations[type] || "Not applicable.";
+
+      return (
+        <Label
+          className="w-[150px] text-xs text-muted-foreground text-wrap"
+        >
+          {interpretation}
+        </Label>
+      );
+    },
+  },
+]
+
+export function PortfolioMetricsTable({ portfolio, metrics }: { portfolio: Portfolio, metrics: Metric[] }) {
+  const [sorting, setSorting] = useState<SortingState>([{ id: "weight", desc: true }])
+  const [rowSelection, setRowSelection] = useState({})
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50})
+  const hiddenColumns: VisibilityState = { normalization: false, zNormalization: false, interpretation: false }
+  const [columnVisibility, setColumnVisibility] = useColumnVisibility("strategy-metrics",hiddenColumns)
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const table = useReactTable({
+    data: portfolio.strategy.metrics,
+    columns,
+    state: {
+      sorting,
+      columnVisibility,
+      rowSelection,
+      columnFilters,
+      pagination,
+    },
+    getRowId: (row) => row.id.toString(),
+    enableRowSelection: true,
+    onRowSelectionChange: setRowSelection,
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    onColumnVisibilityChange: setColumnVisibility,
+    onPaginationChange: setPagination,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+  })
+
+  return (
+    <>
+      <Tabs defaultValue="outline" className="w-full h-full">
+        <div className="flex flex-col h-[calc(100vh-110px)]">
+          <div className="flex items-center justify-between pb-2 gap-1">
+            <Input
+              placeholder="Search"
+              value={(table.getState().globalFilter as string) ?? ""}
+              onChange={(event) => table.setGlobalFilter(event.target.value)}
+              className="max-w-[300px]"
+            />
+            <div className="flex flex-row gap-1">
+              <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="outline"><Pencil />Edit Strategy</Button>
+                </SheetTrigger>
+                <SheetContent >
+                  <SheetHeader className="pb-0">
+                    <SheetTitle>Edit Strategy</SheetTitle>
+                  </SheetHeader>
+                  <div className="px-4 py-0">
+                    <UpdateStrategyForm portfolio={portfolio} metrics={metrics} onSuccess={() => {
+                      setSheetOpen(false)
+                    }}/>
+                  </div>
+                </SheetContent>
+              </Sheet>
+              <TableColumnSelect table={table} />
+            </div>
+          </div>
+          <TabsContent value="outline" className="flex flex-col gap-4 h-full min-h-0">
+            <DataTable data={portfolio.strategy.metrics} table={table} columns={columns}/>
+          </TabsContent>
+        </div>
+      </Tabs>
+    </>
+  )
+}

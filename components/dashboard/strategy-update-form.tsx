@@ -1,21 +1,20 @@
 'use client'
 
 import { z } from 'zod'
-import {useActionState, useEffect, useState} from 'react'
+import {useActionState, useEffect, useRef, useState} from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useForm} from "react-hook-form";
 import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
 import * as React from "react";
-import {CircleCheck, Droplet, Gauge, Plus, TrendingUp, TrendingUpDown, X} from "lucide-react";
+import {CircleCheck, Plus, X} from "lucide-react";
 import {Metric} from "@/lib/types/metric";
-import {createStrategy, updateStrategy} from "@/lib/actions/strategy";
-import {Strategy, StrategyCreateSchema} from "@/lib/types/strategy";
+import {StrategyMetric, StrategyUpdateSchema} from "@/lib/types/strategy";
 import {useUpdateStrategyAction} from "@/lib/hooks/use-update-strategy-action";
 import {Portfolio} from "@/lib/types/portfolio";
-import {notFound} from "next/navigation";
-import {Badge} from "@/components/ui/badge";
+import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
+import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
 
 type StrategyUpdateFormProps = {
   portfolio: Portfolio
@@ -27,12 +26,18 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
   const editStrategyAction = useUpdateStrategyAction(portfolio.strategyId, portfolio.id);
   const [formState, formAction, isPending] = useActionState(editStrategyAction, undefined);
   const [selectedMetrics, setSelectedMetrics] = useState(portfolio.strategy.metrics);
+  const [tempWeight, setTempWeight] = useState<string | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const inputDebounceRef = useRef<NodeJS.Timeout | null>(null);
 
-  const form = useForm<z.infer<typeof StrategyCreateSchema>>({
-    resolver: zodResolver(StrategyCreateSchema),
+  const strategyMetricIds = selectedMetrics.map((m) => m.metricId);
+  const availableMetrics = metrics.filter((m) => !strategyMetricIds.includes(m.id));
+
+  const form = useForm<z.infer<typeof StrategyUpdateSchema>>({
+    resolver: zodResolver(StrategyUpdateSchema),
     defaultValues: {
       name: portfolio.strategy.name,
-      strategyMetrics: selectedMetrics.map((m) => ({ metricId: m.id, weight: Number(m.weight) })),
+      strategyMetrics: selectedMetrics.map((m) => ({ metricId: m.metricId, weight: Number(m.weight) })),
     },
     mode: "onChange",
   });
@@ -55,99 +60,205 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
   };
 
   const handleRemoveMetric = (id: number) => {
-    setSelectedMetrics((prev) => prev.filter((metric) => metric.id !== id));
+    const updatedMetrics = strategyMetrics.filter((metric) => metric.metricId !== id);
+    setSelectedMetrics((prev) => prev.filter((metric) => metric.metricId !== id));
+    setValue("strategyMetrics", updatedMetrics, { shouldValidate: true });
+  };
+
+  const handleAddMetric = (metric: Metric) => {
+    if (strategyMetricIds.includes(metric.id)) return;
+
+    const newMetric: StrategyMetric = {
+      id: 0,
+      metricId: metric.id,
+      name: metric.name,
+      type: metric.type,
+      period: metric.period,
+      indicator: metric.indicator,
+      weight: "0",
+    };
+
+    setSelectedMetrics((prev) => [...prev, newMetric]);
     setValue(
       "strategyMetrics",
-      strategyMetrics.filter((metric) => metric.metricId !== id),
+      [...strategyMetrics, { metricId: newMetric.metricId, weight: 0 }],
       { shouldValidate: true }
     );
   };
 
-  const typeMap: Record<string, string> = {
-    SMA: "Simple Moving Average",
-    EMA: "Exponential Moving Average",
-    RSI: "Relative Strength Index",
-    ROC: "Rate of Change",
-    ATR: "Average True Range",
-    VMA: "Volume Moving Average",
-  };
+  return (
+    <>
+      <Form {...form}>
+        <form action={formAction} className="space-y-6">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl>
+                  <Input {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="strategyMetrics"
+            render={(field) => (
+              <FormItem>
+                <FormLabel>Formula</FormLabel>
+                <span className="text-muted-foreground text-sm">The sum of weights must sum up to 100%</span>
+                <div className="flex justify-center my-2">
+                  <AddMetricsComboboxDemo metrics={availableMetrics} onAddMetric={handleAddMetric} />
+                </div>
+                <FormControl>
+                  <div className="flex flex-1 flex-col max-h-[calc(100vh-220px)] overflow-y-auto mb-2">
+                    {strategyMetrics.map((metric, index) => {
+                      const [name, sub] = (selectedMetrics.find((m) => m.metricId === metric.metricId)?.name || "").split("_");
+                      return (
+                        <div key={metric.metricId} className="flex-col justify-items-center">
+                          <div className="flex flex-row gap-2 items-center">
+                            <Input
+                              className="max-w-[5rem]"
+                              min={1}
+                              inputMode="decimal"
+                              max={100}
+                              value={
+                                tempWeight !== null && index === editingIndex
+                                  ? tempWeight
+                                  : metric.weight.toFixed(2)
+                              }
+                              onChange={(e) => {
+                                setEditingIndex(index);
+                                setTempWeight(e.target.value);
 
-  const indicatorIcons: Record<string, JSX.Element> = {
-    Trend: <TrendingUp className="h-4 w-4" />,
-    Momentum: <Gauge className="h-4 w-4" />,
-    Volume: <Droplet className="h-4 w-4" />,
-    Volatility: <TrendingUpDown className="h-4 w-4" />,
-  };
+                                // Debounce logic
+                                if (inputDebounceRef.current) {
+                                  clearTimeout(inputDebounceRef.current);
+                                }
+                                inputDebounceRef.current = setTimeout(() => {
+                                  const parsedValue = parseFloat(e.target.value);
+                                  if (!isNaN(parsedValue)) {
+                                    handleWeightChange(index, parsedValue);
+                                  }
+                                  setTempWeight(null);
+                                  setEditingIndex(null);
+                                }, 500); // Adjust delay as needed
+                              }}
+                              onBlur={() => {
+                                // Trigger final update on blur
+                                if (tempWeight !== null) {
+                                  const parsedValue = parseFloat(tempWeight);
+                                  if (!isNaN(parsedValue)) {
+                                    handleWeightChange(index, parsedValue);
+                                  }
+                                  setTempWeight(null);
+                                  setEditingIndex(null);
+                                }
+                              }}
+                            />
+                            <div className="flex flex-row gap-2 w-[120px] justify-between">
+                              <span> % </span>
+                              <span>
+                                {name}
+                                <sub>{sub}</sub>
+                              </span>
+                              <Button
+                                variant="secondary"
+                                className="size-5"
+                                disabled={strategyMetrics.length <= 1}
+                                onClick={() => handleRemoveMetric(metric.metricId)}
+                              >
+                                <X />
+                              </Button>
+                            </div>
+                          </div>
+                          {index !== strategyMetrics.length - 1 && <Plus className="m-1 text-muted-foreground" />}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {strategyMetrics.map((s) => (
+            <input
+              key={s.metricId}
+              type="hidden"
+              name="strategyMetrics"
+              value={`{"metricId":${s.metricId},"weight":${s.weight}}`}
+            />
+          ))}
+
+          {formState?.message && <p className="text-sm text-red-500">{formState.message}</p>}
+          <div className="flex items-center gap-4">
+            <Button disabled={ !form.formState.isValid || isPending || formState?.success } type="submit">
+              Save
+            </Button>
+            {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+          </div>
+        </form>
+      </Form>
+    </>
+  );
+}
+
+type AddMetricsComboboxDemoProps = {
+  metrics: Metric[];
+  onAddMetric: (metric: Metric) => void;
+};
+
+export function AddMetricsComboboxDemo({ metrics, onAddMetric }: AddMetricsComboboxDemoProps) {
+  const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState("");
+
+  // Filter metrics based on search
+  const filteredMetrics = React.useMemo(() => {
+    if (!search.trim()) return metrics;
+    return metrics.filter((m) => m.name.toLowerCase().includes(search.toLowerCase()));
+  }, [metrics, search]);
 
   return (
-    <Form {...form}>
-      <form action={formAction} className="space-y-6">
-        <Input name="name" value={portfolio.strategy.name} className="hidden" />
-
-        <div className="space-y-4 max-h-[calc(100vh-100px)] overflow-y-auto">
-          {strategyMetrics.map((metric, index) => {
-            const metricDetails = selectedMetrics.find((m) => m.id === metric.metricId);
-
-            if (!metricDetails) {
-              return (
-                <div key={metric.metricId} className="text-sm text-red-500">
-                  Unable to fetch details for metric ID: {metric.metricId}.
-                </div>
-              );
-            }
-
-            const [name, sub] = metricDetails.name.split("_");
-            const explanation = `${typeMap[metricDetails.type]} for the last ${metricDetails.period} trading days`;
-
-            return (
-              <div
-                key={metric.metricId}
-                className="flex items-center gap-4 p-4"
-              >
-                <div className="flex-1">
-                  <div className="flex flex-row gap-2">
-                    <span className="text-sm font-medium">{name}{sub && <sub className="ml-1 text-xs text-gray-500">{sub}</sub>}</span>
-                    <Badge variant="outline" className="flex items-center gap-1 text-xs">
-                      {metricDetails.indicator}
-                      {indicatorIcons[metricDetails.indicator] || null}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">{explanation}</p>
-                </div>
-
-                <Input
-                  type="number"
-                  className="w-20 text-center"
-                  min="0"
-                  max="100"
-                  value={metric.weight.toFixed(2)}
-                  onChange={(e) => handleWeightChange(index, parseFloat(e.target.value))}
-                />
-                <span>%</span>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => handleRemoveMetric(metric.metricId)}
-                  disabled={strategyMetrics.length <= 1}
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button variant="outline" role="combobox" aria-expanded={open}>
+          <Plus /> Add More Metrics
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[185px] p-0">
+        <Command>
+          <CommandInput
+            placeholder="Search metrics..."
+            value={search}
+            onValueChange={(text) => setSearch(text)}
+            autoFocus
+          />
+          <CommandList>
+            <CommandEmpty>No metrics found.</CommandEmpty>
+            <CommandGroup>
+              {filteredMetrics.map((m) => (
+                <CommandItem
+                  key={m.id}
+                  value={m.name}
+                  className="text-sm px-1 py-0.5"
+                  onSelect={() => {
+                    onAddMetric(m);
+                    setSearch("");
+                    setOpen(false);
+                  }}
                 >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            );
-          })}
-        </div>
-
-        {formState?.message && (
-          <p className="text-sm text-red-500">{formState.message}</p>
-        )}
-
-        <div className="flex items-center gap-4">
-          <Button disabled={isPending || formState?.success} type="submit">
-            Save Strategy
-          </Button>
-          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
-        </div>
-      </form>
-    </Form>
+                  {m.name.replaceAll("_", "")}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

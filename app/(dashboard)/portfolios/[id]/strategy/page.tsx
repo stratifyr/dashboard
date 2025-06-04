@@ -1,8 +1,8 @@
 import {getPortfolioByID} from "@/lib/api/portfolio";
 import {notFound} from "next/navigation";
-import {UpdateStrategyForm} from "@/components/dashboard/strategy-update-form";
 import {getMetrics} from "@/lib/api/metric";
 import StrategyCard from "@/components/dashboard/strategy-card";
+import {PortfolioMetricsTable} from "@/components/dashboard/portfolio-metrics-table";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const {id} = await params
@@ -14,11 +14,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   }
 
   return (
-    <div className="h-full px-4 lg:px-6 flex flex-col gap-6">
+    <div className="h-full px-4 lg:px-6 flex flex-col gap-2 h-full">
       <StrategyCard portfolio={portfolio} />
-      <div className="bg-white p-6 w-full max-w-xl mx-auto">
-        <UpdateStrategyForm portfolio={portfolio} metrics={metrics} />
-      </div>
+      <PortfolioMetricsTable portfolio={portfolio} metrics={metrics}/>
     </div>
   )
 }
