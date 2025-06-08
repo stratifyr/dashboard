@@ -2,7 +2,7 @@ import {serverFetch} from "@/lib/api/utils/serverFetch";
 import {Universe, UniverseCreate, UniverseUpdate} from "@/lib/types/universe";
 
 export async function getUniverses(): Promise<Universe[] | null> {
-  return await serverFetch("/api/portfolio-service/universes", {method:"GET"})
+  return await serverFetch("/api/portfolio-service/universes?includeDefault=true", {method:"GET"})
 }
 
 export async function postUniverse(payload: UniverseCreate): Promise<Universe | null> {

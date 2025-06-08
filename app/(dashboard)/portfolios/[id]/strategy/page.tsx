@@ -6,8 +6,8 @@ import {PortfolioMetricsTable} from "@/components/dashboard/portfolio-metrics-ta
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const {id} = await params
-  const portfolio = await getPortfolioByID(Number(id))
-  const metrics = await getMetrics()
+
+  const [portfolio, metrics] = await Promise.all([getPortfolioByID(Number(id)), getMetrics()])
 
   if (portfolio == null || metrics == null) {
     notFound()

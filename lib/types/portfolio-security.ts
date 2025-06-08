@@ -21,7 +21,7 @@ export type PortfolioSecurity = {
   profitLoss: string
   zScore: string
   zRank: number
-  marketData: {
+  marketData?: {
     date: string
     open: string
     close: string
@@ -82,7 +82,7 @@ export const EditPortfolioSecuritySchema =  z.object({
 })
 
 export const BuyPortfolioSecuritySchema = (portfolio: Portfolio, security: PortfolioSecurity) => {
-  const closePrice = Number(security.marketData.close)
+  const closePrice = Number(security.marketData?.close)
   const maxUnits = Math.round(Number(portfolio.cashBalance)/Number(security.ltp))
 
   return z.object({
@@ -98,7 +98,7 @@ export const BuyPortfolioSecuritySchema = (portfolio: Portfolio, security: Portf
 }
 
 export const SellPortfolioSecuritySchema = (security: PortfolioSecurity) => {
-  const closePrice = Number(security.marketData.close)
+  const closePrice = Number(security.marketData?.close)
 
   return z.object({
     sellQty: z
@@ -114,8 +114,8 @@ export const SellPortfolioSecuritySchema = (security: PortfolioSecurity) => {
 
 export const ReplacePortfolioSecuritySchema = (portfolio: Portfolio, security: PortfolioSecurity, replacement: UniverseSecurity) => {
   const cashBalance = Number(portfolio.cashBalance)
-  const securityClosePrice = Number(security.marketData.close);
-  const replacementClosePrice = Number(replacement.marketData.close);
+  const securityClosePrice = Number(security.marketData?.close);
+  const replacementClosePrice = Number(replacement.marketData?.close);
 
   return z.object({
     exitPrice: z

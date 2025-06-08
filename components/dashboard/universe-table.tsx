@@ -82,6 +82,10 @@ export const metricColumns = (metrics: Metric[]): ColumnDef<UniverseSecurity>[] 
       );
     },
     cell: ({ row }) => {
+      if (!row.original.marketData) {
+        return <Label className="text-muted-foreground">-</Label>;
+      }
+
       const metricData = row.original.marketData.metrics.find(
         (m) => m.name === metric.name
       );
@@ -136,8 +140,8 @@ export const metricColumns = (metrics: Metric[]): ColumnDef<UniverseSecurity>[] 
       );
     },
     sortingFn: (rowA, rowB) => {
-      const metricA = rowA.original.marketData.metrics.find((m) => m.name === metric.name)
-      const metricB = rowB.original.marketData.metrics.find((m) => m.name === metric.name)
+      const metricA = rowA.original.marketData && rowA.original.marketData.metrics.find((m) => m.name === metric.name)
+      const metricB = rowB.original.marketData && rowB.original.marketData.metrics.find((m) => m.name === metric.name)
 
       return Number(metricA?.zNormalizedValue) - Number(metricB?.zNormalizedValue);
     },
@@ -302,7 +306,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
       header: "LTP",
       cell: ({ row }) => {
         const ltp = parseFloat(row.original.ltp);
-        const open = parseFloat(row.original.marketData?.open);
+        const open = parseFloat(row.original.marketData?.open || "0");
 
         const formattedPrice = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -330,9 +334,9 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
       },
       sortingFn: (rowA, rowB) => {
         const ltpA = parseFloat(rowA.original.ltp)
-        const openA = parseFloat(rowA.original.marketData?.open)
+        const openA = parseFloat(rowA.original.marketData?.open || "0")
         const ltpB = parseFloat(rowB.original.ltp)
-        const openB = parseFloat(rowB.original.marketData?.open)
+        const openB = parseFloat(rowB.original.marketData?.open || "0")
 
         const percentChangeA = openA > 0 ? ((ltpA - openA) / openA) * 100: 0
         const percentChangeB = openB > 0 ? ((ltpB - openB) / openB) * 100: 0
@@ -347,7 +351,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
   const [sorting, setSorting] = useState<SortingState>([{ id: "Rank", desc: false }])
   const [rowSelection, setRowSelection] = useState({})
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 20})
+  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50})
   const hiddenColumns: VisibilityState = { Rank: false, industry: false }
   const [columnVisibility, setColumnVisibility] = useColumnVisibility(`portfolios/${portfolio.id}/universe`, hiddenColumns);
   const [deleteSecurityDialogOpen, setDeleteSecurityDialogOpen] = useState(false)

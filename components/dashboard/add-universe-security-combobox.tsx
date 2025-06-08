@@ -58,7 +58,7 @@ export function AddUniverseSecurityCombobox({portfolio, universeSecurities, allS
                       symbol={security.symbol}
                       name={security.name}
                       ltp={Number(security.ltp)}
-                      prevClose={Number(security.marketData.close)}
+                      prevClose={Number(security.marketData?.close)}
                       variant="compact"
                     />
                   </CommandItem>

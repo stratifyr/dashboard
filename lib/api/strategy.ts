@@ -2,7 +2,7 @@ import {serverFetch} from "@/lib/api/utils/serverFetch";
 import {Strategy, StrategyCreate, StrategyUpdate} from "@/lib/types/strategy";
 
 export async function getStrategies(): Promise<Strategy[] | null> {
-  return await serverFetch("/api/portfolio-service/strategies", {method: "GET"})
+  return await serverFetch("/api/portfolio-service/strategies?includeDefault=true", {method: "GET"})
 }
 
 export async function postStrategy(payload: StrategyCreate): Promise<Strategy | null> {

@@ -8,7 +8,7 @@ export type Security = {
   ltp: string
   createdAt: string
   updatedAt: string
-  marketData: {
+  marketData?: {
     date: string
     open: string
     close: string
