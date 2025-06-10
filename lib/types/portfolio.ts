@@ -60,6 +60,7 @@ export type PortfolioUpdate = {
   universeId?: number
   strategyId?: number
   rebalanceInterval?: number
+  cashBalance?: number
   addFunds?: number
   withdrawFunds?: number
 }
@@ -79,6 +80,9 @@ export const PortfolioUpdateSchema = (cashBalance: number) => z
       .min(2, { message: "Must be greater than 1 (T+1 settlement)." })
       .max(365, { message: "Choose a value less than 365." })
       .optional(),
+    cashBalance: z.number()
+      .positive({message: "Must be valid amount"})
+      .optional(),
     addFunds: z.number()
       .positive({ message: "Fund addition must be a positive value." })
       .optional(),
@@ -86,16 +90,4 @@ export const PortfolioUpdateSchema = (cashBalance: number) => z
       .positive({ message: "Withdrawal must be a positive amount." })
       .max(cashBalance, { message: "Insufficient cash balance." })
       .optional(),
-  })
-  .refine(
-    (data) =>
-      data.name ||
-      data.universeId ||
-      data.strategyId ||
-      data.rebalanceInterval ||
-      data.addFunds ||
-      data.withdrawFunds,
-    {
-      message: "No updates detected.",
-    }
-  );
+  });

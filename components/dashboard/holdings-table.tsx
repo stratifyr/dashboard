@@ -33,9 +33,9 @@ import {
 } from "@/components/ui/tabs"
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
 import {
-  ArrowUpDown, Box,
-  Droplet,
-  Gauge, Info, LockIcon, MoreVerticalIcon, SquarePen,
+  ArrowUpDown, Box, CircleEllipsis,
+  Droplet, Eye,
+  Gauge, Info, ListCollapse, LockIcon, MoreVerticalIcon, SquarePen,
   TrendingUp, TrendingUpDown, XIcon
 } from "lucide-react";
 import {useState} from "react";
@@ -57,90 +57,10 @@ import {DeleteHoldingForm} from "@/components/dashboard/delete-holding-form";
 import {AddHoldingCombobox} from "@/components/dashboard/add-holding-combobox";
 import {EditHoldingForm} from "@/components/dashboard/edit-holding-form";
 import {TableColumnSort} from "@/components/TableColumnSort";
-
-export const metricColumns = (metrics: Metric[]): ColumnDef<PortfolioSecurity>[] =>
-  metrics.map((metric) => ({
-    accessorKey: metric.name,
-    header: ({ column }) => {
-      const [name, subscript] = metric.name.split("_");
-
-      return (
-        <div className="flex justify-left gap-2 pl-3">
-          <span>{name}<sub>{subscript}</sub></span>
-          <Badge className="p-1" variant="outline">
-            {metric.indicator == "Trend" ? <TrendingUp className="size-3"/> :
-                metric.indicator == "Momentum" ? <Gauge className="size-3"/> :
-                    metric.indicator == "Volume" ? <Droplet className="size-3"/> :
-                      metric.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
-          </Badge>
-        </div>
-      );
-    },
-    cell: ({ row }) => {
-      const metricData = row.original.marketData.metrics.find(
-        (m) => m.name === metric.name
-      );
-
-      if (!metricData) {
-        return <Label className="text-muted-foreground">-</Label>;
-      }
-
-      const { type, value, zNormalizedValue, weight } = metricData;
-
-      const numValue = Number(value)
-
-      let colorClass = "text-foreground";
-      let formattedValue: string
-
-      if (type == "SMA" || type == "EMA") {
-        colorClass = Number(row.original.ltp) > numValue ? "text-green-700" : "text-red-700";
-        formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(numValue);
-      } else if (type === "ROC") {
-        formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
-        colorClass = numValue > 0 ? "text-green-700" : "text-red-700";
-      } else if (type === "RSI") {
-        formattedValue = `${numValue.toFixed(2)}`;
-        colorClass = "text-green-700";
-        if (numValue > 70 || numValue < 30) {
-          colorClass = "text-red-700";
-        }
-      } else if (type === "VMA") {
-        formattedValue = formatVolume(numValue);
-        colorClass = Number(row.original.marketData.volume) > numValue ? "text-green-700" : "text-red-700";
-      } else {
-        formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(numValue);
-      }
-
-      return (
-        <div className="flex flex-col gap-2 pl-4">
-          <Label className={colorClass}>
-            {formattedValue}
-          </Label>
-          <Badge variant="ghost" className={colorClass} >
-            {(Number(weight)/100).toFixed(2)} x {zNormalizedValue}
-          </Badge>
-        </div>
-      );
-    },
-    sortingFn: (rowA, rowB) => {
-      const metricA = rowA.original.marketData.metrics.find((m) => m.name === metric.name)
-      const metricB = rowB.original.marketData.metrics.find((m) => m.name === metric.name)
-
-      return Number(metricA?.zNormalizedValue) - Number(metricB?.zNormalizedValue);
-    },
-    enableHiding: true,
-    enableSorting: true,
-  }));
+import {useIsMobile} from "@/lib/hooks/use-mobile";
 
 export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, universe: PortfolioUniverse }) {
+  const [showDetails, setShowDetails] = useState(true)
   const columns: ColumnDef<PortfolioSecurity>[] = [
     {
       accessorKey: "Rank",
@@ -180,11 +100,14 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
       ),
       cell: ({ row }) => (
         <div className="flex flex-row items-center">
-          <Avatar className="hidden sm:block mx-5">
-            <AvatarImage src={row.original.image} alt={row.original.image} />
-            <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col gap-2">
+          {showDetails && (
+            <Avatar className="hidden sm:block mx-3">
+              <AvatarImage src={`/securities/${row.original.symbol}.svg`} alt={row.original.name} />
+              <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
+            </Avatar>
+          )}
+
+          <div className="flex flex-col gap-2 sm:pl-2">
             <div className="flex flex-col sm:flex-row gap-1 sm:gap-1 items-start">
               {/* Row with zRank and Symbol */}
               <div className="flex flex-row gap-2 items-center text-left">
@@ -225,7 +148,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
               </div>
             </div>
 
-            <Label className="text-muted-foreground small hidden sm:block">{row.original.name}</Label>
+            {showDetails && <Label className="text-muted-foreground small hidden sm:block">{row.original.name}</Label>}
           </div>
         </div>
       ),
@@ -315,9 +238,11 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
             <Label >
               {formattedValue}
             </Label>
-            <Badge variant="ghost">
-              {formattedPercent}
-            </Badge>
+            {showDetails && (
+              <Badge variant="ghost">
+                {formattedPercent}
+              </Badge>
+            )}
           </div>
         );
       },
@@ -363,14 +288,16 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
               </span>
             </div>
 
-            <div className="flex flex-row items-center justify-end text-xs gap-1">
-              <div className="flex items-center gap-1">
-                <span className="text-muted-foreground">Invested </span>
-                <span>
+            {showDetails && (
+              <div className="flex flex-row items-center justify-end text-xs gap-1">
+                <div className="flex items-center gap-1">
+                  <span className="text-muted-foreground">Invested </span>
+                  <span>
                   {formattedInvested}
                 </span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         );
       },
@@ -422,22 +349,24 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
               <span className={plPercent ? (plPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
                 {formattedPL}
               </span>
-              <span className={plPercent ? (plPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
+              <span className={plPercent ? (plPercent >= 0 ? "text-green-700 font-semibold" : "text-red-700 font-semibold") : "font-semibold"}>
                 ({formattedPLPercent})
               </span>
             </div>
 
-            <div className="flex flex-row items-center justify-end text-xs gap-1">
-              <div className="flex items-center gap-1">
-                <span className="text-muted-foreground">LTP</span>
-                <span className={ltpPercent ? (ltpPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
+            {showDetails && (
+              <div className="flex flex-row items-center justify-end text-xs gap-1">
+                <div className="flex items-center gap-1">
+                  <span className="text-muted-foreground">LTP</span>
+                  <span className={ltpPercent ? (ltpPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
                   {formattedLTP}
                 </span>
-              </div>
-              <span className={ltpPercent ? (ltpPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
+                </div>
+                <span className={ltpPercent ? (ltpPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
                 ({formattedLTPPercent})
               </span>
-            </div>
+              </div>
+            )}
           </div>
         );
       },
@@ -505,7 +434,6 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
       enableSorting: true,
       enableHiding: false,
     },
-    ...metricColumns(portfolio.strategy.metrics),
     {
       id: "actions",
       cell: ({ row }) => {
@@ -523,11 +451,10 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
                 <Button
                   variant="ghost"
                   className={cn(
-                    "flex size-8 text-muted-foreground data-[state=open]:bg-muted",
+                    "flex size-8 text-muted-foreground data-[state=open]:bg-muted w-6.5 h-6.5",
                     hasSuggestions &&
                     "animate-pulse border text-yellow-500"
                   )}
-                  size="icon"
                 >
                   <MoreVerticalIcon />
                   <span className="sr-only">Open menu</span>
@@ -600,9 +527,8 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
   const [sorting, setSorting] = useState<SortingState>([{ id: "Rank", desc: false }])
   const [rowSelection, setRowSelection] = useState({})
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 20})
-  const hiddenColumns: VisibilityState = { Rank: false, industry: false, investment: false, value: false, LTP: false }
-  portfolio.strategy.metrics.forEach((metric) => (hiddenColumns[metric.name] = false))
+  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 1000})
+  const hiddenColumns: VisibilityState = { Rank: false, investment: false, LTP: false }
   const [columnVisibility, setColumnVisibility] = useColumnVisibility("holdings", hiddenColumns);
   const [addUnitsDialogOpen, setAddUnitsDialogOpen] = useState(false);
   const [sellUnitsDialogOpen, setSellUnitsDialogOpen] = useState(false);
@@ -652,10 +578,15 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
               <AddHoldingCombobox portfolio={portfolio} universe={universe.universeSecurities}/>
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
+              <div className="hidden sm:block">
+                <Button variant="outline" onClick={()=>setShowDetails(!showDetails)}>
+                  <Eye/>
+                </Button>
+              </div>
             </div>
           </div>
           <TabsContent value="outline" className="flex flex-col gap-4 h-full min-h-0">
-            <DataTable data={portfolio.portfolioSecurities} table={table} columns={columns}/>
+            <DataTable data={portfolio.portfolioSecurities} table={table} columns={columns} skipPagination={true}/>
           </TabsContent>
         </div>
       </Tabs>

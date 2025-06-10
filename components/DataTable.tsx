@@ -18,12 +18,14 @@ type DataTableProps<TData extends BaseEntity> = {
   data: TData[]
   table: ReactTable<TData>
   columns: ColumnDef<TData>[]
+  skipPagination?: boolean
 };
 
 export function DataTable<TData extends BaseEntity>({
                                                       data,
                                                       table,
                                                       columns,
+                                                      skipPagination,
                                                     }: DataTableProps<TData>): JSX.Element {
   const dataIds = useMemo<UniqueIdentifier[]>(
     () => data.map((item) => item.id ?? "unknown-id"),
@@ -35,7 +37,7 @@ export function DataTable<TData extends BaseEntity>({
       <div className="overflow-auto border rounded-lg flex-1 min-h-0">
         <Table>
           {/* Table Header */}
-          <TableHeader className="bg-muted sticky top-0 z-10">
+          <TableHeader className="sticky top-0 z-10">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
@@ -87,7 +89,7 @@ export function DataTable<TData extends BaseEntity>({
 
       {/* Pagination */}
       <div className="sticky bottom-0 pb-2">
-        <TablePagination table={table} />
+      {!skipPagination && <TablePagination table={table} />}
       </div>
     </>
   );

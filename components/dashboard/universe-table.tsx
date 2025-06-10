@@ -34,8 +34,8 @@ import {
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
 import {
   ArrowUpDown, Box, CircleX,
-  Droplet,
-  Gauge, Info, LockIcon, MoreVerticalIcon, SquarePen,
+  Droplet, Eye,
+  Gauge, Info, ListCollapse, LockIcon, MoreVerticalIcon, SquarePen,
   TrendingUp, TrendingUpDown, XIcon
 } from "lucide-react";
 import {useState} from "react";
@@ -63,93 +63,96 @@ import {DeleteUniverseSecurityForm} from "@/components/dashboard/delete-universe
 import {AddUniverseSecurityCombobox} from "@/components/dashboard/add-universe-security-combobox";
 import {Security} from "@/lib/types/security";
 
-export const metricColumns = (metrics: Metric[]): ColumnDef<UniverseSecurity>[] =>
-  metrics.map((metric) => ({
-    accessorKey: metric.name,
-    header: ({ column }) => {
-      const [name, subscript] = metric.name.split("_");
-
-      return (
-        <div className="flex justify-left gap-2 pl-3">
-          <span>{name}<sub>{subscript}</sub></span>
-          <Badge className="p-1" variant="outline">
-            {metric.indicator == "Trend" ? <TrendingUp className="size-3"/> :
-                metric.indicator == "Momentum" ? <Gauge className="size-3"/> :
-                    metric.indicator == "Volume" ? <Droplet className="size-3"/> :
-                      metric.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
-          </Badge>
-        </div>
-      );
-    },
-    cell: ({ row }) => {
-      if (!row.original.marketData) {
-        return <Label className="text-muted-foreground">-</Label>;
-      }
-
-      const metricData = row.original.marketData.metrics.find(
-        (m) => m.name === metric.name
-      );
-
-      if (!metricData) {
-        return <Label className="text-muted-foreground">-</Label>;
-      }
-
-      const { type, value, zNormalizedValue, weight } = metricData;
-
-      const numValue = Number(value)
-
-      let colorClass = "text-foreground";
-      let formattedValue: string
-
-      if (type == "SMA" || type == "EMA") {
-        colorClass = Number(row.original.ltp) > numValue ? "text-green-700" : "text-red-700";
-        formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(numValue);
-      } else if (type === "ROC") {
-        formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
-        colorClass = numValue > 0 ? "text-green-700" : "text-red-700";
-      } else if (type === "RSI") {
-        formattedValue = `${numValue.toFixed(2)}`;
-        colorClass = "text-green-700";
-        if (numValue > 70 || numValue < 30) {
-          colorClass = "text-red-700";
-        }
-      } else if (type === "VMA") {
-        formattedValue = formatVolume(numValue);
-        colorClass = Number(row.original.marketData.volume) > numValue ? "text-green-700" : "text-red-700";
-      } else {
-        formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(numValue);
-      }
-
-      return (
-        <div className="flex flex-col gap-2 pl-4">
-          <Label className={colorClass}>
-            {formattedValue}
-          </Label>
-          <Badge variant="ghost" className={colorClass} >
-            {(Number(weight)/100).toFixed(2)} x {zNormalizedValue}
-          </Badge>
-        </div>
-      );
-    },
-    sortingFn: (rowA, rowB) => {
-      const metricA = rowA.original.marketData && rowA.original.marketData.metrics.find((m) => m.name === metric.name)
-      const metricB = rowB.original.marketData && rowB.original.marketData.metrics.find((m) => m.name === metric.name)
-
-      return Number(metricA?.zNormalizedValue) - Number(metricB?.zNormalizedValue);
-    },
-    enableHiding: true,
-    enableSorting: true,
-  }));
-
 export function UniverseTable({ portfolio, universe, securities }: { portfolio: Portfolio, universe: PortfolioUniverse, securities: Security[] }) {
+  const [showDetails, setShowDetails] = useState(false)
+
+  const metricColumns = (metrics: Metric[], showDetails: boolean): ColumnDef<UniverseSecurity>[] =>
+    metrics.map((metric) => ({
+      accessorKey: metric.name,
+      header: ({ column }) => {
+        const [name, subscript] = metric.name.split("_");
+
+        return (
+          <div className="flex justify-left gap-2 pl-3">
+            <span>{name}<sub>{subscript}</sub></span>
+            <Badge className="p-1" variant="outline">
+              {metric.indicator == "Trend" ? <TrendingUp className="size-3"/> :
+                metric.indicator == "Momentum" ? <Gauge className="size-3"/> :
+                  metric.indicator == "Volume" ? <Droplet className="size-3"/> :
+                    metric.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
+            </Badge>
+          </div>
+        );
+      },
+      cell: ({ row }) => {
+        if (!row.original.marketData) {
+          return <Label className="text-muted-foreground">-</Label>;
+        }
+
+        const metricData = row.original.marketData.metrics.find(
+          (m) => m.name === metric.name
+        );
+
+        if (!metricData) {
+          return <Label className="text-muted-foreground">-</Label>;
+        }
+
+        const { type, value, zNormalizedValue, weight } = metricData;
+
+        const numValue = Number(value)
+
+        let colorClass = "text-foreground";
+        let formattedValue: string
+
+        if (type == "SMA" || type == "EMA") {
+          colorClass = Number(row.original.ltp) > numValue ? "text-green-700" : "text-red-700";
+          formattedValue = new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2,
+          }).format(numValue);
+        } else if (type === "ROC") {
+          formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
+          colorClass = numValue > 0 ? "text-green-700" : "text-red-700";
+        } else if (type === "RSI") {
+          formattedValue = `${numValue.toFixed(2)}`;
+          colorClass = "text-green-700";
+          if (numValue > 70 || numValue < 30) {
+            colorClass = "text-red-700";
+          }
+        } else if (type === "VMA") {
+          formattedValue = formatVolume(numValue);
+          colorClass = Number(row.original.marketData.volume) > numValue ? "text-green-700" : "text-red-700";
+        } else {
+          formattedValue = new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2,
+          }).format(numValue);
+        }
+
+        return (
+          <div className="flex flex-col gap-2 pl-4">
+            <Label className={colorClass}>
+              {formattedValue}
+            </Label>
+            {showDetails && (
+              <Badge variant="ghost" className={colorClass} >
+                {(Number(weight)/100).toFixed(2)} x {zNormalizedValue}
+              </Badge>
+            )}
+          </div>
+        );
+      },
+      sortingFn: (rowA, rowB) => {
+        const metricA = rowA.original.marketData && rowA.original.marketData.metrics.find((m) => m.name === metric.name)
+        const metricB = rowB.original.marketData && rowB.original.marketData.metrics.find((m) => m.name === metric.name)
+
+        return Number(metricA?.zNormalizedValue) - Number(metricB?.zNormalizedValue);
+      },
+      enableHiding: true,
+      enableSorting: true,
+    }));
   const columns: ColumnDef<UniverseSecurity>[] = [
     {
       accessorKey: "Rank",
@@ -190,13 +193,17 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
       cell: ({ row }) => {
         const portfolioSecurity = portfolio.portfolioSecurities.find((s)=>s.securityId == row.original.securityId)
 
+        portfolioSecurity && row.toggleSelected(true)
+
         return (
           <div className="flex flex-row items-center">
-          <Avatar className="hidden sm:block sm:mx-5">
-            <AvatarImage src={row.original.image} alt={row.original.image} />
-            <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col gap-2">
+            {showDetails && (
+              <Avatar className="hidden sm:block sm:mx-3">
+                <AvatarImage src={`/securities/${row.original.symbol}.svg`} alt={row.original.image} />
+                <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
+              </Avatar>
+            )}
+          <div className="flex flex-col gap-2 sm:pl-2">
             <div className="flex flex-row gap-1 items-start">
               {/* Row with zRank and Symbol */}
               <div className="flex flex-row gap-2 items-center text-left">
@@ -210,7 +217,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
                 >
                   {row.original.zRank}
                 </Badge>
-                <Label className={portfolioSecurity && "text-blue-900"}>
+                <Label>
                   {row.original.symbol}
                 </Label>
               </div>
@@ -242,8 +249,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
                 </div>
               )}
             </div>
-
-            <Label className="text-muted-foreground small">{row.original.name}</Label>
+            {showDetails && <Label className="text-muted-foreground small">{row.original.name}</Label>}
           </div>
         </div>
         )
@@ -326,9 +332,11 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
             <Label className={percentChange >= 0 ? "text-green-700" : "text-red-700"}>
               {formattedPrice}
             </Label>
-            <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
-              {formattedChange}
-            </Badge>
+            {showDetails && (
+              <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
+                {formattedChange}
+              </Badge>
+            )}
           </div>
         );
       },
@@ -345,13 +353,13 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
       },
       enableSorting: true,
     },
-    ...metricColumns(portfolio.strategy.metrics),
+    ...metricColumns(portfolio.strategy.metrics, showDetails),
   ]
 
   const [sorting, setSorting] = useState<SortingState>([{ id: "Rank", desc: false }])
   const [rowSelection, setRowSelection] = useState({})
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50})
+  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 1000})
   const hiddenColumns: VisibilityState = { Rank: false, industry: false }
   const [columnVisibility, setColumnVisibility] = useColumnVisibility(`portfolios/${portfolio.id}/universe`, hiddenColumns);
   const [deleteSecurityDialogOpen, setDeleteSecurityDialogOpen] = useState(false)
@@ -397,10 +405,13 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
               <AddUniverseSecurityCombobox portfolio={portfolio} universeSecurities={universe.universeSecurities} allSecurities={securities}/>
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
+              <Button variant="outline" onClick={()=>setShowDetails(!showDetails)}>
+                <Eye/>
+              </Button>
             </div>
           </div>
           <TabsContent value="outline" className="flex flex-col gap-4 h-full min-h-0">
-            <DataTable data={universe.universeSecurities} table={table} columns={columns}/>
+            <DataTable data={universe.universeSecurities} table={table} columns={columns} skipPagination={true}/>
           </TabsContent>
         </div>
       </Tabs>

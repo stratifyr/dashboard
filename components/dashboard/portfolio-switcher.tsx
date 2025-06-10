@@ -157,10 +157,10 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
                   </div>
                   <div className="flex-1 text-left text-sm leading-tight">
                     <div className="truncate font-medium">
-                      {activePortfolio ? activePortfolio.name : "Select Portfolio"}
+                      {p ? p.name : "Select Portfolio"}
                     </div>
                     <div className="truncate text-xs text-muted-foreground">
-                      {activePortfolio ? activePortfolio.universe.name : "Select Universe"}
+                      {p ? p.universe.name : "Select Universe"}
                     </div>
                   </div>
                 </DropdownMenuItem>

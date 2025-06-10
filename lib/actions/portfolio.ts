@@ -48,6 +48,7 @@ export async function updatePortfolio(prevState: FormState, formData: FormData, 
     universeId: formData.get("universeId") ? Number(formData.get("universeId")) : undefined,
     strategyId: formData.get("strategyId") ? Number(formData.get("strategyId")) : undefined,
     rebalanceInterval: formData.get("rebalanceInterval") ? Number(formData.get("rebalanceInterval")) : undefined,
+    cashBalance: formData.get("cashBalance") ? Number(formData.get("cashBalance")) : undefined,
     addFunds: formData.get("addFunds") ? Number(formData.get("addFunds")) : undefined,
     withdrawFunds: formData.get("withdrawFunds") ? Number(formData.get("withdrawFunds")) : undefined,
   });

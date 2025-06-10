@@ -24,7 +24,7 @@ export function WithdrawFundsForm({ portfolio, onSuccess }: WithdrawFundsFormFor
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
-      withdrawFunds: 10000,
+      withdrawFunds: Number(portfolio.cashBalance),
     },
     mode: "onChange"
   });
