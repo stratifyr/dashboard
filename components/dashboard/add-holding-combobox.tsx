@@ -10,6 +10,7 @@ import * as React from "react";
 import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
 import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
 import {AddHoldingForm} from "@/components/dashboard/add-holding-form";
+import {cn} from "@/lib/utils";
 
 type AddHoldingComboboxProps = {
   portfolio: Portfolio
@@ -22,13 +23,15 @@ export function AddHoldingCombobox({portfolio, universe}: AddHoldingComboboxProp
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [addHoldingDialogOpen, setAddHoldingDialogOpen] = useState(false);
   const [selectedSecurity, setSelectedSecurity] = useState(securities[0]);
+  const shouldBuy = portfolio.portfolioSecurities.length < portfolio.noOfHoldings && securities.length > 0
 
   return (
     <>
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
           <Button
-            disabled={portfolio.portfolioSecurities.length == portfolio.noOfHoldings || securities.length==0 }
+            disabled={!shouldBuy}
+            className={cn(shouldBuy && "animate-pulse border bg-yellow-100")}
             variant="outline"
             role="combobox"
             aria-expanded={popoverOpen}>
@@ -41,9 +44,9 @@ export function AddHoldingCombobox({portfolio, universe}: AddHoldingComboboxProp
             <CommandList>
               <CommandEmpty>Not found.</CommandEmpty>
               <CommandGroup>
-                {securities.map((security) => (
+                {securities.map((security, index) => (
                   <CommandItem
-                    className="w-full"
+                    className={cn("w-full", index == 0 && "animate-pulse border bg-yellow-100")}
                     key={security.id}
                     value={security.symbol.toString()}
                     onSelect={() => {
