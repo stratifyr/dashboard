@@ -164,9 +164,12 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
           <div className="flex flex-col items-center gap-2">
             <Badge
               variant="outline"
-              className={row.original.zRank<=(portfolio.noOfHoldings) ?
-                "rounded-full w-[30px] font-semibold bg-green-50 text-green-700" :
-                "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
+              className={
+                row.original.zRank <= Math.floor(portfolio.universe.noOfSecurities / 5) ?
+                  (row.original.zRank <= portfolio.noOfHoldings ?
+                    "rounded-full w-[30px] font-semibold bg-green-50 text-green-700" :
+                    "rounded-full w-[30px] font-semibold bg-yellow-50 text-yellow-700") :
+                  "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
               }
             >
               {row.original.zRank}
@@ -210,9 +213,11 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
                 <Badge
                   variant="outline"
                   className={
-                    row.original.zRank <= portfolio.noOfHoldings
-                      ? "rounded-full w-[30px] font-semibold bg-green-50 text-green-700"
-                      : "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
+                    row.original.zRank <= Math.floor(portfolio.universe.noOfSecurities / 5) ?
+                      (row.original.zRank <= portfolio.noOfHoldings ?
+                        "rounded-full w-[30px] font-semibold bg-green-50 text-green-700" :
+                        "rounded-full w-[30px] font-semibold bg-yellow-50 text-yellow-700") :
+                      "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
                   }
                 >
                   {row.original.zRank}

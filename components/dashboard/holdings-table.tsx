@@ -72,9 +72,12 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
           <div className="flex flex-col items-center gap-2">
             <Badge
               variant="outline"
-              className={row.original.zRank<=(portfolio.noOfHoldings) ?
-                "rounded-full w-[30px] font-semibold bg-green-50 text-green-700" :
-                "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
+              className={
+                row.original.zRank <= Math.floor(portfolio.universe.noOfSecurities / 5) ?
+                  (row.original.zRank <= portfolio.noOfHoldings ?
+                    "rounded-full w-[30px] font-semibold bg-green-50 text-green-700" :
+                    "rounded-full w-[30px] font-semibold bg-yellow-50 text-yellow-700") :
+                  "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
               }
             >
               {row.original.zRank}
@@ -114,9 +117,11 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
                 <Badge
                   variant="outline"
                   className={
-                    row.original.zRank <= portfolio.noOfHoldings
-                      ? "rounded-full w-[30px] font-semibold bg-green-50 text-green-700"
-                      : "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
+                    row.original.zRank <= Math.floor(portfolio.universe.noOfSecurities / 5) ?
+                      (row.original.zRank <= portfolio.noOfHoldings ?
+                        "rounded-full w-[30px] font-semibold bg-green-50 text-green-700" :
+                        "rounded-full w-[30px] font-semibold bg-yellow-50 text-yellow-700") :
+                      "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
                   }
                 >
                   {row.original.zRank}
@@ -440,9 +445,9 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
         const canAddUnits = Number(row.original.ltp) <= Number(portfolio.cashBalance)
         const canSellUnits = row.original.quantity > 0
         const canDeleteHolding = row.original.quantity == 0
-        const hasSuggestions = row.original.suggestions && row.original.suggestions.length > 0 || false;
         const hasBuySuggestion = row.original.suggestions && row.original.suggestions.some(s => s.type === "BUY")
         const hasReplaceSuggestion = row.original.suggestions && row.original.suggestions.some(s => s.type === "REPLACE")
+        const mustReplace = row.original.zRank > Math.floor(portfolio.universe.noOfSecurities / 5)
 
         return (
           <div>
@@ -452,8 +457,8 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
                   variant="ghost"
                   className={cn(
                     "flex size-8 text-muted-foreground data-[state=open]:bg-muted w-6.5 h-6.5",
-                    hasSuggestions &&
-                    "animate-pulse border text-yellow-500"
+                    (hasBuySuggestion || (hasReplaceSuggestion && mustReplace)) &&
+                    "animate-pulse border bg-yellow-100"
                   )}
                 >
                   <MoreVerticalIcon />
@@ -488,7 +493,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
                           setReplaceHoldingDialogOpen(true)
                           setSelectedPortfolioSecurity(row.original)
                         }}
-                        className={cn("animate-pulse bg-yellow-100")}
+                        className={cn(mustReplace && "animate-pulse bg-yellow-100")}
                       >
                         Replace
                       </DropdownMenuItem>
