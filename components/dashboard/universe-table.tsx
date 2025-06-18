@@ -64,7 +64,7 @@ import {AddUniverseSecurityCombobox} from "@/components/dashboard/add-universe-s
 import {Security} from "@/lib/types/security";
 
 export function UniverseTable({ portfolio, universe, securities }: { portfolio: Portfolio, universe: PortfolioUniverse, securities: Security[] }) {
-  const [showDetails, setShowDetails] = useState(false)
+  const [showDetails, setShowDetails] = useState(true)
 
   const metricColumns = (metrics: Metric[], showDetails: boolean): ColumnDef<UniverseSecurity>[] =>
     metrics.map((metric) => ({
@@ -346,9 +346,11 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
             <Label className={percentChange >= 0 ? "text-green-700" : "text-red-700"}>
               {formattedPrice}
             </Label>
-            <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
-              {formattedChange}
-            </Badge>
+            {showDetails && (
+              <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
+                {formattedChange}
+              </Badge>
+            )}
           </div>
         );
       },
