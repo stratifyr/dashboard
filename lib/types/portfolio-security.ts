@@ -13,6 +13,7 @@ export type PortfolioSecurity = {
   quantity: number
   averagePrice: string
   ltp: string
+  previousClose: string
   fixedAllocation: string
   idealAllocation: string
   currentAllocation: string

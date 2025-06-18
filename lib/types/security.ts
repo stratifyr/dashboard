@@ -6,6 +6,7 @@ export type Security = {
   name: string
   image: string
   ltp: string
+  previousClose: string
   createdAt: string
   updatedAt: string
   marketData?: {

@@ -167,7 +167,7 @@ const staticColumns: ColumnDef<Security>[] = [
     },
   },
   {
-    accessorKey: "ltp",
+    accessorKey: "LTP",
     header: ({ column }) => {
       return (
         <Button
@@ -183,7 +183,7 @@ const staticColumns: ColumnDef<Security>[] = [
     },
     cell: ({ row }) => {
       const ltp = parseFloat(row.original.ltp);
-      const open = parseFloat(row.original.marketData?.open);
+      const prevClose = parseFloat(row.original.previousClose);
 
       const formattedPrice = new Intl.NumberFormat("en-IN", {
         style: "currency",
@@ -191,19 +191,16 @@ const staticColumns: ColumnDef<Security>[] = [
         maximumFractionDigits: 2,
       }).format(ltp);
 
-      let percentChange = 0;
-      if (open) {
-        percentChange = ((ltp - open) / open) * 100;
-      }
+      const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
-      const formattedChange = open > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
+      const formattedChange = prevClose > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
 
       return (
         <div className="flex flex-col gap-2">
-          <Label className={percentChange >= 0 ? "text-green-800" : "text-red-800"}>
+          <Label className={percentChange >= 0 ? "text-green-700" : "text-red-700"}>
             {formattedPrice}
           </Label>
-          <Badge className={percentChange >= 0 ? "text-green-800" : "text-red-800"} variant="secondary">
+          <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
             {formattedChange}
           </Badge>
         </div>
@@ -211,59 +208,60 @@ const staticColumns: ColumnDef<Security>[] = [
     },
     sortingFn: (rowA, rowB) => {
       const ltpA = parseFloat(rowA.original.ltp)
-      const openA = parseFloat(rowA.original.marketData?.open)
+      const prevCloseA = parseFloat(rowA.original.previousClose)
       const ltpB = parseFloat(rowB.original.ltp)
-      const openB = parseFloat(rowB.original.marketData?.open)
+      const prevCloseB = parseFloat(rowB.original.previousClose)
 
-      const percentChangeA = openA > 0 ? ((ltpA - openA) / openA) * 100: 0
-      const percentChangeB = openB > 0 ? ((ltpB - openB) / openB) * 100: 0
+      const percentChangeA = prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100: 0
+      const percentChangeB = prevCloseB > 0 ? ((ltpB - prevCloseB) / prevCloseB) * 100: 0
 
       return percentChangeA - percentChangeB;
     },
     enableSorting: true,
+    enableHiding: false,
   },
-  {
-    accessorKey: "ohlc",
-    header: "Open High Low Close (OHLC)",
-    cell: ({ row }) => {
-      const formattedOpenPrice = new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 2,
-      }).format(parseFloat(row.original.marketData.open));
-      const formattedHighPrice = new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 2,
-      }).format(parseFloat(row.original.marketData.high));
-      const formattedLowPrice = new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 2,
-      }).format(parseFloat(row.original.marketData.low));
-      const formattedClosePrice = new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 2,
-      }).format(parseFloat(row.original.marketData.close));
-
-      return (
-        <div className="justify-items-center grid max-w-[calc(100%-2rem)] grid-cols-2 gap-y-1 p-1 bg-gray-50 rounded-md border text-xs">
-          <span>O: {formattedOpenPrice}</span>
-          <span>H: {formattedHighPrice}</span>
-          <span>C: {formattedClosePrice}</span>
-          <span>L: {formattedLowPrice}</span>
-        </div>
-      )
-    },
-  },
-  {
-    accessorKey: "volume",
-    header: "Volume",
-    cell: ({ row }) => {
-      return <Label>{formatVolume(row.original.marketData.volume)}</Label>;
-    },
-  },
+  // {
+  //   accessorKey: "ohlc",
+  //   header: "Open High Low Close (OHLC)",
+  //   cell: ({ row }) => {
+  //     const formattedOpenPrice = new Intl.NumberFormat("en-IN", {
+  //       style: "currency",
+  //       currency: "INR",
+  //       maximumFractionDigits: 2,
+  //     }).format(parseFloat(row.original.marketData.open));
+  //     const formattedHighPrice = new Intl.NumberFormat("en-IN", {
+  //       style: "currency",
+  //       currency: "INR",
+  //       maximumFractionDigits: 2,
+  //     }).format(parseFloat(row.original.marketData.high));
+  //     const formattedLowPrice = new Intl.NumberFormat("en-IN", {
+  //       style: "currency",
+  //       currency: "INR",
+  //       maximumFractionDigits: 2,
+  //     }).format(parseFloat(row.original.marketData.low));
+  //     const formattedClosePrice = new Intl.NumberFormat("en-IN", {
+  //       style: "currency",
+  //       currency: "INR",
+  //       maximumFractionDigits: 2,
+  //     }).format(parseFloat(row.original.marketData.close));
+  //
+  //     return (
+  //       <div className="justify-items-center grid max-w-[calc(100%-2rem)] grid-cols-2 gap-y-1 p-1 bg-gray-50 rounded-md border text-xs">
+  //         <span>O: {formattedOpenPrice}</span>
+  //         <span>H: {formattedHighPrice}</span>
+  //         <span>C: {formattedClosePrice}</span>
+  //         <span>L: {formattedLowPrice}</span>
+  //       </div>
+  //     )
+  //   },
+  // },
+  // {
+  //   accessorKey: "volume",
+  //   header: "Volume",
+  //   cell: ({ row }) => {
+  //     return <Label>{formatVolume(row.original.marketData.volume)}</Label>;
+  //   },
+  // },
 ]
 
 export const metricColumns = (metrics: Metric[]): ColumnDef<Security>[] =>

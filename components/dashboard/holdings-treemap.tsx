@@ -41,8 +41,7 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
 
   const industryMap = new Map<string, TreeMapNode>();
   securities.forEach((s) => {
-    console.log(s)
-    const prevClose = Number(s.marketData?.close !== s.ltp ? s.marketData?.close : s.marketData?.open);
+    const prevClose = Number(s.previousClose);
     const ltpPercent = (((Number(s.ltp) - prevClose) * 100) / prevClose).toFixed(2);
     const plPercentage = ((parseFloat(s.profitLoss || "0") / Number(s.invested || 1)) * 100).toFixed(2);
 

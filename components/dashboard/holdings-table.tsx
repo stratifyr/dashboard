@@ -399,7 +399,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
       },
       cell: ({ row }) => {
         const ltp = parseFloat(row.original.ltp);
-        const open = parseFloat(row.original.marketData?.open);
+        const prevClose = parseFloat(row.original.previousClose);
 
         const formattedPrice = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -407,12 +407,9 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
           maximumFractionDigits: 2,
         }).format(ltp);
 
-        let percentChange = 0;
-        if (open) {
-          percentChange = ((ltp - open) / open) * 100;
-        }
+        const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
-        const formattedChange = open > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
+        const formattedChange = prevClose > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
 
         return (
           <div className="flex flex-col gap-2">
@@ -427,12 +424,12 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
       },
       sortingFn: (rowA, rowB) => {
         const ltpA = parseFloat(rowA.original.ltp)
-        const openA = parseFloat(rowA.original.marketData?.open)
+        const prevCloseA = parseFloat(rowA.original.previousClose)
         const ltpB = parseFloat(rowB.original.ltp)
-        const openB = parseFloat(rowB.original.marketData?.open)
+        const prevCloseB = parseFloat(rowB.original.previousClose)
 
-        const percentChangeA = openA > 0 ? ((ltpA - openA) / openA) * 100: 0
-        const percentChangeB = openB > 0 ? ((ltpB - openB) / openB) * 100: 0
+        const percentChangeA = prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100: 0
+        const percentChangeB = prevCloseB > 0 ? ((ltpB - prevCloseB) / prevCloseB) * 100: 0
 
         return percentChangeA - percentChangeB;
       },

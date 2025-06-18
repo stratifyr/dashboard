@@ -34,7 +34,7 @@ export function DeleteHoldingForm({ portfolio, security, onSuccess }: DeleteHold
         symbol={security.symbol}
         name={security.name}
         ltp={Number(security.ltp)}
-        prevClose={Number(security.marketData.close)}
+        prevClose={Number(security.previousClose)}
         qty={security.quantity}
         averagePrice={Number(security.averagePrice)}
       />

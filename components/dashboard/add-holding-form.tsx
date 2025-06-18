@@ -33,7 +33,7 @@ export function AddHoldingForm({ portfolio, security, onSuccess }: AddHoldingFor
         symbol={security.symbol}
         name={security.name}
         ltp={Number(security.ltp)}
-        prevClose={Number(security.marketData.close)}
+        prevClose={Number(security.previousClose)}
       />
       <p className="text-sm text-gray-600">
         Please confirm to add this stock to your portfolio. You can specify the desired units later.

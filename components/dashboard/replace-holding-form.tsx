@@ -63,7 +63,7 @@ export function ReplaceHoldingForm({ portfolio, security, securities, onSuccess 
           symbol={security.symbol}
           name={security.name}
           ltp={Number(security.ltp)}
-          prevClose={Number(security.marketData.close)}
+          prevClose={Number(security.previousClose)}
           qty={security.quantity}
           averagePrice={Number(security.averagePrice)}
         />
@@ -89,7 +89,7 @@ export function ReplaceHoldingForm({ portfolio, security, securities, onSuccess 
           symbol={replacement.symbol}
           name={replacement.name}
           ltp={Number(replacement.ltp)}
-          prevClose={Number(replacement.marketData.close)}
+          prevClose={Number(replacement.previousClose)}
         />
         <FormField
           control={form.control}

@@ -48,7 +48,7 @@ export function ExitHoldingForm({ portfolio, portfolioSecurity, onSuccess }: Exi
         symbol={portfolioSecurity.symbol}
         name={portfolioSecurity.name}
         ltp={Number(portfolioSecurity.ltp)}
-        prevClose={Number(portfolioSecurity.marketData.close)}
+        prevClose={Number(portfolioSecurity.previousClose)}
         qty={portfolioSecurity.quantity}
         averagePrice={Number(portfolioSecurity.averagePrice)}
       />

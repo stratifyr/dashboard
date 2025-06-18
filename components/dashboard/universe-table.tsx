@@ -314,10 +314,22 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
     },
     {
       accessorKey: "LTP",
-      header: "LTP",
+      header: ({ column }) => {
+        return (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="flex items-center gap-2"
+          >
+            LTP
+            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50"/>
+          </Button>
+        );
+      },
       cell: ({ row }) => {
         const ltp = parseFloat(row.original.ltp);
-        const open = parseFloat(row.original.marketData?.open || "0");
+        const prevClose = parseFloat(row.original.previousClose);
 
         const formattedPrice = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -325,38 +337,34 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
           maximumFractionDigits: 2,
         }).format(ltp);
 
-        let percentChange = 0;
-        if (open) {
-          percentChange = ((ltp - open) / open) * 100;
-        }
+        const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
-        const formattedChange = open > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
+        const formattedChange = prevClose > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
 
         return (
           <div className="flex flex-col gap-2">
             <Label className={percentChange >= 0 ? "text-green-700" : "text-red-700"}>
               {formattedPrice}
             </Label>
-            {showDetails && (
-              <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
-                {formattedChange}
-              </Badge>
-            )}
+            <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
+              {formattedChange}
+            </Badge>
           </div>
         );
       },
       sortingFn: (rowA, rowB) => {
         const ltpA = parseFloat(rowA.original.ltp)
-        const openA = parseFloat(rowA.original.marketData?.open || "0")
+        const prevCloseA = parseFloat(rowA.original.previousClose)
         const ltpB = parseFloat(rowB.original.ltp)
-        const openB = parseFloat(rowB.original.marketData?.open || "0")
+        const prevCloseB = parseFloat(rowB.original.previousClose)
 
-        const percentChangeA = openA > 0 ? ((ltpA - openA) / openA) * 100: 0
-        const percentChangeB = openB > 0 ? ((ltpB - openB) / openB) * 100: 0
+        const percentChangeA = prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100: 0
+        const percentChangeB = prevCloseB > 0 ? ((ltpB - prevCloseB) / prevCloseB) * 100: 0
 
         return percentChangeA - percentChangeB;
       },
       enableSorting: true,
+      enableHiding: false,
     },
     ...metricColumns(portfolio.strategy.metrics, showDetails),
   ]

@@ -18,6 +18,7 @@ export type UniverseSecurity = {
   name: string
   image: string
   ltp: string
+  previousClose: string
   zScore: string
   zRank: number
   marketData?: {

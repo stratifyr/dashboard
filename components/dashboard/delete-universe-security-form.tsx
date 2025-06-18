@@ -36,7 +36,7 @@ export function DeleteUniverseSecurityForm({ portfolio, security, onSuccess }: D
         symbol={security.symbol}
         name={security.name}
         ltp={Number(security.ltp)}
-        prevClose={Number(security.marketData.close)}
+        prevClose={Number(security.previousClose)}
       />
       <p className="text-sm text-gray-600">
         This action will remove the stock from your universe and exclude it from portfolio rebalancing. Please review and confirm carefully.
