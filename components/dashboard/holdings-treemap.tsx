@@ -29,20 +29,37 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
   const [colorMetric, setColorMetric] = useState<"ltpPercent" | "plPercentage">("ltpPercent");
 
   const maxLTPPercent = Math.max(...securities.map((s) => {
-    const prevClose = Number(s.marketData?.close !== s.ltp ? s.marketData?.close : s.marketData?.open);
+    const prevClose = Number(s.previousClose);
+
+    if (prevClose == 0) {
+      return 0
+    }
+
     return ((Number(s.ltp) - prevClose) * 100) / prevClose;
   }))
+
   const minLTPPercent = Math.min(...securities.map((s) => {
-    const prevClose = Number(s.marketData?.close !== s.ltp ? s.marketData?.close : s.marketData?.open);
+    const prevClose = Number(s.previousClose);
+
+    if (prevClose == 0) {
+      return 0
+    }
+
     return ((Number(s.ltp) - prevClose) * 100) / prevClose;
   }))
+
   const maxPLPercent = Math.max(...securities.map((s) => parseFloat(((parseFloat(s.profitLoss || "0") / Number(s.invested || 1)) * 100).toFixed(2))));
   const minPLPercent = Math.min(...securities.map((s) => parseFloat(((parseFloat(s.profitLoss || "0") / Number(s.invested || 1)) * 100).toFixed(2))));
 
   const industryMap = new Map<string, TreeMapNode>();
   securities.forEach((s) => {
     const prevClose = Number(s.previousClose);
-    const ltpPercent = (((Number(s.ltp) - prevClose) * 100) / prevClose).toFixed(2);
+    let ltpPercent = "0.00"
+
+    if (prevClose > 0) {
+      ltpPercent = (((Number(s.ltp) - prevClose) * 100) / prevClose).toFixed(2);
+    }
+
     const plPercentage = ((parseFloat(s.profitLoss || "0") / Number(s.invested || 1)) * 100).toFixed(2);
 
     const industry = s.industry || "Unknown Industry";
@@ -55,8 +72,8 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
       image: s.image,
       symbol: s.symbol,
       size: Number(s.currentAllocation || 0),
-      plPercentage: Number(plPercentage) > 0 ? `+${plPercentage}%` : `${plPercentage}%`,
-      ltpPercent: Number(ltpPercent) > 0 ? `+${ltpPercent}%` : `${ltpPercent}%`,
+      plPercentage: Number(plPercentage) >= 0 ? `+${plPercentage}%` : `${plPercentage}%`,
+      ltpPercent: Number(ltpPercent) >= 0 ? `+${ltpPercent}%` : `${ltpPercent}%`,
     });
   });
 
