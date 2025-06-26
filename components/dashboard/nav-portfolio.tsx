@@ -1,6 +1,15 @@
 "use client"
 
-import {Box, Brain, Globe, HistoryIcon, type LucideIcon} from "lucide-react"
+import {
+  Box,
+  Brain,
+  BrickWallFire,
+  Globe,
+  HistoryIcon,
+  type LucideIcon,
+  PanelsLeftBottom,
+  PanelsLeftBottomIcon
+} from "lucide-react"
 
 import {
   SidebarGroup,
@@ -21,6 +30,11 @@ const navItems: {
     name: "Holdings",
     icon: Box,
     path: "/portfolios/[id]/holdings"
+  },
+  {
+    name: "Tree Map",
+    icon: PanelsLeftBottom,
+    path: "/portfolios/[id]/treemap"
   },
   {
     name: "Universe",

@@ -73,7 +73,11 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
 
       if (portfolioId.toString() != prevPortfolioId) {
         localStorage.setItem("portfolioId", portfolioId.toString())
-        router.push(`/portfolios/${portfolioId}/holdings`)
+        const segments = pathName.split('/')
+        if (segments.length >= 3) {
+          segments[2] = activePortfolio.id.toString()
+          router.push(segments.join('/'))
+        }
       }
     }
   }, [activePortfolio]);
@@ -140,6 +144,27 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
               side={isMobile ? "bottom" : "right"}
               sideOffset={4}
             >
+              {portfolios.length >= 2 && (
+                <>
+                  <DropdownMenuItem onClick={()=>router.push("/portfolios/treemap")} className="gap-3 p-2">
+                    <div className="flex size-6 items-center justify-center rounded-md">
+                      <Avatar className="h-8 w-8 rounded-lg p-1 opacity-40">
+                        <AvatarImage src="/briefcase.png" alt="All Portfolios" />
+                        <AvatarFallback className="rounded-lg">All Portfolios</AvatarFallback>
+                      </Avatar>
+                    </div>
+                    <div className="flex-1 text-left text-sm leading-tight">
+                      <div className="truncate font-medium">
+                        All Portfolios
+                      </div>
+                      <div className="truncate text-xs text-muted-foreground">
+                        Consolidated Holdings
+                      </div>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
               <DropdownMenuLabel className="text-muted-foreground text-xs">
                 Portfolios
               </DropdownMenuLabel>

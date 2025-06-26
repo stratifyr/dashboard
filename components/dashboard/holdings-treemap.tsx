@@ -25,7 +25,7 @@ interface TreeMapNode {
 }
 
 const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securities }) => {
-  const [selectedIndustry, setSelectedIndustry] = useState<string>("All");
+  const [selectedIndustry, setSelectedIndustry] = useState<string>("All Sectors");
   const [colorMetric, setColorMetric] = useState<"ltpPercent" | "plPercentage">("ltpPercent");
 
   const maxLTPPercent = Math.max(...securities.map((s) => {
@@ -77,10 +77,19 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
     });
   });
 
-  const allIndustries = Array.from(industryMap.keys());
+  const industryArray = Array.from(industryMap.entries()).map(([industry, node]) => {
+    const total = node.children?.reduce((sum, child) => sum + (child.size ?? 0), 0) ?? 0;
+    return { industry, node, total };
+  });
+
+  industryArray.sort((a, b) => b.total - a.total);
+
+  const allIndustries = industryArray.map(entry => entry.industry);
+  const sortedNodes = industryArray.map(entry => entry.node);
+
   const data =
-    selectedIndustry === "All"
-      ? Array.from(industryMap.values())
+    selectedIndustry === "All Sectors"
+      ? sortedNodes
       : industryMap.has(selectedIndustry)
         ? [industryMap.get(selectedIndustry)!]
         : [];
@@ -103,11 +112,11 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
     const fillColor = getColorShade(value, colorMetric === "ltpPercent" ? maxLTPPercent : maxPLPercent, colorMetric === "ltpPercent" ? minLTPPercent : minPLPercent);
     const isTiny = width < 40 || height < 40;
     const aspectRatio = width / height;
-    const isRow = aspectRatio > 1.3;
+    const isRow = aspectRatio > 1.4;
     const area = width * height;
     const normalizedSize = Math.sqrt(area);
-    const avatarSize = Math.max(12, normalizedSize * 0.4);
-    const fontSize = Math.max(8, normalizedSize * 0.15);
+    const avatarSize = normalizedSize * 0.4
+    const fontSize = normalizedSize * 0.15
 
     return (
       <g>
@@ -139,7 +148,7 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
                   lineHeight: 1.1,
                 }}
               >
-                <strong>{symbol}</strong>
+                { width > fontSize*5 && <span style={{ fontSize: fontSize-6 }}><strong>{symbol}</strong></span>}
                 <div style={{ fontSize: fontSize }}>
                   {colorMetric === "ltpPercent" ? ltpPercent : plPercentage}
                 </div>
@@ -152,14 +161,14 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
   });
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "1rem" }}>
+    <div className="flex flex-col h-full gap-2">
+      <div className="flex justify-between gap-1">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline">{selectedIndustry}</Button>
+            <Button className="min-w-[245px] sm:min-w-[250px] justify-start" variant="outline">{selectedIndustry}</Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuItem onClick={() => setSelectedIndustry("All")}>All Industries</DropdownMenuItem>
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem onClick={() => setSelectedIndustry("All Sectors")}>All Sectors</DropdownMenuItem>
             {allIndustries.map((industry) => (
               <DropdownMenuItem key={industry} onClick={() => setSelectedIndustry(industry)}>
                 {industry}
@@ -169,22 +178,29 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
         </DropdownMenu>
         <ToggleGroup
           type="single"
+          variant="outline"
           value={colorMetric}
           onValueChange={(value) => setColorMetric(value as "ltpPercent" | "plPercentage")}
         >
-          <ToggleGroupItem value="ltpPercent">LTP</ToggleGroupItem>
-          <ToggleGroupItem value="plPercentage">PL</ToggleGroupItem>
+          <ToggleGroupItem value="plPercentage">
+            <span className="sm:hidden">Total</span><span className="hidden sm:flex">Total P&L</span>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="ltpPercent">
+            <span className="sm:hidden">Today</span><span className="hidden sm:flex">LTP P&L</span>
+          </ToggleGroupItem>
         </ToggleGroup>
       </div>
-      <ResponsiveContainer width="100%" height="100%">
-        <Treemap
-          data={data}
-          dataKey="size"
-          type="flat"
-          isAnimationActive={false}
-          content={<CustomContent />}
-        />
-      </ResponsiveContainer>
+      <div className="rounded-md overflow-hidden h-full w-full">
+        <ResponsiveContainer>
+          <Treemap
+            data={data}
+            dataKey="size"
+            type="flat"
+            isAnimationActive={false}
+            content={<CustomContent />}
+          />
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 };
