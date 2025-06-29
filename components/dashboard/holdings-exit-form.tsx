@@ -1,28 +1,32 @@
-import {useActionState, useEffect} from "react";
+import {useActionState, useCallback, useEffect} from "react";
 import {useForm} from "react-hook-form";
-import {z} from "zod";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {CurrencyInput} from "@/components/ui/currency-input";
-import {CircleCheck, X} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio,} from "@/lib/types/portfolio";
-import {Input} from "@/components/ui/input";
-import {asINR} from "@/lib/utils";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {PortfolioSecurity, SellPortfolioSecuritySchema} from "@/lib/types/portfolio-security";
-import {useSellPortfolioSecurityAction} from "@/lib/hooks/use-sell-holding-action";
+import {z} from "zod";
+import {CircleCheck} from "lucide-react";
 
-type ExitHolingFormProps = {
+import {Input} from "@/components/ui/input";
+import {Button} from "@/components/ui/button";
+import {asINR} from "@/lib/utils";
+import {CurrencyInput} from "@/components/ui/currency-input";
+import {SecurityBlock} from "@/components/dashboard/security-block";
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {sellPortfolioSecurity} from "@/lib/actions/portfolio-security";
+import {Portfolio} from "@/lib/types/portfolio";
+import {PortfolioSecurity, SellPortfolioSecuritySchema} from "@/lib/types/portfolio-security";
+import {FormState} from "@/lib/types/form-state";
+
+type HoldingsExitFormProps = {
   portfolio: Portfolio
   portfolioSecurity: PortfolioSecurity
   onSuccess?: () => void
 }
 
-export function ExitHoldingForm({ portfolio, portfolioSecurity, onSuccess }: ExitHolingFormProps) {
-  const schema = SellPortfolioSecuritySchema(portfolioSecurity);
-  const sellPortfolioSecurityAction = useSellPortfolioSecurityAction(portfolio, portfolioSecurity);
+export function HoldingsExitForm({ portfolio, portfolioSecurity, onSuccess }: HoldingsExitFormProps) {
+  const schema = SellPortfolioSecuritySchema(Number(portfolioSecurity.previousClose), portfolioSecurity.quantity);
+  const sellPortfolioSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
+      sellPortfolioSecurity(prevState, formData, portfolioSecurity.id, Number(portfolioSecurity.previousClose), portfolioSecurity.quantity),
+    [portfolio, portfolioSecurity]
+  );
   const [formState, formAction, isPending] = useActionState(sellPortfolioSecurityAction, undefined);
 
   const form = useForm<z.infer<typeof schema>>({

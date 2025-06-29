@@ -1,32 +1,32 @@
-import {useActionState, useEffect} from "react";
+import {useActionState, useCallback, useEffect} from "react";
 import {useForm} from "react-hook-form";
-import {z} from "zod";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {CurrencyInput} from "@/components/ui/currency-input";
+import {z} from "zod";
 import {CircleCheck} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio} from "@/lib/types/portfolio";
+
 import {Input} from "@/components/ui/input";
 import {asINR} from "@/lib/utils";
+import {Button} from "@/components/ui/button";
 import {SecurityBlock} from "@/components/dashboard/security-block";
-import {
-  BuyPortfolioSecuritySchema, EditPortfolioSecuritySchema,
-  PortfolioSecurity,
-} from "@/lib/types/portfolio-security";
-import {useBuyPortfolioSecurityAction} from "@/lib/hooks/use-buy-holding-action";
-import {useEditHoldingAction} from "@/lib/hooks/use-edit-holding-action";
+import {CurrencyInput} from "@/components/ui/currency-input";
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {Portfolio} from "@/lib/types/portfolio";
+import {PortfolioSecurity, EditPortfolioSecuritySchema} from "@/lib/types/portfolio-security";
+import {FormState} from "@/lib/types/form-state";
+import {editPortfolioSecurity} from "@/lib/actions/portfolio-security";
 
-type EditHoldingFormProps = {
-  portfolio: Portfolio
+type HoldingsEditFormProps = {
   security: PortfolioSecurity
+  portfolio?: Portfolio
   onSuccess?: () => void
 }
 
-export function EditHoldingForm({ portfolio, security, onSuccess }: EditHoldingFormProps) {
+export function HoldingsEditForm({ security, portfolio, onSuccess }: HoldingsEditFormProps) {
   const schema = EditPortfolioSecuritySchema;
-  const editPortfolioSecurityAction = useEditHoldingAction(portfolio, security);
+  const editPortfolioSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
+      editPortfolioSecurity(prevState, formData, security.id),
+    [security]
+  );
   const [formState, formAction, isPending] = useActionState(editPortfolioSecurityAction, undefined);
 
   const form = useForm<z.infer<typeof schema>>({
@@ -40,7 +40,7 @@ export function EditHoldingForm({ portfolio, security, onSuccess }: EditHoldingF
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 100);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

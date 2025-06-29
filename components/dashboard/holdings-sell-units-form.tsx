@@ -1,39 +1,39 @@
-import {useActionState, useEffect} from "react";
+import {useActionState, useCallback, useEffect} from "react";
 import {useForm} from "react-hook-form";
-import {z} from "zod";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {CurrencyInput} from "@/components/ui/currency-input";
+import {z} from "zod";
 import {CircleCheck} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio} from "@/lib/types/portfolio";
+
 import {Input} from "@/components/ui/input";
+import {Button} from "@/components/ui/button";
 import {asINR} from "@/lib/utils";
 import {SecurityBlock} from "@/components/dashboard/security-block";
-import {
-  BuyPortfolioSecuritySchema,
-  PortfolioSecurity,
-} from "@/lib/types/portfolio-security";
-import {useBuyPortfolioSecurityAction} from "@/lib/hooks/use-buy-holding-action";
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {CurrencyInput} from "@/components/ui/currency-input";
+import {sellPortfolioSecurity} from "@/lib/actions/portfolio-security";
+import {Portfolio} from "@/lib/types/portfolio";
+import {PortfolioSecurity, SellPortfolioSecuritySchema} from "@/lib/types/portfolio-security";
+import {FormState} from "@/lib/types/form-state";
 
-type AddUnitsFormFormProps = {
+type SellUnitsFormProps = {
   portfolio: Portfolio
-  security: PortfolioSecurity
+  portfolioSecurity: PortfolioSecurity
   onSuccess?: () => void
 }
 
-export function AddUnitsForm({ portfolio, security, onSuccess }: AddUnitsFormFormProps) {
-  const suggestedQty = security.suggestions?.find((s)=>s.type=="BUY")?.quantity || 1
-  const schema = BuyPortfolioSecuritySchema(portfolio, security);
-  const buyPortfolioSecurityAction = useBuyPortfolioSecurityAction(portfolio, security);
-  const [formState, formAction, isPending] = useActionState(buyPortfolioSecurityAction, undefined);
+export function SellUnitsForm({ portfolio, portfolioSecurity, onSuccess }: SellUnitsFormProps) {
+  const schema = SellPortfolioSecuritySchema(Number(portfolioSecurity.previousClose), portfolioSecurity.quantity);
+  const sellPortfolioSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
+      sellPortfolioSecurity(prevState, formData, portfolioSecurity.id, Number(portfolioSecurity.previousClose), portfolioSecurity.quantity),
+    [portfolio, portfolioSecurity]
+  );
+  const [formState, formAction, isPending] = useActionState(sellPortfolioSecurityAction, undefined);
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
-      buyQty: suggestedQty,
-      buyPrice: Number(security.ltp),
+      sellQty: 1,
+      sellPrice: Number(portfolioSecurity.ltp),
     },
     mode: "onChange",
   });
@@ -48,18 +48,18 @@ export function AddUnitsForm({ portfolio, security, onSuccess }: AddUnitsFormFor
     <Form {...form}>
       <SecurityBlock
         portfolio={portfolio}
-        zRank={security.zRank}
-        symbol={security.symbol}
-        name={security.name}
-        ltp={Number(security.ltp)}
-        prevClose={Number(security.previousClose)}
-        qty={security.quantity}
-        averagePrice={Number(security.averagePrice)}
+        zRank={portfolioSecurity.zRank}
+        symbol={portfolioSecurity.symbol}
+        name={portfolioSecurity.name}
+        ltp={Number(portfolioSecurity.ltp)}
+        prevClose={Number(portfolioSecurity.previousClose)}
+        qty={portfolioSecurity.quantity}
+        averagePrice={Number(portfolioSecurity.averagePrice)}
       />
       <form action={formAction} className="space-y-4">
         <FormField
           control={form.control}
-          name="buyQty"
+          name="sellQty"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Units</FormLabel>
@@ -68,6 +68,7 @@ export function AddUnitsForm({ portfolio, security, onSuccess }: AddUnitsFormFor
                   type="number"
                   inputMode="numeric"
                   min={1}
+                  max={portfolioSecurity.quantity}
                   {...field}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -81,10 +82,10 @@ export function AddUnitsForm({ portfolio, security, onSuccess }: AddUnitsFormFor
         />
         <FormField
           control={form.control}
-          name="buyPrice"
+          name="sellPrice"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Buy Price (₹)</FormLabel>
+              <FormLabel>Sell Price (₹)</FormLabel>
               <FormControl>
                 <CurrencyInput placeholder={asINR(field.value || 0)} field={field} />
               </FormControl>

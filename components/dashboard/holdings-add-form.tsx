@@ -1,27 +1,29 @@
-import {useActionState, useEffect} from "react";
-import {CircleCheck, X} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio} from "@/lib/types/portfolio";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {UniverseSecurity} from "@/lib/types/portfolio-universe";
-import {useAddHoldingAction} from "@/lib/hooks/use-add-holding-action";
+import {useActionState, useCallback, useEffect} from "react";
+import {CircleCheck} from "lucide-react";
 
-type AddHoldingFormProps = {
+import {Button} from "@/components/ui/button";
+import {SecurityBlock} from "@/components/dashboard/security-block";
+import {createPortfolioSecurity} from "@/lib/actions/portfolio-security";
+import {Portfolio} from "@/lib/types/portfolio";
+import {UniverseSecurity} from "@/lib/types/portfolio-universe";
+import {FormState} from "@/lib/types/form-state";
+
+type HoldingsAddFormProps = {
   portfolio: Portfolio
   security: UniverseSecurity
   onSuccess?: () => void
 }
 
-export function AddHoldingForm({ portfolio, security, onSuccess }: AddHoldingFormProps) {
-  const createHoldingAction = useAddHoldingAction(portfolio, security)
+export function HoldingsAddForm({ portfolio, security, onSuccess }: HoldingsAddFormProps) {
+  const createHoldingAction = useCallback((prevState: FormState, formData: FormData) =>
+      createPortfolioSecurity(prevState, formData, portfolio.id, security.securityId),
+    [portfolio, security]
+  );
   const [formState, formAction, isPending] = useActionState(createHoldingAction, undefined);
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

@@ -50,10 +50,10 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
   const router = useRouter()
   const pathName = usePathname()
 
-  const match = pathName.match(/\/portfolios\/(\d+)/)
-  const portfolioId = match ? match[1] : null
+  const portfolioIdMatch = pathName.match(/\/portfolios\/(\d+)/)
+  const portfolioId = portfolioIdMatch ? portfolioIdMatch[1] : null
 
-  let initialPortfolio: Portfolio | null = portfolios.length > 0 ? portfolios[0]: null
+  let initialPortfolio: Portfolio | null = portfolios.length > 0 && portfolioIdMatch ? portfolios[0]: null
 
   if (portfolioId) {
     const portfolioFromPath: Portfolio | undefined = portfolios.find((p)=>p.id.toString()==portfolioId)
@@ -65,31 +65,26 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
 
   const [activePortfolio, setActivePortfolio] = React.useState(initialPortfolio)
 
+  useEffect(()=>{
+    if (!portfolioId) {
+      setActivePortfolio(null)
+    }
+  }, [pathName])
+
   useEffect(() => {
     const portfolioId = activePortfolio?.id
 
     if (portfolioId) {
-      const prevPortfolioId = localStorage.getItem("portfolioId")
-
-      if (portfolioId.toString() != prevPortfolioId) {
-        localStorage.setItem("portfolioId", portfolioId.toString())
         const segments = pathName.split('/')
-        if (segments.length >= 3) {
+        if (segments.length == 4) {
           segments[2] = activePortfolio.id.toString()
           router.push(segments.join('/'))
         }
-      }
+        if (segments.length == 3) {
+          router.push(`${portfolioId}/${segments[2]}`)
+        }
     }
   }, [activePortfolio]);
-
-  useEffect(() => {
-    const match = pathName.match(/\/portfolios\/(\d+)/)
-    const portfolioId = match ? match[1] : null
-
-    if (portfolioId) {
-      localStorage.setItem("portfolioId", portfolioId)
-    }
-  }, [pathName]);
 
   return (
     <div>
@@ -103,37 +98,48 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
               >
                 <div className="flex items-center w-full gap-2">
                   <Avatar className="h-8 w-8 rounded-lg p-1">
-                    <AvatarImage src="/briefcase.png" alt={activePortfolio ? activePortfolio.name : "Select Portfolio"} />
-                    <AvatarFallback className="rounded-lg bg-black text-white">
-                      {activePortfolio ? activePortfolio?.name.charAt(0).toUpperCase() : "+"}
-                    </AvatarFallback>
+                    <AvatarImage src="/briefcase.png" />
                   </Avatar>
                   <div className="flex-1 text-left text-sm leading-tight">
                     <div className="truncate font-medium">
-                      {activePortfolio ? activePortfolio.name : "Select Portfolio"}
+                      {portfolios.length == 0 &&  "Select Portfolio"}
+                      {!portfolioId ? "All Portfolios": activePortfolio?.name}
                     </div>
                     <div className="truncate text-xs text-muted-foreground">
-                      {activePortfolio ? activePortfolio.universe.name : "Select Universe"}
+                      {portfolios.length == 0 &&  "Select Universe"}
+                      {!portfolioId ? "Consolidated Holdings": activePortfolio?.universe.name}
                     </div>
                   </div>
                   <ChevronsUpDown size={16} className="justify-self-end"/>
                 </div>
                 <div className="flex flex-row gap-2 w-full">
-                  <Badge variant="outline" className="px-1 py-0 text-xs">
-                    <Globe size={6} /> {activePortfolio ? activePortfolio.universe.noOfSecurities : 0}
-                  </Badge>
-                  <Badge variant="outline" className="px-1 py-0 text-xs">
-                    <Box size={6} /> {activePortfolio ? activePortfolio.noOfHoldings : 0}
-                  </Badge>
-                  <Badge variant="outline" className="px-1 py-0 text-xs">
-                    <RotateCw size={6} /> {activePortfolio ? activePortfolio.rebalanceInterval : 0}
-                  </Badge>
-                  <Badge variant="outline" className="px-1 py-0 text-xs gap-2">
-                    {activePortfolio?.strategy.metrics.find((m)=>m.indicator=="Trend") && <TrendingUp size={6} />}
-                    {activePortfolio?.strategy.metrics.find((m)=>m.indicator=="Momentum") && <Gauge size={6} />}
-                    {activePortfolio?.strategy.metrics.find((m)=>m.indicator=="Volume") && <Droplet size={6} />}
-                    {activePortfolio?.strategy.metrics.find((m)=>m.indicator=="Volatility") && <TrendingUpDown size={6} />}
-                  </Badge>
+                  {activePortfolio && (
+                    <Badge variant="outline" className="px-1 py-0 text-xs">
+                      <Globe size={6} />{activePortfolio ? activePortfolio.universe.noOfSecurities : 0}
+                    </Badge>
+                  )}
+                  {activePortfolio ? (
+                    <Badge variant="outline" className="px-1 py-0 text-xs">
+                      <Box size={6} /> {activePortfolio ? activePortfolio.noOfHoldings : 0}
+                    </Badge>
+                  ) : portfolios.length > 0 && (
+                    <Badge variant="outline" className="px-1 py-0 text-xs">
+                      <Box size={6} /> {portfolios.reduce((sum, p) => sum+p.noOfHoldings,0)}
+                    </Badge>
+                  )}
+                  {activePortfolio && (
+                    <Badge variant="outline" className="px-1 py-0 text-xs">
+                      <RotateCw size={6} /> {activePortfolio ? activePortfolio.rebalanceInterval : 0}
+                    </Badge>
+                  )}
+                  {activePortfolio && (
+                    <Badge variant="outline" className="px-1 py-0 text-xs gap-2">
+                      {activePortfolio?.strategy.metrics.find((m)=>m.indicator=="Trend") && <TrendingUp size={6} />}
+                      {activePortfolio?.strategy.metrics.find((m)=>m.indicator=="Momentum") && <Gauge size={6} />}
+                      {activePortfolio?.strategy.metrics.find((m)=>m.indicator=="Volume") && <Droplet size={6} />}
+                      {activePortfolio?.strategy.metrics.find((m)=>m.indicator=="Volatility") && <TrendingUpDown size={6} />}
+                    </Badge>
+                  )}
                 </div>
               </SidebarMenuButton>
 
@@ -146,7 +152,11 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
             >
               {portfolios.length >= 2 && (
                 <>
-                  <DropdownMenuItem onClick={()=>router.push("/portfolios/treemap")} className="gap-3 p-2">
+                  <DropdownMenuItem
+                    onClick={
+                    ()=> pathName.endsWith("holdings") ? router.push("/portfolios/holdings") : router.push("/portfolios/treemap")
+                  }
+                    className="gap-3 p-2">
                     <div className="flex size-6 items-center justify-center rounded-md">
                       <Avatar className="h-8 w-8 rounded-lg p-1 opacity-40">
                         <AvatarImage src="/briefcase.png" alt="All Portfolios" />

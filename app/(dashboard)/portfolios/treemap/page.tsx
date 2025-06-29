@@ -1,6 +1,7 @@
 import {getPortfolios} from "@/lib/api/portfolio";
 import {notFound} from "next/navigation";
 import HoldingsTreeMap from "@/components/dashboard/holdings-treemap";
+import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidted-card";
 
 export default async function Page() {
   const portfolios = await getPortfolios()
@@ -14,6 +15,9 @@ export default async function Page() {
   const aggregatedSecurities = portfolios.flatMap(p => p.portfolioSecurities)
 
   return (
-    <HoldingsTreeMap securities={aggregatedSecurities}/>
+    <div className="h-full p-4 pt-0 lg:px-6 flex flex-col gap-2">
+      <PortfoliosConsolidatedCard portfolios={portfolios} />
+      <HoldingsTreeMap securities={aggregatedSecurities}/>
+    </div>
   );
 }

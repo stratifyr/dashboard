@@ -1,9 +1,5 @@
 "use client"
 
-import * as React from "react"
-import { NavPortfolio } from "./nav-portfolio"
-import { NavUser } from "@/components/dashboard/nav-user"
-import { PortfolioSwitcher } from "@/components/dashboard/portfolio-switcher"
 import {
   Sidebar,
   SidebarContent,
@@ -11,13 +7,16 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
+import {NavPortfolio} from "@/components/dashboard/nav-portfolio"
+import {NavUser} from "@/components/dashboard/nav-user"
+import {PortfolioSwitcher} from "@/components/dashboard/portfolio-switcher"
+import {NavExplore} from "@/components/dashboard/nav-explore";
 import {Portfolio} from "@/lib/types/portfolio";
 import {User} from "@/lib/types/user";
-import {NavExplore} from "@/components/dashboard/nav-explore";
 import {Universe} from "@/lib/types/universe";
 import {Strategy} from "@/lib/types/strategy";
 
-interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
+type AppSidebarProps = {
   user: User;
   portfolios: Portfolio[];
   universes: Universe[];

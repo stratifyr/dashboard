@@ -1,28 +1,29 @@
-import {useActionState, useEffect} from "react";
-import {CircleCheck, X} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio} from "@/lib/types/portfolio";
-import {useDeletePortfolioAction} from "@/lib/hooks/use-delete-portfolio-action";
-import {PortfolioSecurity} from "@/lib/types/portfolio-security";
-import {useDeleteHoldingAction} from "@/lib/hooks/use-delete-holding-action";
-import {SecurityBlock} from "@/components/dashboard/security-block";
+import {useActionState, useCallback, useEffect} from "react";
+import {CircleCheck} from "lucide-react";
 
-type DeleteHoldingFormProps = {
+import {Button} from "@/components/ui/button";
+import {SecurityBlock} from "@/components/dashboard/security-block";
+import {Portfolio} from "@/lib/types/portfolio";
+import {PortfolioSecurity} from "@/lib/types/portfolio-security";
+import {FormState} from "@/lib/types/form-state";
+import {removePortfolioSecurity} from "@/lib/actions/portfolio-security";
+
+type HoldingsDeleteFormProps = {
   portfolio: Portfolio
   security: PortfolioSecurity
   onSuccess?: () => void
 }
 
-export function DeleteHoldingForm({ portfolio, security, onSuccess }: DeleteHoldingFormProps) {
-  const deleteHoldingAction = useDeleteHoldingAction(portfolio, security)
+export function HoldingsDeleteForm({ portfolio, security, onSuccess }: HoldingsDeleteFormProps) {
+  const deleteHoldingAction = useCallback((prevState: FormState, formData: FormData) =>
+      removePortfolioSecurity(prevState, formData, security.id),
+    [portfolio, security]
+  );
   const [formState, formAction, isPending] = useActionState(deleteHoldingAction, undefined);
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

@@ -1,40 +1,44 @@
-import {useActionState, useEffect} from "react";
+import {useActionState, useCallback, useEffect} from "react";
 import {useForm} from "react-hook-form";
-import {z} from "zod";
+import {notFound} from "next/navigation";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {CurrencyInput} from "@/components/ui/currency-input";
+import {z} from "zod";
 import {CircleCheck, ReplaceIcon} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio} from "@/lib/types/portfolio";
+
 import {Input} from "@/components/ui/input";
 import {asINR} from "@/lib/utils";
 import {SecurityBlock} from "@/components/dashboard/security-block";
-import {notFound} from "next/navigation";
-import {
-  PortfolioSecurity,
-  ReplacePortfolioSecuritySchema
-} from "@/lib/types/portfolio-security";
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {CurrencyInput} from "@/components/ui/currency-input";
+import {Button} from "@/components/ui/button";
+import {Portfolio} from "@/lib/types/portfolio";
+import {PortfolioSecurity, ReplacePortfolioSecuritySchema} from "@/lib/types/portfolio-security";
 import {UniverseSecurity} from "@/lib/types/portfolio-universe";
-import {useReplacePortfolioSecurityAction} from "@/lib/hooks/use-replace-holding-action";
+import {FormState} from "@/lib/types/form-state";
+import {replacePortfolioSecurity} from "@/lib/actions/portfolio-security";
 
-type ReplaceHoldingFormFormProps = {
+type HoldingsReplaceFormProps = {
   portfolio: Portfolio
   security: PortfolioSecurity
   securities: UniverseSecurity[]
   onSuccess?: () => void
 }
 
-export function ReplaceHoldingForm({ portfolio, security, securities, onSuccess }: ReplaceHoldingFormFormProps) {
+export function HoldingsReplaceForm({ portfolio, security, securities, onSuccess }: HoldingsReplaceFormProps) {
   const replacementID = security.suggestions?.find((s)=>s.type=="REPLACE")?.securityId
   const replacement = securities.find((s)=>s.securityId==replacementID)
   const replacementQty = security.suggestions?.find((s)=>s.type=="REPLACE")?.quantity
 
   if (!replacement) notFound()
 
-  const schema = ReplacePortfolioSecuritySchema(portfolio, security, replacement);
-  const replaceHoldingAction = useReplacePortfolioSecurityAction(portfolio, security, replacement);
+  const cashBalance = Number(portfolio.cashBalance)
+  const holdingPrevClose = Number(security.previousClose)
+  const replacementPrevClose = Number(replacement.previousClose)
+  const schema = ReplacePortfolioSecuritySchema(cashBalance, holdingPrevClose, security.quantity, replacementPrevClose);
+  const replaceHoldingAction = useCallback((prevState: FormState, formData: FormData) =>
+      replacePortfolioSecurity(prevState, formData, security.id, replacement.securityId, cashBalance, holdingPrevClose, security.quantity, replacementPrevClose),
+    [portfolio, security, replacement]
+  );
   const [formState, formAction, isPending] = useActionState(replaceHoldingAction, undefined);
 
   const form = useForm<z.infer<typeof schema>>({

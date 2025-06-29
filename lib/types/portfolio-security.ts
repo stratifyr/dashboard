@@ -82,9 +82,8 @@ export const EditPortfolioSecuritySchema =  z.object({
     .positive({ message: "Please enter valid price" })
 })
 
-export const BuyPortfolioSecuritySchema = (portfolio: Portfolio, security: PortfolioSecurity) => {
-  const closePrice = Number(security.marketData?.close)
-  const maxUnits = Math.round(Number(portfolio.cashBalance)/Number(security.ltp))
+export const BuyPortfolioSecuritySchema = (cashBalance: number, ltp: number, prevClose: number) => {
+  const maxUnits = Math.round(cashBalance/ltp)
 
   return z.object({
     buyQty: z
@@ -93,31 +92,25 @@ export const BuyPortfolioSecuritySchema = (portfolio: Portfolio, security: Portf
       .max(maxUnits, { message: "Insufficient cash balance" }),
     buyPrice: z
       .number()
-      .min(closePrice*0.8, { message: `Must be within ±20% of ${closePrice}` })
-      .max(closePrice*1.2, { message: `Must be within ±20% of ${closePrice}` }),
+      .min(prevClose*0.8, { message: `Must be within ±20% of ${prevClose}` })
+      .max(prevClose*1.2, { message: `Must be within ±20% of ${prevClose}` }),
   })
 }
 
-export const SellPortfolioSecuritySchema = (security: PortfolioSecurity) => {
-  const closePrice = Number(security.marketData?.close)
-
+export const SellPortfolioSecuritySchema = (prevClose: number, quantity: number) => {
   return z.object({
     sellQty: z
       .number()
       .min(1, { message: "Must be at least 1" })
-      .max(security.quantity, { message: "Cannot be more than units currently held" }),
+      .max(quantity, { message: "Cannot be more than units currently held" }),
     sellPrice: z
       .number()
-      .min(closePrice*0.8, { message: `Must be within ±20% of ${closePrice}` })
-      .max(closePrice*1.2, { message: `Must be within ±20% of ${closePrice}` }),
+      .min(prevClose*0.8, { message: `Must be within ±20% of ${prevClose}` })
+      .max(prevClose*1.2, { message: `Must be within ±20% of ${prevClose}` }),
   })
 }
 
-export const ReplacePortfolioSecuritySchema = (portfolio: Portfolio, security: PortfolioSecurity, replacement: UniverseSecurity) => {
-  const cashBalance = Number(portfolio.cashBalance)
-  const securityClosePrice = Number(security.marketData?.close);
-  const replacementClosePrice = Number(replacement.marketData?.close);
-
+export const ReplacePortfolioSecuritySchema = (cashBalance: number, securityClosePrice: number, quantity: number, replacementClosePrice: number) => {
   return z.object({
     exitPrice: z
       .number()
@@ -134,7 +127,7 @@ export const ReplacePortfolioSecuritySchema = (portfolio: Portfolio, security: P
       .max(replacementClosePrice * 1.2, { message: `Must be within ±20% of ${replacementClosePrice}` }),
   }).superRefine((data, ctx) => {
     const { exitPrice, replacementQty, replacementPrice } = data;
-    const maxQty = (exitPrice * security.quantity + cashBalance) / replacementPrice;
+    const maxQty = (exitPrice * quantity + cashBalance) / replacementPrice;
 
     if (replacementQty > maxQty) {
       ctx.addIssue({

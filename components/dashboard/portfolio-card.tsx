@@ -29,11 +29,11 @@ import {
 import {useState} from "react";
 import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
 import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
-import {AddFundsForm} from "@/components/dashboard/add-funds-form";
-import {WithdrawFundsForm} from "@/components/dashboard/withdraw-funds-form";
-import {DeletePortfolioForm} from "@/components/dashboard/delete-portfolio-form";
-import {EditPortfolioUniverseForm} from "@/components/dashboard/edit-universe-form";
-import {EditCashBalanceForm} from "@/components/dashboard/edit-cash-balance-form";
+import {AddFundsForm} from "@/components/dashboard/portfolio-add-funds-form";
+import {WithdrawFundsForm} from "@/components/dashboard/portfolio-withdraw-funds-form";
+import {DeletePortfolioForm} from "@/components/dashboard/portfolio-delete-form";
+import {EditPortfolioUniverseForm} from "@/components/dashboard/universe-edit-form";
+import {EditCashBalanceForm} from "@/components/dashboard/portfolio-edit-cash-balance-form";
 
 export default function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {
   const [addFundsDialogOpen, setAddFundsDialogOpen] = useState(false);

@@ -1,37 +1,37 @@
-import {UniverseSecurity} from "@/lib/types/portfolio-universe";
+import {useState} from "react";
 import {Plus} from "lucide-react";
+import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
+
+import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/button";
 import {Popover, PopoverTrigger, PopoverContent} from "@/components/ui/popover";
 import {Command, CommandInput, CommandList, CommandEmpty, CommandItem, CommandGroup} from "@/components/ui/command";
-import {Portfolio} from "@/lib/types/portfolio";
-import {useState} from "react";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import * as React from "react";
 import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
-import {AddHoldingForm} from "@/components/dashboard/add-holding-form";
-import {Security} from "@/lib/types/security";
-import {AddUniverseSecurityForm} from "@/components/dashboard/add-universe-security-form";
+import {SecurityBlock} from "@/components/dashboard/security-block";
+import {HoldingsAddForm} from "@/components/dashboard/holdings-add-form";
+import {Portfolio} from "@/lib/types/portfolio";
+import {UniverseSecurity} from "@/lib/types/portfolio-universe";
 
-type AddUniverseSecurityComboboxProps = {
+type HoldingsAddComboboxProps = {
   portfolio: Portfolio
-  universeSecurities: UniverseSecurity[]
-  allSecurities: Security[]
+  universe: UniverseSecurity[]
 }
 
-export function AddUniverseSecurityCombobox({portfolio, universeSecurities, allSecurities}: AddUniverseSecurityComboboxProps) {
-  const universeSecurityIds = universeSecurities.map((s)=>s.securityId);
-  const securities = allSecurities.filter((s)=>!universeSecurityIds.includes(s.id));
+export function HoldingsAddCombobox({portfolio, universe}: HoldingsAddComboboxProps) {
+  const holdingSecurityIds = portfolio.portfolioSecurities.map((s)=>s.securityId);
+  const securities = universe.filter((u)=>!holdingSecurityIds.includes(u.securityId));
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [addHoldingDialogOpen, setAddHoldingDialogOpen] = useState(false);
   const [selectedSecurity, setSelectedSecurity] = useState(securities[0]);
+  const shouldBuy = portfolio.portfolioSecurities.length < portfolio.noOfHoldings && securities.length > 0
 
   return (
     <>
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
           <Button
-            disabled={securities.length==0 }
+            disabled={!shouldBuy}
+            className={cn(shouldBuy && "animate-pulse border bg-yellow-100")}
             variant="outline"
             role="combobox"
             aria-expanded={popoverOpen}>
@@ -42,11 +42,11 @@ export function AddUniverseSecurityCombobox({portfolio, universeSecurities, allS
           <Command>
             <CommandInput placeholder="Search" className="h-9" />
             <CommandList>
-              <CommandEmpty>Not found.</CommandEmpty>
+              <CommandEmpty>Not found</CommandEmpty>
               <CommandGroup>
-                {securities.map((security) => (
+                {securities.map((security, index) => (
                   <CommandItem
-                    className="w-full"
+                    className={cn("w-full", index == 0 && "animate-pulse border bg-yellow-100")}
                     key={security.id}
                     value={security.symbol.toString()}
                     onSelect={() => {
@@ -55,6 +55,8 @@ export function AddUniverseSecurityCombobox({portfolio, universeSecurities, allS
                     }}
                   >
                     <SecurityBlock
+                      portfolio={portfolio}
+                      zRank={security.zRank}
                       symbol={security.symbol}
                       name={security.name}
                       ltp={Number(security.ltp)}
@@ -73,7 +75,7 @@ export function AddUniverseSecurityCombobox({portfolio, universeSecurities, allS
           <VisuallyHidden>
             <DialogTitle>Add Holding</DialogTitle>
           </VisuallyHidden>
-          <AddUniverseSecurityForm portfolio={portfolio} security={selectedSecurity} onSuccess={()=>{
+          <HoldingsAddForm portfolio={portfolio} security={selectedSecurity} onSuccess={()=>{
             setAddHoldingDialogOpen(false)
           }}/>
         </DialogContent>

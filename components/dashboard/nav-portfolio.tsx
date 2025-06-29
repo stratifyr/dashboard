@@ -24,17 +24,20 @@ import {useEffect, useState} from "react";
 const navItems: {
   name: string
   icon: LucideIcon
+  consolidatedPath?: string
   path: string
 }[] = [
   {
-    name: "Holdings",
-    icon: Box,
-    path: "/portfolios/[id]/holdings"
+    name: "Overview",
+    icon: PanelsLeftBottom,
+    consolidatedPath: "/portfolios/treemap",
+    path: "/portfolios/[id]/treemap"
   },
   {
-    name: "Tree Map",
-    icon: PanelsLeftBottom,
-    path: "/portfolios/[id]/treemap"
+    name: "Holdings",
+    icon: Box,
+    consolidatedPath: "/portfolios/holdings",
+    path: "/portfolios/[id]/holdings"
   },
   {
     name: "Universe",
@@ -56,19 +59,15 @@ const navItems: {
 export function NavPortfolio() {
   const router = useRouter()
   const pathName = usePathname()
-  const [portfolioId, setPortfolioId] = useState<string | null>(null);
-
-  useEffect(()=>{
-    const id = localStorage.getItem("portfolioId");
-    setPortfolioId(id);
-  }, [pathName])
+  const portfolioIdMatch = pathName.match(/\/portfolios\/(\d+)/)
+  const portfolioId = portfolioIdMatch ? portfolioIdMatch[1] : null
 
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Portfolio</SidebarGroupLabel>
       <SidebarMenu>
         {navItems.map((item) => {
-          const target = portfolioId ? item.path.replace("[id]", portfolioId) : null
+          const target = portfolioId ? item.path.replace("[id]", portfolioId) : item.consolidatedPath || null;
           const isActive = pathName === target
 
           return (

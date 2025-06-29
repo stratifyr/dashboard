@@ -1,17 +1,13 @@
 "use client";
 
-import React, { useState, memo } from "react";
-import { ResponsiveContainer, Treemap } from "recharts";
-import { PortfolioSecurity } from "@/lib/types/portfolio-security";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import React, {useState, memo} from "react";
+import {ResponsiveContainer, Treemap} from "recharts";
+
+import {Button} from "@/components/ui/button";
+import {Avatar, AvatarImage, AvatarFallback} from "@/components/ui/avatar";
+import {DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuItem,} from "@/components/ui/dropdown-menu";
+import {ToggleGroup, ToggleGroupItem} from "@/components/ui/toggle-group";
+import {PortfolioSecurity} from "@/lib/types/portfolio-security";
 
 interface TreeMapNode {
   name: string;
@@ -110,7 +106,6 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
 
     const value = colorMetric === "ltpPercent" ? parseFloat(ltpPercent) : parseFloat(plPercentage);
     const fillColor = getColorShade(value, colorMetric === "ltpPercent" ? maxLTPPercent : maxPLPercent, colorMetric === "ltpPercent" ? minLTPPercent : minPLPercent);
-    const isTiny = width < 40 || height < 40;
     const aspectRatio = width / height;
     const isRow = aspectRatio > 1.4;
     const area = width * height;
@@ -121,7 +116,7 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
     return (
       <g>
         <rect x={x} y={y} width={width} height={height} fill={fillColor} stroke="#fff" />
-        {!isTiny && symbol && (
+        {symbol && (
           <foreignObject x={x + 2} y={y + 2} width={width - 4} height={height - 4}>
             <div
               style={{
@@ -148,7 +143,7 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
                   lineHeight: 1.1,
                 }}
               >
-                { width > fontSize*5 && <span style={{ fontSize: fontSize-6 }}><strong>{symbol}</strong></span>}
+                { width > fontSize*5 && fontSize > 12 && <span style={{ fontSize: fontSize-6 }}><strong>{symbol}</strong></span>}
                 <div style={{ fontSize: fontSize }}>
                   {colorMetric === "ltpPercent" ? ltpPercent : plPercentage}
                 </div>

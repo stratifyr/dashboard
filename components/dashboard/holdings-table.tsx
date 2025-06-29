@@ -1,9 +1,6 @@
 "use client"
 
-import * as React from "react"
-import {
-  IconChevronDown,
-} from "@tabler/icons-react"
+import {useState} from "react";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -17,47 +14,33 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import {IconChevronDown} from "@tabler/icons-react"
+import {ArrowUpDown, Box, Eye, MoreVerticalIcon, SquarePen, XIcon} from "lucide-react";
+import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
+
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Tabs,
-  TabsContent,
-} from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
-import {
-  ArrowUpDown, Box, CircleEllipsis,
-  Droplet, Eye,
-  Gauge, Info, ListCollapse, LockIcon, MoreVerticalIcon, SquarePen,
-  TrendingUp, TrendingUpDown, XIcon
-} from "lucide-react";
-import {useState} from "react";
-import {Metric} from "@/lib/types/metric";
-import {TableColumnSelect} from "@/components/TableColumnSelect";
-import {cn, formatVolume} from "@/lib/utils";
-import {DataTable} from "@/components/DataTable";
-import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
-import {Portfolio} from "@/lib/types/portfolio";
+import {Tabs, TabsContent} from "@/components/ui/tabs"
+import {DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from "@/components/ui/dropdown-menu"
 import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {AddUnitsForm} from "@/components/dashboard/add-units-form";
-import {SellUnitsForm} from "@/components/dashboard/sell-units-form";
-import {ExitHoldingForm} from "@/components/dashboard/exit-holding-form";
-import {ReplaceHoldingForm} from "@/components/dashboard/replace-holding-form";
-import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
+import {TableColumnSelect} from "@/components/TableColumnSelect";
+import {TableColumnSort} from "@/components/TableColumnSort";
+import {HoldingsDeleteForm} from "@/components/dashboard/holdings-delete-form";
+import {HoldingsAddCombobox} from "@/components/dashboard/holdings-add-combobox";
+import {HoldingsEditForm} from "@/components/dashboard/holdings-edit-qty-form";
+import {HoldingsAddUnitsForm} from "@/components/dashboard/holdings-add-units-form";
+import {SellUnitsForm} from "@/components/dashboard/holdings-sell-units-form";
+import {HoldingsExitForm} from "@/components/dashboard/holdings-exit-form";
+import {HoldingsReplaceForm} from "@/components/dashboard/holdings-replace-form";
+import {DataTable} from "@/components/DataTable";
+import {cn} from "@/lib/utils";
+import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
 import {PortfolioSecurity} from "@/lib/types/portfolio-security";
 import {PortfolioUniverse} from "@/lib/types/portfolio-universe";
-import {DeleteHoldingForm} from "@/components/dashboard/delete-holding-form";
-import {AddHoldingCombobox} from "@/components/dashboard/add-holding-combobox";
-import {EditHoldingForm} from "@/components/dashboard/edit-holding-form";
-import {TableColumnSort} from "@/components/TableColumnSort";
-import {useIsMobile} from "@/lib/hooks/use-mobile";
+import {Portfolio} from "@/lib/types/portfolio";
 
 export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, universe: PortfolioUniverse }) {
   const [showDetails, setShowDetails] = useState(true)
@@ -320,7 +303,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
       ),
       cell: ({ row }) => {
         const ltp = parseFloat(row.original.ltp);
-        const open = parseFloat(row.original.marketData?.close);
+        const prevClose = parseFloat(row.original.previousClose);
 
         const formattedLTP = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -328,12 +311,9 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
           maximumFractionDigits: 2,
         }).format(ltp);
 
-        let ltpPercent = 0;
-        if (open) {
-          ltpPercent = ((ltp - open) / open) * 100;
-        }
+        const ltpPercent = ((ltp - prevClose) / prevClose) * 100;
 
-        const formattedLTPPercent = open > 0 ? `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%` : "N/A"
+        const formattedLTPPercent = prevClose > 0 ? `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%` : "N/A"
 
         const pl = parseFloat(row.original.profitLoss);
         const invested = parseFloat(row.original.invested);
@@ -577,7 +557,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
               className="max-w-[300px]"
             />
             <div className="flex flex-row gap-1">
-              <AddHoldingCombobox portfolio={portfolio} universe={universe.universeSecurities}/>
+              <HoldingsAddCombobox portfolio={portfolio} universe={universe.universeSecurities}/>
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
               <div className="hidden sm:block">
@@ -597,7 +577,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
           <VisuallyHidden>
             <DialogTitle>Add Units</DialogTitle>
           </VisuallyHidden>
-          <AddUnitsForm portfolio={portfolio} security={selectedPortfolioSecurity} onSuccess={()=>setAddUnitsDialogOpen(false)}/>
+          <HoldingsAddUnitsForm portfolio={portfolio} security={selectedPortfolioSecurity} onSuccess={()=>setAddUnitsDialogOpen(false)}/>
         </DialogContent>
       </Dialog>
       <Dialog open={sellUnitsDialogOpen} onOpenChange={setSellUnitsDialogOpen}>
@@ -613,7 +593,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
           <VisuallyHidden>
             <DialogTitle>Replace Holding</DialogTitle>
           </VisuallyHidden>
-          <ReplaceHoldingForm
+          <HoldingsReplaceForm
             portfolio={portfolio}
             security={selectedPortfolioSecurity}
             securities={universe.universeSecurities}
@@ -625,7 +605,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
           <VisuallyHidden>
             <DialogTitle>Exit Units</DialogTitle>
           </VisuallyHidden>
-          <ExitHoldingForm portfolio={portfolio} portfolioSecurity={selectedPortfolioSecurity} onSuccess={()=>setExitHoldingDialogOpen(false)}/>
+          <HoldingsExitForm portfolio={portfolio} portfolioSecurity={selectedPortfolioSecurity} onSuccess={()=>setExitHoldingDialogOpen(false)}/>
         </DialogContent>
       </Dialog>
       <Dialog open={deleteHoldingDialogOpen} onOpenChange={setDeleteHoldingDialogOpen}>
@@ -633,7 +613,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
           <VisuallyHidden>
             <DialogTitle>Delete Holding</DialogTitle>
           </VisuallyHidden>
-          <DeleteHoldingForm portfolio={portfolio} security={selectedPortfolioSecurity} onSuccess={()=>setDeleteHoldingDialogOpen(false)}/>
+          <HoldingsDeleteForm portfolio={portfolio} security={selectedPortfolioSecurity} onSuccess={()=>setDeleteHoldingDialogOpen(false)}/>
         </DialogContent>
       </Dialog>
       <Dialog open={editHoldingDialogOpen} onOpenChange={setEditHoldingDialogOpen}>
@@ -641,7 +621,7 @@ export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, u
           <VisuallyHidden>
             <DialogTitle>Edit Holding</DialogTitle>
           </VisuallyHidden>
-          <EditHoldingForm portfolio={portfolio} security={selectedPortfolioSecurity} onSuccess={()=>setEditHoldingDialogOpen(false)}/>
+          <HoldingsEditForm portfolio={portfolio} security={selectedPortfolioSecurity} onSuccess={()=>setEditHoldingDialogOpen(false)}/>
         </DialogContent>
       </Dialog>
     </>

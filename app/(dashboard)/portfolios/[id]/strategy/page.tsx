@@ -2,7 +2,7 @@ import {getPortfolioByID} from "@/lib/api/portfolio";
 import {notFound} from "next/navigation";
 import {getMetrics} from "@/lib/api/metric";
 import StrategyCard from "@/components/dashboard/strategy-card";
-import {PortfolioMetricsTable} from "@/components/dashboard/portfolio-metrics-table";
+import {PortfolioMetricsTable} from "@/components/dashboard/strategy-metrics-table";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const {id} = await params

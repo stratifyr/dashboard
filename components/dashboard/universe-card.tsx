@@ -13,7 +13,7 @@ import {useState} from "react";
 import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
 import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
 import {PortfolioUniverse} from "@/lib/types/portfolio-universe";
-import {EditPortfolioUniverseForm} from "@/components/dashboard/edit-universe-form";
+import {EditPortfolioUniverseForm} from "@/components/dashboard/universe-edit-form";
 
 export default function PortfolioUniverseCard({ universe, portfolio }: { universe: PortfolioUniverse, portfolio: Portfolio }) {
   const [editUniverseNameDialogOpen, setEditUniverseNameDialogOpen] = useState(false);
