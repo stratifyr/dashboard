@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 
 import {
+  Sidebar,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
@@ -20,6 +21,10 @@ import {
 } from "@/components/ui/sidebar"
 import {usePathname, useRouter} from "next/navigation";
 import {useEffect, useState} from "react";
+import * as React from "react";
+import {Portfolio} from "@/lib/types/portfolio";
+import {Universe} from "@/lib/types/universe";
+import {Strategy} from "@/lib/types/strategy";
 
 const navItems: {
   name: string
@@ -56,11 +61,14 @@ const navItems: {
   // }
 ]
 
-export function NavPortfolio() {
+type NavPortfolioProps = {
+  activePortfolio: Portfolio | null
+}
+
+export function NavPortfolio({activePortfolio}: NavPortfolioProps) {
   const router = useRouter()
   const pathName = usePathname()
-  const portfolioIdMatch = pathName.match(/\/portfolios\/(\d+)/)
-  const portfolioId = portfolioIdMatch ? portfolioIdMatch[1] : null
+  const portfolioId = activePortfolio?.id.toString()
 
   return (
     <SidebarGroup>

@@ -28,7 +28,7 @@ export function HoldingsAddUnitsForm({ portfolio, security, onSuccess }: Holding
   const prevClose = Number(security.previousClose)
   const schema = BuyPortfolioSecuritySchema(cashBalance, ltp, prevClose);
   const buyPortfolioSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
-      buyPortfolioSecurity(prevState, formData, security.securityId, cashBalance, ltp, prevClose),
+      buyPortfolioSecurity(prevState, formData, security.id, cashBalance, ltp, prevClose),
     [portfolio, security]
   );
   const [formState, formAction, isPending] = useActionState(buyPortfolioSecurityAction, undefined);

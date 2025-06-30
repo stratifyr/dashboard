@@ -39,12 +39,14 @@ import {usePathname, useRouter} from "next/navigation";
 import {Badge} from "@/components/ui/badge";
 
 interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
+  activePortfolio: Portfolio | null
+  setActivePortfolioAction: React.Dispatch<Portfolio | null>
   portfolios: Portfolio[]
   universes: Universe[]
   strategies: Strategy[]
 }
 
-export function PortfolioSwitcher({ portfolios, universes, strategies }: PortfolioSwitcherProps) {
+export function PortfolioSwitcher({ activePortfolio, setActivePortfolioAction, portfolios, universes, strategies }: PortfolioSwitcherProps) {
   const [createPortfolioDialogOpen, setCreatePortfolioDialogOpen] = useState<boolean>(false);
   const { isMobile } = useSidebar()
   const router = useRouter()
@@ -53,21 +55,9 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
   const portfolioIdMatch = pathName.match(/\/portfolios\/(\d+)/)
   const portfolioId = portfolioIdMatch ? portfolioIdMatch[1] : null
 
-  let initialPortfolio: Portfolio | null = portfolios.length > 0 && portfolioIdMatch ? portfolios[0]: null
-
-  if (portfolioId) {
-    const portfolioFromPath: Portfolio | undefined = portfolios.find((p)=>p.id.toString()==portfolioId)
-
-    if (portfolioFromPath) {
-      initialPortfolio = portfolioFromPath
-    }
-  }
-
-  const [activePortfolio, setActivePortfolio] = React.useState(initialPortfolio)
-
   useEffect(()=>{
-    if (!portfolioId) {
-      setActivePortfolio(null)
+    if (pathName.includes("portfolios") && !portfolioId) {
+      setActivePortfolioAction(null)
     }
   }, [pathName])
 
@@ -80,7 +70,7 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
           segments[2] = activePortfolio.id.toString()
           router.push(segments.join('/'))
         }
-        if (segments.length == 3) {
+        if (segments.length == 3 && segments[1] == "portfolios") {
           router.push(`${portfolioId}/${segments[2]}`)
         }
     }
@@ -103,11 +93,11 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
                   <div className="flex-1 text-left text-sm leading-tight">
                     <div className="truncate font-medium">
                       {portfolios.length == 0 &&  "Select Portfolio"}
-                      {!portfolioId ? "All Portfolios": activePortfolio?.name}
+                      {activePortfolio ? activePortfolio?.name : "All Portfolios"}
                     </div>
                     <div className="truncate text-xs text-muted-foreground">
                       {portfolios.length == 0 &&  "Select Universe"}
-                      {!portfolioId ? "Consolidated Holdings": activePortfolio?.universe.name}
+                      {activePortfolio ? activePortfolio?.universe.name : "Consolidated Holdings"}
                     </div>
                   </div>
                   <ChevronsUpDown size={16} className="justify-self-end"/>
@@ -181,7 +171,7 @@ export function PortfolioSwitcher({ portfolios, universes, strategies }: Portfol
               {portfolios.map((p, index) => (
                 <DropdownMenuItem
                   key={p.name}
-                  onClick={() => setActivePortfolio(p)}
+                  onClick={() => setActivePortfolioAction(p)}
                   className="gap-3 p-2"
                 >
                   <div className="flex size-6 items-center justify-center rounded-md">

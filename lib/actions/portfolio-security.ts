@@ -24,7 +24,7 @@ export async function createPortfolioSecurity(prevState: FormState, formData: Fo
   return { success: true };
 }
 
-export async function buyPortfolioSecurity(prevState: FormState, formData: FormData, securityId: number, cashBalance: number, ltp: number, prevClose: number): Promise<FormState> {
+export async function buyPortfolioSecurity(prevState: FormState, formData: FormData, portfolioSecurityId: number, cashBalance: number, ltp: number, prevClose: number): Promise<FormState> {
   const parsed = BuyPortfolioSecuritySchema(cashBalance, ltp, prevClose).safeParse({
     buyQty: formData.get("buyQty") ? Number(formData.get("buyQty")) : undefined,
     buyPrice: formData.get("buyPrice") ? Number(formData.get("buyPrice")) : undefined,
@@ -37,7 +37,7 @@ export async function buyPortfolioSecurity(prevState: FormState, formData: FormD
   }
 
   try {
-    await patchPortfolioSecurity(securityId, parsed.data);
+    await patchPortfolioSecurity(portfolioSecurityId, parsed.data);
   } catch (error) {
     return {
       message: error instanceof Error ? error.message : "something went wrong!",
