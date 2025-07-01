@@ -1,30 +1,29 @@
-import {useActionState, useEffect} from "react";
-import {CircleCheck, X} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio} from "@/lib/types/portfolio";
-import {useDeletePortfolioAction} from "@/lib/hooks/use-delete-portfolio-action";
-import {PortfolioSecurity} from "@/lib/types/portfolio-security";
-import {useDeleteHoldingAction} from "@/lib/hooks/use-delete-holding-action";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {UniverseSecurity} from "@/lib/types/portfolio-universe";
-import {useDeleteUniverseSecurityAction} from "@/lib/hooks/use-delete-universe-security-action";
+import {useActionState, useCallback, useEffect} from "react";
+import {CircleCheck} from "lucide-react";
 
-type DeleteUniverseSecurityFormProps = {
+import {removeUniverseSecurity} from "@/lib/actions/universe-security";
+import {Button} from "@/components/ui/button";
+import {SecurityBlock} from "@/components/dashboard/security-block";
+import {Portfolio} from "@/lib/types/portfolio";
+import {UniverseSecurity} from "@/lib/types/portfolio-universe";
+import {FormState} from "@/lib/types/form-state";
+
+type UniverseSecurityDeleteFormProps = {
   portfolio: Portfolio
   security: UniverseSecurity
   onSuccess?: () => void
 }
 
-export function DeleteUniverseSecurityForm({ portfolio, security, onSuccess }: DeleteUniverseSecurityFormProps) {
-  const deleteUniverseSecurityAction = useDeleteUniverseSecurityAction(portfolio, security)
+export function UniverseSecurityDeleteForm({ portfolio, security, onSuccess }: UniverseSecurityDeleteFormProps) {
+  const deleteUniverseSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
+      removeUniverseSecurity(prevState, formData, security.id),
+    [security]
+  );
   const [formState, formAction, isPending] = useActionState(deleteUniverseSecurityAction, undefined);
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

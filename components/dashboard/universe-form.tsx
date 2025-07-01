@@ -1,19 +1,19 @@
 'use client'
 
-import { z } from 'zod'
 import {useActionState, useEffect, useState} from 'react'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import {zodResolver} from "@hookform/resolvers/zod";
 import {useForm} from "react-hook-form";
-import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
-import * as React from "react";
-import {Security} from "@/lib/types/security";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {z} from 'zod'
+import {CircleCheck, X} from "lucide-react";
+
 import {createUniverse} from "@/lib/actions/universe";
 import {Badge} from "@/components/ui/badge";
 import {Label} from "@/components/ui/label";
-import {CircleCheck, X} from "lucide-react";
+import {Input} from '@/components/ui/input'
+import {Button} from '@/components/ui/button'
+import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
 import {UniverseCreateSchema} from "@/lib/types/universe";
+import {Security} from "@/lib/types/security";
 
 type UniverseFormProps = {
   securities: Security[]
@@ -35,9 +35,7 @@ export function UniverseForm({ securities, onSuccess }: UniverseFormProps) {
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

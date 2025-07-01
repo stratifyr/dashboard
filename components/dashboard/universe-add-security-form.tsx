@@ -1,29 +1,29 @@
-import {useActionState, useEffect} from "react";
-import {CircleCheck, X} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio} from "@/lib/types/portfolio";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {UniverseSecurity} from "@/lib/types/portfolio-universe";
-import {useAddHoldingAction} from "@/lib/hooks/use-add-holding-action";
-import {Security} from "@/lib/types/security";
-import {useAddUniverseSecurityAction} from "@/lib/hooks/use-add-universe-security-action";
+import {useActionState, useCallback, useEffect} from "react";
+import {CircleCheck} from "lucide-react";
 
-type AddUniverseSecurityFormProps = {
+import {Button} from "@/components/ui/button";
+import {SecurityBlock} from "@/components/dashboard/security-block";
+import {Portfolio} from "@/lib/types/portfolio";
+import {Security} from "@/lib/types/security";
+import {FormState} from "@/lib/types/form-state";
+import {createUniverseSecurity} from "@/lib/actions/universe-security";
+
+type UniverseAddSecurityFormProps = {
   portfolio: Portfolio
   security: Security
   onSuccess?: () => void
 }
 
-export function AddUniverseSecurityForm({ portfolio, security, onSuccess }: AddUniverseSecurityFormProps) {
-  const createUniverseSecurityAction = useAddUniverseSecurityAction(portfolio, security)
+export function UniverseAddSecurityForm({ portfolio, security, onSuccess }: UniverseAddSecurityFormProps) {
+  const createUniverseSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
+      createUniverseSecurity(prevState, formData, portfolio.universeId, security.id),
+    [portfolio, security]
+  );
   const [formState, formAction, isPending] = useActionState(createUniverseSecurityAction, undefined);
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

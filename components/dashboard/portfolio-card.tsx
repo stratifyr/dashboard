@@ -32,7 +32,7 @@ import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/com
 import {AddFundsForm} from "@/components/dashboard/portfolio-add-funds-form";
 import {WithdrawFundsForm} from "@/components/dashboard/portfolio-withdraw-funds-form";
 import {DeletePortfolioForm} from "@/components/dashboard/portfolio-delete-form";
-import {EditPortfolioUniverseForm} from "@/components/dashboard/universe-edit-form";
+import {UniverseEditForm} from "@/components/dashboard/universe-edit-form";
 import {EditCashBalanceForm} from "@/components/dashboard/portfolio-edit-cash-balance-form";
 
 export default function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {

@@ -12,7 +12,7 @@ import {Button} from "@/components/ui/button";
 import {useState} from "react";
 import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
 import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
-import {EditPortfolioUniverseForm} from "@/components/dashboard/universe-edit-form";
+import {UniverseEditForm} from "@/components/dashboard/universe-edit-form";
 
 export default function StrategyCard({ portfolio }: { portfolio: Portfolio }) {
   const trendWeight = portfolio.strategy.metrics.filter(m => m.indicator === "Trend")

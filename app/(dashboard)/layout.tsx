@@ -5,6 +5,7 @@ import {getUser} from "@/lib/api/me";
 import {getPortfolios} from "@/lib/api/portfolio";
 import {getUniverses} from "@/lib/api/universe";
 import {getStrategies} from "@/lib/api/strategy";
+import PathLabel from "@/components/dashboard/path-label";
 
 export default async function DashboardLayout({children}: Readonly<{ children: React.ReactNode; }>) {
   const user = await getUser()
@@ -23,6 +24,7 @@ export default async function DashboardLayout({children}: Readonly<{ children: R
               orientation="vertical"
               className="mr-2 data-[orientation=vertical]:h-4"
             />
+            <PathLabel/>
           </div>
         </header>
         {children}

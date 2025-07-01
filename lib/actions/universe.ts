@@ -29,7 +29,7 @@ export async function createUniverse(prevState: FormState, formData: FormData): 
   return {success: true}
 }
 
-export async function editUniverse(prevState: FormState, formData: FormData, id: number, portfolioId?: number): Promise<FormState> {
+export async function editUniverse(prevState: FormState, formData: FormData, id: number): Promise<FormState> {
   const parsed = UniverseUpdateSchema.safeParse({
     name: formData.get("name"),
   });
@@ -46,7 +46,7 @@ export async function editUniverse(prevState: FormState, formData: FormData, id:
     }
   }
 
-  portfolioId && revalidatePath(`/portfolios/${portfolioId}/holdings`);
+  revalidatePath(`/portfolios`, 'layout');
 
   return {success: true}
 }

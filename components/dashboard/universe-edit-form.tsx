@@ -1,35 +1,28 @@
-import {useActionState, useEffect} from "react";
+import {useActionState, useCallback, useEffect} from "react";
 import {useForm} from "react-hook-form";
-import {z} from "zod";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {CurrencyInput} from "@/components/ui/currency-input";
+import {z} from "zod";
 import {CircleCheck} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio} from "@/lib/types/portfolio";
-import {Input} from "@/components/ui/input";
-import {asINR} from "@/lib/utils";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {
-  BuyPortfolioSecuritySchema, EditPortfolioSecuritySchema,
-  PortfolioSecurity,
-} from "@/lib/types/portfolio-security";
-import {useBuyPortfolioSecurityAction} from "@/lib/hooks/use-buy-holding-action";
-import {useEditHoldingAction} from "@/lib/hooks/use-edit-holding-action";
-import {PortfolioUniverse} from "@/lib/types/portfolio-universe";
-import {UniverseUpdateSchema} from "@/lib/types/universe";
-import {editUniverse} from "@/lib/actions/universe";
-import {useUpdateUniverseAction} from "@/lib/hooks/use-update-universe-action";
 
-type EditPortfolioUniverseFormProps = {
+import {Input} from "@/components/ui/input";
+import {Button} from "@/components/ui/button";
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {UniverseUpdateSchema} from "@/lib/types/universe";
+import {Portfolio} from "@/lib/types/portfolio";
+import {FormState} from "@/lib/types/form-state";
+import {editUniverse} from "@/lib/actions/universe";
+
+type UniverseEditFormProps = {
   portfolio: Portfolio
   onSuccess?: () => void
 }
 
-export function EditPortfolioUniverseForm({ portfolio, onSuccess }: EditPortfolioUniverseFormProps) {
+export function UniverseEditForm({ portfolio, onSuccess }: UniverseEditFormProps) {
   const schema = UniverseUpdateSchema;
-  const editUniverseAction = useUpdateUniverseAction(portfolio.universeId, portfolio.id)
+  const editUniverseAction = useCallback((prevState: FormState, formData: FormData) =>
+      editUniverse(prevState, formData, portfolio.universeId),
+    [portfolio]
+  );
   const [formState, formAction, isPending] = useActionState(editUniverseAction, undefined);
 
   const form = useForm<z.infer<typeof schema>>({
@@ -42,7 +35,7 @@ export function EditPortfolioUniverseForm({ portfolio, onSuccess }: EditPortfoli
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 100);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

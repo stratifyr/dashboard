@@ -1,9 +1,6 @@
 "use client"
 
-import * as React from "react"
-import {
-  IconChevronDown,
-} from "@tabler/icons-react"
+import {useState} from "react";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -17,53 +14,39 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import {
-  Tabs,
-  TabsContent,
-} from "@/components/ui/tabs"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
-import {
-  ArrowUpDown, Box, CircleX,
-  Droplet, Eye,
-  Gauge, Info, ListCollapse, LockIcon, MoreVerticalIcon, SquarePen,
-  TrendingUp, TrendingUpDown, XIcon
-} from "lucide-react";
-import {useState} from "react";
-import {Metric} from "@/lib/types/metric";
-import {TableColumnSelect} from "@/components/TableColumnSelect";
-import {cn, formatVolume} from "@/lib/utils";
-import {DataTable} from "@/components/DataTable";
-import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
-import {Portfolio} from "@/lib/types/portfolio";
-import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {HoldingsAddUnitsForm} from "@/components/dashboard/holdings-add-units-form";
-import {SellUnitsForm} from "@/components/dashboard/holdings-sell-units-form";
-import {HoldingsExitForm} from "@/components/dashboard/holdings-exit-form";
-import {HoldingsReplaceForm} from "@/components/dashboard/holdings-replace-form";
+import {IconChevronDown} from "@tabler/icons-react"
+import {ArrowUpDown, Box, CircleX, Droplet, Eye, Gauge, TrendingUp, TrendingUpDown, XIcon} from "lucide-react";
 import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
-import {PortfolioSecurity} from "@/lib/types/portfolio-security";
-import {PortfolioUniverse, UniverseSecurity} from "@/lib/types/portfolio-universe";
-import {HoldingsDeleteForm} from "@/components/dashboard/holdings-delete-form";
-import {HoldingsAddCombobox} from "@/components/dashboard/holdings-add-combobox";
-import {HoldingsEditForm} from "@/components/dashboard/holdings-edit-qty-form";
-import {TableColumnSort} from "@/components/TableColumnSort";
 import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
-import {EditPortfolioUniverseForm} from "@/components/dashboard/universe-edit-form";
-import {DeleteUniverseSecurityForm} from "@/components/dashboard/universe-delete-security-form";
-import {AddUniverseSecurityCombobox} from "@/components/dashboard/universe-add-security-combobox";
+
+import {formatVolume} from "@/lib/utils";
+import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
+import {Input} from "@/components/ui/input"
+import {Label} from "@/components/ui/label"
+import {Badge} from "@/components/ui/badge"
+import {Button} from "@/components/ui/button"
+import {DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger} from "@/components/ui/dropdown-menu"
+import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
+import {Tabs, TabsContent} from "@/components/ui/tabs"
+import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
+import {TableColumnSelect} from "@/components/TableColumnSelect";
+import {TableColumnSort} from "@/components/TableColumnSort";
+import {DataTable} from "@/components/DataTable";
+import {UniverseSecurityDeleteForm} from "@/components/dashboard/universe-delete-security-form";
+import {UniverseAddSecurityCombobox} from "@/components/dashboard/universe-add-security-combobox";
+import {Metric} from "@/lib/types/metric";
+import {Portfolio} from "@/lib/types/portfolio";
+import {PortfolioUniverse, UniverseSecurity} from "@/lib/types/portfolio-universe";
 import {Security} from "@/lib/types/security";
 
-export function UniverseTable({ portfolio, universe, securities }: { portfolio: Portfolio, universe: PortfolioUniverse, securities: Security[] }) {
+
+type UniverseTableProps = {
+  portfolio: Portfolio
+  universe: PortfolioUniverse
+  securities: Security[]
+}
+
+export function UniverseTable({ portfolio, universe, securities }: UniverseTableProps ) {
   const [showDetails, setShowDetails] = useState(true)
 
   const metricColumns = (metrics: Metric[], showDetails: boolean): ColumnDef<UniverseSecurity>[] =>
@@ -201,7 +184,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
         return (
           <div className="flex flex-row items-center">
             {showDetails && (
-              <Avatar className="hidden sm:block sm:mx-3">
+              <Avatar className="hidden sm:block sm:ml-3 sm:mr-1">
                 <AvatarImage src={`/securities/${row.original.symbol}.svg`} alt={row.original.image} />
                 <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
               </Avatar>
@@ -254,7 +237,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
                 </div>
               )}
             </div>
-            {showDetails && <Label className="text-muted-foreground small">{row.original.name}</Label>}
+            {showDetails && <Label className="text-muted-foreground max-w-[250px] truncate block">{row.original.name}</Label>}
           </div>
         </div>
         )
@@ -314,19 +297,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
     },
     {
       accessorKey: "LTP",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-2"
-          >
-            LTP
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50"/>
-          </Button>
-        );
-      },
+      header: "LTP",
       cell: ({ row }) => {
         const ltp = parseFloat(row.original.ltp);
         const prevClose = parseFloat(row.original.previousClose);
@@ -407,7 +378,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
 
   return (
     <>
-      <Tabs defaultValue="outline" className="w-full h-full">
+      <Tabs defaultValue="outline" className="w-full flex-col justify-start gap-6">
         <div className="flex flex-col h-[calc(100vh-108px)]">
           <div className="flex justify-between pb-2 gap-1">
             <Input
@@ -417,7 +388,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
               className="max-w-[300px]"
             />
             <div className="flex flex-row gap-1">
-              <AddUniverseSecurityCombobox portfolio={portfolio} universeSecurities={universe.universeSecurities} allSecurities={securities}/>
+              <UniverseAddSecurityCombobox portfolio={portfolio} universeSecurities={universe.universeSecurities} allSecurities={securities}/>
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
               <Button variant="outline" onClick={()=>setShowDetails(!showDetails)}>
@@ -425,7 +396,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
               </Button>
             </div>
           </div>
-          <TabsContent value="outline" className="flex flex-col gap-4 h-full min-h-0">
+          <TabsContent value="outline" className="relative flex flex-col gap-4 overflow-auto">
             <DataTable data={universe.universeSecurities} table={table} columns={columns} skipPagination={true}/>
           </TabsContent>
         </div>
@@ -438,7 +409,7 @@ export function UniverseTable({ portfolio, universe, securities }: { portfolio: 
                 <DialogTitle>Remove from universe</DialogTitle>
               </DialogHeader>
             </VisuallyHidden>
-            <DeleteUniverseSecurityForm portfolio={portfolio} security={selectedSecurity} onSuccess={()=>setDeleteSecurityDialogOpen(false)}/>
+            <UniverseSecurityDeleteForm portfolio={portfolio} security={selectedSecurity} onSuccess={()=>setDeleteSecurityDialogOpen(false)}/>
           </DialogContent>
         </Dialog>
       )}

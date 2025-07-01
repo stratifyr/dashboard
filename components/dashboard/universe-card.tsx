@@ -1,21 +1,23 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card";
-import {Portfolio} from "@/lib/types/portfolio";
-import {
-  Box,
-  SquarePen,
-} from "lucide-react";
-import {Badge} from "@/components/ui/badge";
-import * as React from "react";
-import {Button} from "@/components/ui/button";
 import {useState} from "react";
-import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
+import {Box, SquarePen} from "lucide-react";
 import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
-import {PortfolioUniverse} from "@/lib/types/portfolio-universe";
-import {EditPortfolioUniverseForm} from "@/components/dashboard/universe-edit-form";
 
-export default function PortfolioUniverseCard({ universe, portfolio }: { universe: PortfolioUniverse, portfolio: Portfolio }) {
+import {Card, CardContent} from "@/components/ui/card";
+import {Badge} from "@/components/ui/badge";
+import {Button} from "@/components/ui/button";
+import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
+import {UniverseEditForm} from "@/components/dashboard/universe-edit-form";
+import {Portfolio} from "@/lib/types/portfolio";
+import {PortfolioUniverse} from "@/lib/types/portfolio-universe";
+
+type UniverseCardProps = {
+  universe: PortfolioUniverse
+  portfolio: Portfolio
+}
+
+export default function UniverseCard({ universe, portfolio }: UniverseCardProps) {
   const [editUniverseNameDialogOpen, setEditUniverseNameDialogOpen] = useState(false);
 
   return (
@@ -44,7 +46,7 @@ export default function PortfolioUniverseCard({ universe, portfolio }: { univers
           <DialogHeader>
             <DialogTitle>Edit Universe</DialogTitle>
           </DialogHeader>
-          <EditPortfolioUniverseForm portfolio={portfolio} onSuccess={()=>setEditUniverseNameDialogOpen(false)}/>
+          <UniverseEditForm portfolio={portfolio} onSuccess={()=>setEditUniverseNameDialogOpen(false)}/>
         </DialogContent>
       </Dialog>
     </>
