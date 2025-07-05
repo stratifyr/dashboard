@@ -3,8 +3,15 @@ import { LoginForm } from "@/components/auth/login-form"
 export default function LoginPage() {
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
+      <div className="bg-muted relative hidden lg:block">
+        <img
+          src="/stratifyr.png"
+          alt="Image"
+          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+        />
+      </div>
       <div className="flex flex-col gap-4 p-6 md:p-10">
-        <div className="flex justify-center gap-2 md:justify-start font-semibold">
+        <div className="flex justify-center gap-2 md:justify-start font-semibold lg:hidden">
           Stratifyr
         </div>
         <div className="flex flex-1 items-center justify-center">
@@ -12,13 +19,6 @@ export default function LoginPage() {
             <LoginForm />
           </div>
         </div>
-      </div>
-      <div className="bg-muted relative hidden lg:block">
-        <img
-          src="/placeholder.svg"
-          alt="Image"
-          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-        />
       </div>
     </div>
   )

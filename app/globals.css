@@ -122,3 +122,17 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes silver-shimmer {
+  0% {
+    background-position: -100% 0;
+  }
+  100% {
+    background-position: 100% 0;
+  }
+}
+
+.animate-silver-shimmer {
+  background-size: 200% 100%;
+  animation: silver-shimmer 4s linear infinite;
+}
