@@ -230,7 +230,7 @@ export function AddMetricsComboboxDemo({ metrics, onAddMetric }: AddMetricsCombo
           <Plus /> Add More Metrics
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[185px] p-0">
+      <PopoverContent className="max-h-60 overflow-y-auto w-[185px] p-0">
         <Command>
           <CommandInput
             placeholder="Search metrics..."

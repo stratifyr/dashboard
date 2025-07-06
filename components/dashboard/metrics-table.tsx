@@ -44,8 +44,10 @@ import {DataTable} from "@/components/DataTable";
 import {Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger} from "@/components/ui/sheet";
 import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
 import {StrategyForm} from "@/components/dashboard/strategy-form";
+import {StrategyMetric} from "@/lib/types/strategy";
+import {User} from "@/lib/types/user";
 
-const columns: ColumnDef<Metric>[] = [
+const allColumns: ColumnDef<Metric>[] = [
   {
     id: "select",
     header: ({ table }) => (
@@ -90,68 +92,84 @@ const columns: ColumnDef<Metric>[] = [
       const [name, subscript] = row.original.name.split("_");
 
       return (
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-row gap-2">
-          <span>{name}<sub>{subscript}</sub></span>
-          <Badge className="py-0 text-xs text-muted-foreground items-center" variant="outline">
-            {row.original.indicator}
-            {row.original.indicator == "Trend" ? <TrendingUp className="size-3"/> :
-              row.original.indicator == "Momentum" ? <Gauge className="size-3"/> :
-                row.original.indicator == "Volume" ? <Droplet className="size-3"/> :
-                  row.original.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
-          </Badge>
+        <div className="flex flex-col gap-2 pl-2 justify-center">
+          <div className="flex flex-row gap-2">
+            <span>{name}<sub>{subscript}</sub></span>
+            <Badge className="py-0 text-xs text-muted-foreground items-center" variant="outline">
+              {row.original.indicator}
+              {row.original.indicator == "Trend" ? <TrendingUp className="size-3"/> :
+                row.original.indicator == "Momentum" ? <Gauge className="size-3"/> :
+                  row.original.indicator == "Volume" ? <Droplet className="size-3"/> :
+                    row.original.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
+            </Badge>
+          </div>
+          <span className="text-xs text-muted-foreground">{explanation}</span>
         </div>
-        <span className="text-xs text-muted-foreground">{explanation}</span>
-      </div>
-    )},
+      )},
     enableHiding: false,
   },
   {
-    accessorKey: "period",
-    header: "",
-    cell: ({ row }) => (
-      <></>
-    ),
-    enableHiding: false
-  },
-  {
     accessorKey: "normalization",
-    header: "Normalization",
+    header: () => <span>Normalization</span>,
     cell: ({ row }) => {
       const n = row.original.period
 
       return (
-        <div>
+        <div className="w-[150px]">
           {row.original.type=="SMA" ? (
-            <div className="flex flex-col gap-1">
-              <span>(P<sub>t</sub> - SMA<sub>{n}</sub>) / P<sub>t</sub></span>
-              <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
-            </div>
-            ) :
-            row.original.type=="EMA" ? (
-              <div className="flex flex-col gap-1">
-                <span>(P<sub>t</sub> - EMA<sub>{n}</sub>) / P<sub>t</sub></span>
+              <div className="flex flex-col gap-1 items-center">
+                <div className="flex flex-col gap-1 items-center">
+                  <span>(P<sub>t</sub> - SMA<sub>{n}</sub>)</span>
+                  <div className="border-t-1 w-20"></div>
+                  <span>SMA<sub>{n}</sub></span>
+                </div>
                 <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
               </div>
+            ) :
+            row.original.type=="EMA" ? (
+                <div className="flex flex-col gap-1 items-center">
+                  <div className="flex flex-col gap-1 items-center">
+                    <span>(P<sub>t</sub> - EMA<sub>{n}</sub>)</span>
+                    <div className="border-t-1 w-20"></div>
+                    <span>EMA<sub>{n}</sub></span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
+                </div>
               ) :
               row.original.type=="RSI"? (
-                <div className="flex flex-col gap-1">
-                  <span>RSI<sub>{n}</sub> / 100 </span>
+                <div className="flex flex-col gap-1 items-center">
+                  <div className="flex flex-col gap-1 items-center">
+                    <span>RSI<sub>{n}</sub></span>
+                    <div className="border-t-1 w-10"></div>
+                    <span>100</span>
+                  </div>
                   <span className="text-xs text-muted-foreground">(70 - RSI<sub>{n}</sub>) if RSI<sub>{n}</sub> {`>`} 70; (RSI<sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {`<`}30</span>
                 </div>
               ) : row.original.type=="ROC"? (
-                <div className="flex flex-col gap-1">
-                  <span>ROC<sub>{n}</sub> / 100 </span>
+                <div className="flex flex-col gap-1 items-center">
+                  <div className="flex flex-col gap-1 items-center">
+                    <span>ROC<sub>{n}</sub></span>
+                    <div className="border-t-1 w-10"></div>
+                    <span>100</span>
+                  </div>
                   <span className="text-xs text-muted-foreground">Normalize P/L % as (-1, 1)</span>
                 </div>
               ): row.original.type=="VMA"? (
-                <div className="flex flex-col gap-1">
-                  <span>(V<sub>t</sub> - VMA<sub>{n}</sub>) / V<sub>t</sub></span>
+                <div className="flex flex-col gap-1 items-center">
+                  <div className="flex flex-col gap-1 items-center">
+                    <span>(V<sub>t</sub> - VMA<sub>{n}</sub>)</span>
+                    <div className="border-t-1 w-20"></div>
+                    <span>VMA<sub>{n}</sub></span>
+                  </div>
                   <span className="text-xs text-muted-foreground">V<sub>t</sub> : Total volume on the last trading day </span>
                 </div>
               ): row.original.type=="ATR"? (
-                <div className="flex flex-col gap-1">
-                  <span>ATR<sub>{n}</sub> / P<sub>t</sub></span>
+                <div className="flex flex-col gap-1 items-center">
+                  <div className="flex flex-col gap-1 items-center">
+                    <span>- ATR<sub>{n}</sub></span>
+                    <div className="border-t-1 w-10"></div>
+                    <span>P<sub>t</sub></span>
+                  </div>
                   <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
                 </div>
               ): "N/A"}
@@ -178,13 +196,7 @@ const columns: ColumnDef<Metric>[] = [
 
       return (
         <Label
-          className="max-w-sm whitespace-normal break-words text-xs text-muted-foreground"
-          style={{
-            height: "4rem",
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "center",
-          }}
+          className="w-[150px] text-xs text-muted-foreground text-wrap"
         >
           {interpretation}
         </Label>
@@ -244,8 +256,9 @@ const columns: ColumnDef<Metric>[] = [
   },
 ]
 
-export function MetricsTable({ data }: { data: Metric[] }) {
-  const [sorting, setSorting] = useState<SortingState>([{ id: "period", desc: false }])
+export function MetricsTable({ data, user }: { data: Metric[], user: User }) {
+  const columns = user.role == "ADMIN"? allColumns : allColumns.filter((c)=>c.id!="select")
+  const [sorting, setSorting] = useState<SortingState>([])
   const [rowSelection, setRowSelection] = useState({})
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50})
@@ -285,7 +298,7 @@ export function MetricsTable({ data }: { data: Metric[] }) {
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-[calc(100vh-100px)] px-4 lg:px-6">
+        <div className="flex flex-col h-[calc(100vh-55px)] px-4 lg:px-6">
           <div className="flex items-center justify-between pb-4">
             <Input
               placeholder="Search"

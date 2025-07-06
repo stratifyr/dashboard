@@ -6,6 +6,13 @@ import {getPortfolios} from "@/lib/api/portfolio";
 import {getUniverses} from "@/lib/api/universe";
 import {getStrategies} from "@/lib/api/strategy";
 import PathLabel from "@/components/dashboard/path-label";
+import {Gamepad2} from "lucide-react";
+import Countdown from "@/components/dashboard/play-countdown";
+import {Metadata} from "next";
+
+export const metadata: Metadata = {
+  title: "Dashboard",
+};
 
 export default async function DashboardLayout({children}: Readonly<{ children: React.ReactNode; }>) {
   const user = await getUser()
@@ -18,13 +25,23 @@ export default async function DashboardLayout({children}: Readonly<{ children: R
       <AppSidebar user={user} portfolios={portfolios} universes={universes} strategies={strategies}/>
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
-            />
-            <PathLabel/>
+          <div className="flex w-full items-center justify-between gap-2 px-4 pr-6">
+            <div className="flex flex-row items-center">
+              <SidebarTrigger className="-ml-1" />
+              <Separator
+                orientation="vertical"
+                className="mr-2 data-[orientation=vertical]:h-4"
+              />
+              <PathLabel/>
+            </div>
+            <div className="flex">
+              {user?.role == "PLAY" && (
+                <div className="flex flex-row items-center gap-2 text-muted-foreground">
+                  <Gamepad2/>
+                  <Countdown createdAt={user.createdAt}/>
+                </div>
+                )}
+            </div>
           </div>
         </header>
         {children}

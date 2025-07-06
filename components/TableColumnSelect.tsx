@@ -27,7 +27,7 @@ export function TableColumnSelect({ table }: TableColumnSelectProps): JSX.Elemen
           <IconChevronDown />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="max-w-[150px] px-1 py-2" align="end">
+      <DropdownMenuContent className="max-h-60 overflow-y-auto max-w-[150px] px-1 py-2" align="end">
         {table
           .getAllColumns()
           .filter((column) => typeof column.accessorFn !== "undefined" && column.getCanHide())

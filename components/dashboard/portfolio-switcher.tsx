@@ -37,6 +37,7 @@ import {Universe} from "@/lib/types/universe";
 import {Strategy} from "@/lib/types/strategy";
 import {usePathname, useRouter} from "next/navigation";
 import {Badge} from "@/components/ui/badge";
+import {cn} from "@/lib/utils";
 
 interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
   activePortfolio: Portfolio | null
@@ -84,7 +85,9 @@ export function PortfolioSwitcher({ activePortfolio, setActivePortfolioAction, p
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size="lg"
-                className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground h-20 flex flex-col items-start"
+                className={cn(portfolios.length == 0 ?
+                  "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground h-20 flex flex-col items-start animate-pulse border bg-black-100":
+                  "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground h-20 flex flex-col items-start")}
               >
                 <div className="flex items-center w-full gap-2">
                   <Avatar className="h-8 w-8 rounded-lg p-1">
@@ -92,12 +95,10 @@ export function PortfolioSwitcher({ activePortfolio, setActivePortfolioAction, p
                   </Avatar>
                   <div className="flex-1 text-left text-sm leading-tight">
                     <div className="truncate font-medium">
-                      {portfolios.length == 0 &&  "Select Portfolio"}
-                      {activePortfolio ? activePortfolio?.name : "All Portfolios"}
+                      {portfolios.length == 0 ?  "Select Portfolio": activePortfolio ? activePortfolio?.name : "All Portfolios"}
                     </div>
                     <div className="truncate text-xs text-muted-foreground">
-                      {portfolios.length == 0 &&  "Select Universe"}
-                      {activePortfolio ? activePortfolio?.universe.name : "Consolidated Holdings"}
+                      {portfolios.length == 0 ?  "Select Universe" : activePortfolio ? activePortfolio?.universe.name : "Consolidated Holdings"}
                     </div>
                   </div>
                   <ChevronsUpDown size={16} className="justify-self-end"/>
@@ -191,7 +192,11 @@ export function PortfolioSwitcher({ activePortfolio, setActivePortfolioAction, p
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={()=>setCreatePortfolioDialogOpen(true)} className="gap-2 p-2">
+              <DropdownMenuItem
+                onClick={()=>setCreatePortfolioDialogOpen(true)}
+                className={cn(portfolios.length == 0 ?
+                  "animate-pulse border bg-zinc-100 gap-2 p-2": "gap-2 p-2")}
+              >
                 <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                   <Plus className="size-4" />
                 </div>
@@ -210,7 +215,11 @@ export function PortfolioSwitcher({ activePortfolio, setActivePortfolioAction, p
           <span className="text-muted-foreground">
             Pick the universe and strategy to follow, set how often to rebalance, and number of holdings.
           </span>
-          <PortfolioForm universes={universes} strategies={strategies} />
+          <PortfolioForm
+            universes={universes}
+            strategies={strategies}
+            onSuccess={()=>setCreatePortfolioDialogOpen(false)}
+          />
         </DialogContent>
       </Dialog>
     </div>

@@ -38,7 +38,7 @@ export function TableColumnSort({ table }: TableColumnSortProps): JSX.Element {
           <span className="hidden lg:inline">Sort</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="max-w-[150px] px-1 py-2" align="end">
+      <PopoverContent className="max-h-60 overflow-y-auto max-w-[150px] px-1 py-2" align="end">
         {table
           .getAllColumns()
           .filter((column) => typeof column.accessorFn !== "undefined" && column.getCanSort())

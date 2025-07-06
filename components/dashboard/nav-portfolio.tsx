@@ -62,10 +62,11 @@ const navItems: {
 ]
 
 type NavPortfolioProps = {
+  portfolios: Portfolio[]
   activePortfolio: Portfolio | null
 }
 
-export function NavPortfolio({activePortfolio}: NavPortfolioProps) {
+export function NavPortfolio({portfolios, activePortfolio}: NavPortfolioProps) {
   const router = useRouter()
   const pathName = usePathname()
   const portfolioId = activePortfolio?.id.toString()
@@ -77,13 +78,15 @@ export function NavPortfolio({activePortfolio}: NavPortfolioProps) {
         {navItems.map((item) => {
           const target = portfolioId ? item.path.replace("[id]", portfolioId) : item.consolidatedPath || null;
           const isActive = pathName === target
+          const showTreemap = portfolios.reduce((sum, portfolio) => sum + parseFloat(portfolio.holdingsInvestedAmount || "0"), 0) > 0
+          const showHoldings = portfolios.length > 0
 
           return (
             <SidebarMenuItem key={item.name} onClick={()=>{
               router.push(target ? target : "/explore/securities")
             }}>
               <SidebarMenuButton
-                disabled={!target}
+                disabled={!target || (item.name == "Overview" && !showTreemap) || (item.name == "Holdings" && !showHoldings)}
                 isActive={isActive}
                 tooltip={`Portfolio ${item.name}`}
               >

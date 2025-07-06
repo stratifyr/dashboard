@@ -68,7 +68,7 @@ const columns: ColumnDef<StrategyMetric>[] = [
       const [name, subscript] = row.original.name.split("_");
 
       return (
-      <div className="flex flex-col gap-2 pl-2 min-h-[120px] justify-center">
+      <div className="flex flex-col gap-2 pl-2 justify-center">
         <div className="flex flex-row gap-2">
           <span>{name}<sub>{subscript}</sub></span>
           <Badge className="py-0 text-xs text-muted-foreground items-center" variant="outline">
@@ -97,48 +97,68 @@ const columns: ColumnDef<StrategyMetric>[] = [
   },
   {
     accessorKey: "normalization",
-    header: "Normalization",
+    header: () => <span>Normalization</span>,
     cell: ({ row }) => {
       const n = row.original.period
 
       return (
-        <div>
+        <div className="w-[175px]">
           {row.original.type=="SMA" ? (
-            <div className="flex flex-col gap-1">
-              <span>(P<sub>t</sub> - SMA<sub>{n}</sub>) / P<sub>t</sub></span>
-              <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
-            </div>
-            ) :
-            row.original.type=="EMA" ? (
-              <div className="flex flex-col gap-1">
-                <span>(P<sub>t</sub> - EMA<sub>{n}</sub>) / P<sub>t</sub></span>
+              <div className="flex flex-col gap-1 items-center">
+                <div className="flex flex-col gap-1 items-center">
+                  <span>(P<sub>t</sub> - SMA<sub>{n}</sub>)</span>
+                  <div className="border-t-1 w-20"></div>
+                  <span>SMA<sub>{n}</sub></span>
+                </div>
                 <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
               </div>
+            ) :
+            row.original.type=="EMA" ? (
+                <div className="flex flex-col gap-1 items-center">
+                  <div className="flex flex-col gap-1 items-center">
+                    <span>(P<sub>t</sub> - EMA<sub>{n}</sub>)</span>
+                    <div className="border-t-1 w-20"></div>
+                    <span>EMA<sub>{n}</sub></span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
+                </div>
               ) :
               row.original.type=="RSI"? (
-                <div className="flex flex-col gap-1">
-                  <span>RSI<sub>{n}</sub> / 100 </span>
-                  <span className="text-xs text-muted-foreground">(70 - RSI<sub>{n}</sub>) if RSI<sub>{n}</sub> {`>`} 70; (RSI<sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {`<`}30</span>
-                </div>
+                  <div className="flex flex-col gap-1 items-center">
+                    <div className="flex flex-col gap-1 items-center">
+                      <span>RSI<sub>{n}</sub></span>
+                      <div className="border-t-1 w-10"></div>
+                      <span>100</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">(70 - RSI<sub>{n}</sub>) if RSI<sub>{n}</sub> {`>`} 70; (RSI<sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {`<`}30</span>
+                  </div>
               ) : row.original.type=="ROC"? (
                 <div className="flex flex-col gap-1 items-center">
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1 items-center">
                     <span>ROC<sub>{n}</sub></span>
-                    <div className="border-t-1"></div>
+                    <div className="border-t-1 w-10"></div>
                     <span>100</span>
                   </div>
                   <span className="text-xs text-muted-foreground">Normalize P/L % as (-1, 1)</span>
                 </div>
               ): row.original.type=="VMA"? (
-                <div className="flex flex-col gap-1">
-                  <span>(V<sub>t</sub> - VMA<sub>{n}</sub>) / V<sub>t</sub></span>
-                  <span className="text-xs text-muted-foreground">V<sub>t</sub> : Total volume on the last trading day </span>
-                </div>
+                  <div className="flex flex-col gap-1 items-center">
+                    <div className="flex flex-col gap-1 items-center">
+                      <span>(V<sub>t</sub> - VMA<sub>{n}</sub>)</span>
+                      <div className="border-t-1 w-20"></div>
+                      <span>VMA<sub>{n}</sub></span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">V<sub>t</sub> : Total volume on the last trading day </span>
+                  </div>
               ): row.original.type=="ATR"? (
-                <div className="flex flex-col gap-1">
-                  <span>ATR<sub>{n}</sub> / P<sub>t</sub></span>
-                  <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
-                </div>
+                  <div className="flex flex-col gap-1 items-center">
+                    <div className="flex flex-col gap-1 items-center">
+                      <span>- ATR<sub>{n}</sub></span>
+                      <div className="border-t-1 w-10"></div>
+                      <span>P<sub>t</sub></span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
+                  </div>
               ): "N/A"}
         </div>
       );
@@ -146,13 +166,13 @@ const columns: ColumnDef<StrategyMetric>[] = [
   },
   {
     accessorKey: "zNormalization",
-    header: "ZNormalization",
+    header: () => <span>ZNormalization</span>,
     cell: ({ row }) => {
       const n = row.original.period
       const type = row.original.type
 
       return (
-        <div className="flex flex-col gap-1 items-center">
+        <div className="flex flex-col gap-1 items-center w-[200px]">
           <div className="flex flex-col gap-1">
             <span>{type}<sub>{n}</sub> - {type}<sub>{n}</sub><sup>zmax</sup></span>
             <div className="border-t-1"></div>
@@ -198,7 +218,7 @@ export function PortfolioMetricsTable({ portfolio, metrics }: { portfolio: Portf
   const [sorting, setSorting] = useState<SortingState>([{ id: "weight", desc: true }])
   const [rowSelection, setRowSelection] = useState({})
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50})
+  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: portfolio.strategy.metrics.length})
   const hiddenColumns: VisibilityState = { normalization: false, zNormalization: false, interpretation: false }
   const [columnVisibility, setColumnVisibility] = useColumnVisibility("strategy-metrics",hiddenColumns)
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -258,7 +278,7 @@ export function PortfolioMetricsTable({ portfolio, metrics }: { portfolio: Portf
             </div>
           </div>
           <TabsContent value="outline" className="flex flex-col gap-4 h-full min-h-0">
-            <DataTable data={portfolio.strategy.metrics} table={table} columns={columns}/>
+            <DataTable data={portfolio.strategy.metrics} table={table} columns={columns} skipPagination={true}/>
           </TabsContent>
         </div>
       </Tabs>

@@ -34,10 +34,10 @@ import {
 } from "@/components/ui/tabs"
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
 import {
-  ArrowUpDown,
-  Droplet,
-  Gauge, Plus,
-  TrendingUp, TrendingUpDown
+  ArrowUpDown, Box, CircleX,
+  Droplet, Eye,
+  Gauge, Plus, SquarePen,
+  TrendingUp, TrendingUpDown, XIcon
 } from "lucide-react";
 import {useMemo, useState} from "react";
 import {Metric} from "@/lib/types/metric";
@@ -48,312 +48,228 @@ import {DataTable} from "@/components/DataTable";
 import {Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger} from "@/components/ui/sheet";
 import {UniverseForm} from "@/components/dashboard/universe-form";
 import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
+import {User} from "@/lib/types/user";
+import {PortfolioSecurity} from "@/lib/types/portfolio-security";
+import {UniverseSecurity} from "@/lib/types/portfolio-universe";
+import {TableColumnSort} from "@/components/TableColumnSort";
 
-const staticColumns: ColumnDef<Security>[] = [
-  {
-    id: "select",
-    header: ({ table }) => (
-      <div className="flex items-center justify-center">
-        <Checkbox
-          checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
-        />
-      </div>
-    ),
-    cell: ({ row }) => (
-      <div className="flex items-center justify-center">
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
-        />
-      </div>
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-  {
-    accessorKey: "image",
-    header: "",
-    cell: ({ row }) => (
-      <Avatar>
-        <AvatarImage src={row.original.image} alt={row.original.image} />
-        <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
-      </Avatar>
-    ),
-    enableHiding: false
-  },
-  {
-    accessorKey: "name",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Name
-          <ArrowUpDown className="text-muted-foreground opacity-50"/>
-        </Button>
-      );
-    },
-    cell: ({ row }) => (
-      <div className="flex flex-col gap-2">
-        <Label>{row.original.symbol}</Label>
-        <Label className="text-muted-foreground small">{row.original.name}</Label>
-      </div>
-    ),
-    enableHiding: false,
-  },
-  {
-    accessorKey: "isin",
-    header: "ISIN",
-    cell: ({ row }) => (
-      <Label>{row.original.isin}</Label>
-    ),
-    enableHiding: true,
-  },
-  {
-    accessorKey: "industry",
-    header: ({ column }) => {
-      const uniqueIndustries = Array.from(
-        new Set(column.getFacetedUniqueValues().keys())
-      ).sort();
+export function SecuritiesTable({ data, metrics, user }: { data: Security[], metrics: Metric[], user: User }) {
+  const [showDetails, setShowDetails] = useState(true)
 
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm">
-              Industry
-              <IconChevronDown className="ml-2 h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-70">
-            <DropdownMenuCheckboxItem
-              key="all"
-              checked={!column.getFilterValue()}
-              onCheckedChange={() => column.setFilterValue(undefined)}
-            >
-              All
-            </DropdownMenuCheckboxItem>
-            {uniqueIndustries.map((industry) => (
-              <DropdownMenuCheckboxItem
-                key={industry}
-                checked={column.getFilterValue() === industry}
-                onCheckedChange={(checked) =>
-                  column.setFilterValue(checked ? industry : undefined)
-                }
-              >
-                <Badge variant="outline" className="text-muted-foreground px-1.5">
-                  {industry}
-                </Badge>
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
-    },
-    cell: ({ row }) => (
-      <Badge variant="outline" className="text-muted-foreground px-1.5">
-        {row.original.industry}
-      </Badge>
-    ),
-    filterFn: (row, columnId, filterValue) => {
-      return row.getValue(columnId) === filterValue;
-    },
-  },
-  {
-    accessorKey: "LTP",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="flex items-center gap-2"
-        >
-          LTP
-          <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50"/>
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const ltp = parseFloat(row.original.ltp);
-      const prevClose = parseFloat(row.original.previousClose);
+  const metricColumns = (metrics: Metric[], showDetails: boolean): ColumnDef<Security>[] =>
+    metrics.map((metric) => ({
+      accessorKey: metric.name,
+      header: ({ column }) => {
+        const [name, subscript] = metric.name.split("_");
 
-      const formattedPrice = new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 2,
-      }).format(ltp);
-
-      const percentChange = ((ltp - prevClose) / prevClose) * 100;
-
-      const formattedChange = prevClose > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
-
-      return (
-        <div className="flex flex-col gap-2">
-          <Label className={percentChange >= 0 ? "text-green-700" : "text-red-700"}>
-            {formattedPrice}
-          </Label>
-          <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
-            {formattedChange}
-          </Badge>
-        </div>
-      );
-    },
-    sortingFn: (rowA, rowB) => {
-      const ltpA = parseFloat(rowA.original.ltp)
-      const prevCloseA = parseFloat(rowA.original.previousClose)
-      const ltpB = parseFloat(rowB.original.ltp)
-      const prevCloseB = parseFloat(rowB.original.previousClose)
-
-      const percentChangeA = prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100: 0
-      const percentChangeB = prevCloseB > 0 ? ((ltpB - prevCloseB) / prevCloseB) * 100: 0
-
-      return percentChangeA - percentChangeB;
-    },
-    enableSorting: true,
-    enableHiding: false,
-  },
-  // {
-  //   accessorKey: "ohlc",
-  //   header: "Open High Low Close (OHLC)",
-  //   cell: ({ row }) => {
-  //     const formattedOpenPrice = new Intl.NumberFormat("en-IN", {
-  //       style: "currency",
-  //       currency: "INR",
-  //       maximumFractionDigits: 2,
-  //     }).format(parseFloat(row.original.marketData.open));
-  //     const formattedHighPrice = new Intl.NumberFormat("en-IN", {
-  //       style: "currency",
-  //       currency: "INR",
-  //       maximumFractionDigits: 2,
-  //     }).format(parseFloat(row.original.marketData.high));
-  //     const formattedLowPrice = new Intl.NumberFormat("en-IN", {
-  //       style: "currency",
-  //       currency: "INR",
-  //       maximumFractionDigits: 2,
-  //     }).format(parseFloat(row.original.marketData.low));
-  //     const formattedClosePrice = new Intl.NumberFormat("en-IN", {
-  //       style: "currency",
-  //       currency: "INR",
-  //       maximumFractionDigits: 2,
-  //     }).format(parseFloat(row.original.marketData.close));
-  //
-  //     return (
-  //       <div className="justify-items-center grid max-w-[calc(100%-2rem)] grid-cols-2 gap-y-1 p-1 bg-gray-50 rounded-md border text-xs">
-  //         <span>O: {formattedOpenPrice}</span>
-  //         <span>H: {formattedHighPrice}</span>
-  //         <span>C: {formattedClosePrice}</span>
-  //         <span>L: {formattedLowPrice}</span>
-  //       </div>
-  //     )
-  //   },
-  // },
-  // {
-  //   accessorKey: "volume",
-  //   header: "Volume",
-  //   cell: ({ row }) => {
-  //     return <Label>{formatVolume(row.original.marketData.volume)}</Label>;
-  //   },
-  // },
-]
-
-export const metricColumns = (metrics: Metric[]): ColumnDef<Security>[] =>
-  metrics.map((metric) => ({
-    accessorKey: metric.name,
-    header: ({ column }) => {
-      const [name, subscript] = metric.name.split("_");
-
-      return (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          <span>{name}<sub>{subscript}</sub></span>
-          <Badge className="p-1" variant="outline">
-            {metric.indicator == "Trend" ? <TrendingUp className="size-3"/> :
+        return (
+          <div className="flex justify-left gap-2 pl-3">
+            <span>{name}<sub>{subscript}</sub></span>
+            <Badge className="p-1" variant="outline">
+              {metric.indicator == "Trend" ? <TrendingUp className="size-3"/> :
                 metric.indicator == "Momentum" ? <Gauge className="size-3"/> :
-                    metric.indicator == "Volume" ? <Droplet className="size-3"/> :
-                      metric.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
-          </Badge>
-          <ArrowUpDown className="text-muted-foreground opacity-50" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const metricData = row.original.marketData.metrics.find(
-        (m) => m.id === metric.id
-      );
-
-      if (!metricData) {
-        return <Label className="text-muted-foreground">-</Label>;
-      }
-
-      const { type, value, normalizedValue } = metricData;
-
-      const numValue = Number(value)
-
-      let colorClass = "text-foreground";
-      let formattedValue: string
-
-      if (type == "SMA" || type == "EMA") {
-        colorClass = Number(row.original.ltp) > numValue ? "text-green-800" : "text-red-800";
-        formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(numValue);
-      } else if (type === "ROC") {
-        formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
-        colorClass = numValue > 0 ? "text-green-800" : "text-red-800";
-      } else if (type === "RSI") {
-        formattedValue = `${numValue.toFixed(2)}`;
-        colorClass = "text-green-800";
-        if (numValue > 70 || numValue < 30) {
-          colorClass = "text-red-800";
+                  metric.indicator == "Volume" ? <Droplet className="size-3"/> :
+                    metric.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
+            </Badge>
+          </div>
+        );
+      },
+      cell: ({ row }) => {
+        if (!row.original.marketData) {
+          return <Label className="text-muted-foreground">-</Label>;
         }
-      } else if (type === "VMA") {
-        formattedValue = formatVolume(numValue);
-        colorClass = Number(row.original.marketData.volume) > numValue ? "text-green-800" : "text-red-800";
-      } else {
-        formattedValue = new Intl.NumberFormat("en-IN", {
+
+        const metricData = row.original.marketData.metrics.find(
+          (m) => m.name === metric.name
+        );
+
+        if (!metricData) {
+          return <Label className="text-muted-foreground">-</Label>;
+        }
+
+        const { type, value, normalizedValue } = metricData;
+
+        const numValue = Number(value)
+
+        let colorClass = "text-foreground";
+        let formattedValue: string
+
+        if (type == "SMA" || type == "EMA") {
+          colorClass = Number(row.original.ltp) > numValue ? "text-green-700" : "text-red-700";
+          formattedValue = new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2,
+          }).format(numValue);
+        } else if (type === "ROC") {
+          formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
+          colorClass = numValue > 0 ? "text-green-700" : "text-red-700";
+        } else if (type === "RSI") {
+          formattedValue = `${numValue.toFixed(2)}`;
+          colorClass = "text-green-700";
+          if (numValue > 70 || numValue < 30) {
+            colorClass = "text-red-700";
+          }
+        } else if (type === "VMA") {
+          formattedValue = formatVolume(numValue);
+          colorClass = Number(row.original.marketData.volume) > numValue ? "text-green-700" : "text-red-700";
+        } else {
+          formattedValue = new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2,
+          }).format(numValue);
+        }
+
+        return (
+          <div className="flex flex-col gap-2 pl-4">
+            <Label className={colorClass}>
+              {formattedValue}
+            </Label>
+            {showDetails && (
+              <Badge variant="ghost" className={colorClass} >
+                {normalizedValue.toFixed(2)}
+              </Badge>
+            )}
+          </div>
+        );
+      },
+      sortingFn: (rowA, rowB) => {
+        const metricA = rowA.original.marketData && rowA.original.marketData.metrics.find((m) => m.name === metric.name)
+        const metricB = rowB.original.marketData && rowB.original.marketData.metrics.find((m) => m.name === metric.name)
+
+        return Number(metricA?.normalizedValue) - Number(metricB?.normalizedValue);
+      },
+      enableHiding: true,
+      enableSorting: true,
+    }));
+  const allColumns: ColumnDef<Security>[] = [
+    {
+      accessorKey: "symbol",
+      header: ({ column }) => (
+        <span className="pl-15">Name</span>
+      ),
+      cell: ({ row }) => (
+        <div className="flex flex-row items-center">
+          {showDetails && (
+            <Avatar className="hidden sm:block mx-3">
+              <AvatarImage src={`/securities/${row.original.symbol}.svg`} alt={row.original.name} />
+              <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
+            </Avatar>
+          )}
+
+          <div className="flex flex-col gap-2 sm:pl-2">
+            <div className="flex flex-col sm:flex-row gap-1 sm:gap-1 items-start">
+              <div className="flex flex-row gap-2 items-center text-left">
+                <Label>{row.original.symbol}</Label>
+              </div>
+            </div>
+            {showDetails && <Label className="text-muted-foreground max-w-[250px] truncate block">{row.original.name}</Label>}
+          </div>
+        </div>
+      ),
+      enableHiding: false,
+      enableSorting: true,
+    },
+    {
+      accessorKey: "industry",
+      header: ({ column }) => {
+        const uniqueIndustries = Array.from(
+          new Set(column.getFacetedUniqueValues().keys())
+        ).sort();
+
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm">
+                Industry
+                <IconChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-70">
+              <DropdownMenuCheckboxItem
+                key="all"
+                checked={!column.getFilterValue()}
+                onCheckedChange={() => column.setFilterValue(undefined)}
+              >
+                All
+              </DropdownMenuCheckboxItem>
+              {uniqueIndustries.map((industry) => (
+                <DropdownMenuCheckboxItem
+                  key={industry}
+                  checked={column.getFilterValue() === industry}
+                  onCheckedChange={(checked) =>
+                    column.setFilterValue(checked ? industry : undefined)
+                  }
+                >
+                  <Badge variant="outline" className="text-muted-foreground px-1.5">
+                    {industry}
+                  </Badge>
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      },
+      cell: ({ row }) => (
+        <Badge variant="outline" className="text-muted-foreground px-1.5">
+          {row.original.industry}
+        </Badge>
+      ),
+      filterFn: (row, columnId, filterValue) => {
+        return row.getValue(columnId) === filterValue;
+      },
+      enableSorting: false
+    },
+    {
+      accessorKey: "LTP",
+      header: "LTP",
+      cell: ({ row }) => {
+        const ltp = parseFloat(row.original.ltp);
+        const prevClose = parseFloat(row.original.previousClose);
+
+        const formattedPrice = new Intl.NumberFormat("en-IN", {
           style: "currency",
           currency: "INR",
           maximumFractionDigits: 2,
-        }).format(numValue);
-      }
+        }).format(ltp);
 
-      return (
-        <div className="flex flex-col gap-2 pl-4">
-          <Label className={colorClass}>
-            {formattedValue}
-          </Label>
-          <Badge variant="secondary" className={colorClass} >
-            {normalizedValue.toFixed(2)}
-          </Badge>
-        </div>
-      );
+        const percentChange = ((ltp - prevClose) / prevClose) * 100;
+
+        const formattedChange = prevClose > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
+
+        return (
+          <div className="flex flex-col gap-2">
+            <Label className={percentChange >= 0 ? "text-green-700" : "text-red-700"}>
+              {formattedPrice}
+            </Label>
+            {showDetails && (
+              <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
+                {formattedChange}
+              </Badge>
+            )}
+          </div>
+        );
+      },
+      sortingFn: (rowA, rowB) => {
+        const ltpA = parseFloat(rowA.original.ltp)
+        const prevCloseA = parseFloat(rowA.original.previousClose)
+        const ltpB = parseFloat(rowB.original.ltp)
+        const prevCloseB = parseFloat(rowB.original.previousClose)
+
+        const percentChangeA = prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100: 0
+        const percentChangeB = prevCloseB > 0 ? ((ltpB - prevCloseB) / prevCloseB) * 100: 0
+
+        return percentChangeA - percentChangeB;
+      },
+      enableSorting: true,
+      enableHiding: false,
     },
-    enableHiding: true,
-    sortingFn: (rowA, rowB) => {
-      const metricA = rowA.original.marketData.metrics.find((m) => m.id === metric.id)
-      const metricB = rowB.original.marketData.metrics.find((m) => m.id === metric.id)
+    ...metricColumns(metrics, showDetails),
+  ]
 
-      return Number(metricA?.normalizedValue) - Number(metricB?.normalizedValue);
-    },
-    enableSorting: true,
-  }));
-
-export function SecuritiesTable({ data, metrics }: { data: Security[], metrics: Metric[] }) {
-  const columns = [...staticColumns, ...metricColumns(metrics)]
-  const [sorting, setSorting] = useState<SortingState>([])
+  const columns = user.role == "ADMIN"? allColumns : allColumns.filter((c)=>c.id!="select")
+  const [sorting, setSorting] = useState<SortingState>([{ id: "LTP", desc: true }])
   const [rowSelection, setRowSelection] = useState({})
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50})
@@ -394,7 +310,7 @@ export function SecuritiesTable({ data, metrics }: { data: Security[], metrics: 
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-[calc(100vh-100px)] px-4 lg:px-6">
+        <div className="flex flex-col h-[calc(100vh-55px)] px-4 lg:px-6">
           <div className="flex items-center justify-between pb-4">
             <Input
               placeholder="Search"
@@ -420,7 +336,13 @@ export function SecuritiesTable({ data, metrics }: { data: Security[], metrics: 
                   </SheetContent>
                 </Sheet>
               ) :
-              <TableColumnSelect table={table} />
+              <div className="flex flex-row gap-1">
+                <TableColumnSort table={table} />
+                <TableColumnSelect table={table} />
+                <Button variant="outline" onClick={()=>setShowDetails(!showDetails)}>
+                  <Eye/>
+                </Button>
+              </div>
             }
           </div>
           <TabsContent value="outline" className="flex flex-col gap-4 h-full min-h-0">

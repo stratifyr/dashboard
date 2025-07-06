@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState} from 'react'
 import { login } from '@/lib/actions/auth'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -9,6 +9,7 @@ import { Gamepad2 } from "lucide-react";
 
 export function LoginForm() {
   const [formState, formAction, isPending] = useActionState(login, undefined)
+  const [isPlayUser, setIsPlayUser] = useState(false)
 
   return (
     <form action={formAction} className="space-y-6 max-w-sm mx-auto">
@@ -28,6 +29,12 @@ export function LoginForm() {
         )}
       </div>
 
+      <Input
+        name="playUser"
+        type="hidden"
+        value={String(isPlayUser)}
+      />
+
       {formState?.message && (
         <p className="text-sm text-red-500">{formState.message}</p>
       )}
@@ -43,6 +50,7 @@ export function LoginForm() {
       <Button
         variant="outline"
         className="w-full relative overflow-hidden border border-gray-300"
+        onClick={()=>setIsPlayUser(true)}
       >
         <div className="absolute inset-0 bg-gradient-to-r from-white via-neutral-500 to-white opacity-100 animate-silver-shimmer z-0" />
         <div className="absolute inset-0 bg-white/80 transition-colors duration-500 z-10" />

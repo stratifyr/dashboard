@@ -55,6 +55,7 @@ export function AppSidebar({ user, portfolios, universes, strategies, ...props }
       </SidebarHeader>
       <SidebarContent>
         <NavPortfolio
+          portfolios={portfolios}
           activePortfolio={activePortfolio}
         />
         <NavExplore />

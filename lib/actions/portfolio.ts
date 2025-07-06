@@ -22,9 +22,7 @@ export async function createPortfolio(prevState: FormState, formData: FormData):
 
   if (!parsed.success) {
     return {
-      message: `Invalid params: ${parsed.error.errors
-        .map((err) => `${err.path.join(".")}: ${err.message}`)
-        .join(", ")}`,
+      message: parsed.error.errors[0].message
     };
   }
 

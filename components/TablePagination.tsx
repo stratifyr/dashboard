@@ -11,10 +11,15 @@ type TablePaginationProps = {
 export function TablePagination({ table }: TablePaginationProps): JSX.Element {
   return (
     <div className="flex items-center justify-between px-4">
-      <div className="hidden flex-1 text-sm text-muted-foreground lg:flex">
-        {table.getFilteredSelectedRowModel().rows.length} of{" "}
-        {table.getFilteredRowModel().rows.length} row(s) selected.
-      </div>
+      {table.getSelectedRowModel().rows.length > 0 ?
+        (
+        <div className="hidden flex-1 text-sm text-muted-foreground lg:flex">
+          {table.getFilteredSelectedRowModel().rows.length} of{" "}
+          {table.getFilteredRowModel().rows.length} row(s) selected.
+        </div>
+      )
+        : <div></div>
+      }
       <div className="flex w-full items-center gap-8 lg:w-fit">
         <div className="hidden items-center gap-2 lg:flex">
           <Label htmlFor="rows-per-page" className="text-sm font-medium">

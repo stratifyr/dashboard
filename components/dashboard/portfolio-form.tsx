@@ -1,7 +1,8 @@
 'use client'
 
 import { z } from 'zod'
-import { useActionState } from 'react'
+import {useActionState, useEffect} from 'react'
+import {useRouter} from "next/navigation";
 import { createPortfolio } from '@/lib/actions/portfolio'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -22,26 +23,37 @@ import * as React from "react";
 import {Strategy} from "@/lib/types/strategy";
 import {PortfolioCreate, PortfolioCreateSchema} from "@/lib/types/portfolio";
 import {CurrencyInput} from "@/components/ui/currency-input";
+import {CircleCheck} from "lucide-react";
 
 type PortfolioFormProps = {
   universes: Universe[]
   strategies: Strategy[]
+  onSuccess?: () => void
 }
 
-export function PortfolioForm({ universes, strategies }: PortfolioFormProps) {
+export function PortfolioForm({ universes, strategies, onSuccess }: PortfolioFormProps) {
+  const router = useRouter()
   const [formState, formAction, isPending] = useActionState(createPortfolio, undefined)
 
   const form = useForm<z.infer<typeof PortfolioCreateSchema>>({
     resolver: zodResolver(PortfolioCreateSchema),
     defaultValues: {
       name: "",
-      universeId: 0,
-      strategyId: 0,
-      rebalanceInterval: 2,
+      universeId: 1,
+      strategyId: 1,
+      rebalanceInterval: 5,
       noOfHoldings: 20,
       initialInvestment: 500000,
     }
   })
+
+  useEffect(() => {
+    if (formState?.success) {
+      setTimeout(() => {
+        onSuccess?.()
+      }, 500);
+    }
+  }, [formState]);
 
   return (
     <Form {...form}>
@@ -53,7 +65,7 @@ export function PortfolioForm({ universes, strategies }: PortfolioFormProps) {
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder="MultiAsset Portfolio" {...field} />
+                <Input placeholder="N50 STAR20 R5" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -94,7 +106,7 @@ export function PortfolioForm({ universes, strategies }: PortfolioFormProps) {
               <FormControl>
                 <Input
                   type="number"
-                  placeholder="2"
+                  placeholder="5"
                   {...field}
                   onChange={(e) => field.onChange(e.target.valueAsNumber)}
                 />
@@ -139,7 +151,12 @@ export function PortfolioForm({ universes, strategies }: PortfolioFormProps) {
         {formState?.message && (
           <p className="text-sm text-red-500">{formState.message}</p>
         )}
-        <Button disabled={isPending} type="submit">Save Portfolio</Button>
+        <div className="flex flex-row gap-2 items-center">
+          <Button disabled={!form.formState.isValid || isPending || formState?.success} type="submit">
+            Save
+          </Button>
+          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+        </div>
       </form>
     </Form>
   )
