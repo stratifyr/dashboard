@@ -90,8 +90,8 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({ securi
         ? [industryMap.get(selectedIndustry)!]
         : [];
 
-  const CustomContent = memo((props: any) => {
-    const { x, y, width, height, name, children, depth, plPercentage, ltpPercent, symbol } = props;
+  const CustomContent = memo(function CustomContent(props: any) {
+    const { x, y, width, height, name, depth, plPercentage, ltpPercent, symbol } = props;
     const isIndustryGroup = depth === 1;
 
     if (isIndustryGroup) {

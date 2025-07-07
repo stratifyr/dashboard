@@ -16,7 +16,7 @@ export function useColumnVisibility(tableName: string, hiddenColumns: Visibility
 
   useEffect(() => {
     localStorage.setItem(keyName, JSON.stringify(columnVisibility));
-  }, [columnVisibility]);
+  }, [columnVisibility, keyName]);
 
   return [columnVisibility, setColumnVisibility] as const;
 }

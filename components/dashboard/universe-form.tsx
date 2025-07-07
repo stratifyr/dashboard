@@ -37,7 +37,7 @@ export function UniverseForm({ securities, onSuccess }: UniverseFormProps) {
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   const handleRemoveSecurity = (id: number) => {
     setSelectedSecurities((prev) => prev.filter((s) => s.id !== id));

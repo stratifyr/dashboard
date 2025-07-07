@@ -5,8 +5,6 @@ import {Box, Brain, Globe, type LucideIcon, PanelsLeftBottom} from "lucide-react
 
 import {SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem} from "@/components/ui/sidebar"
 import {Portfolio} from "@/lib/types/portfolio";
-import {Universe} from "@/lib/types/universe";
-import {Strategy} from "@/lib/types/strategy";
 
 const navItems: {
   name: string

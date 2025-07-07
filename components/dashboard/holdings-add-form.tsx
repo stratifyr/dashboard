@@ -25,7 +25,7 @@ export function HoldingsAddForm({ portfolio, security, onSuccess }: HoldingsAddF
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <form action={formAction} className="space-y-4">

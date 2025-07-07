@@ -17,7 +17,7 @@ type HoldingsDeleteFormProps = {
 export function HoldingsDeleteForm({ portfolio, security, onSuccess }: HoldingsDeleteFormProps) {
   const deleteHoldingAction = useCallback((prevState: FormState, formData: FormData) =>
       removePortfolioSecurity(prevState, formData, security.id),
-    [portfolio, security]
+    [security]
   );
   const [formState, formAction, isPending] = useActionState(deleteHoldingAction, undefined);
 
@@ -25,7 +25,7 @@ export function HoldingsDeleteForm({ portfolio, security, onSuccess }: HoldingsD
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <form action={formAction} className="space-y-4">

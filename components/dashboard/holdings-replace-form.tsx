@@ -37,7 +37,7 @@ export function HoldingsReplaceForm({ portfolio, security, securities, onSuccess
   const schema = ReplacePortfolioSecuritySchema(cashBalance, holdingPrevClose, security.quantity, replacementPrevClose);
   const replaceHoldingAction = useCallback((prevState: FormState, formData: FormData) =>
       replacePortfolioSecurity(prevState, formData, security.id, replacement.securityId, cashBalance, holdingPrevClose, security.quantity, replacementPrevClose),
-    [portfolio, security, replacement]
+    [security, replacement, cashBalance, holdingPrevClose, replacementPrevClose]
   );
   const [formState, formAction, isPending] = useActionState(replaceHoldingAction, undefined);
 
@@ -56,7 +56,7 @@ export function HoldingsReplaceForm({ portfolio, security, securities, onSuccess
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 100);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <Form {...form}>

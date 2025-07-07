@@ -44,7 +44,7 @@ export function HoldingsConsolidatedTable({ portfolios, securities }: HoldingsCo
   const columns: ColumnDef<PortfolioSecurity>[] = [
     {
       accessorKey: "symbol",
-      header: ({ column }) => (
+      header: () => (
         <span className="pl-15">Name</span>
       ),
       cell: ({ row }) => (
@@ -197,7 +197,7 @@ export function HoldingsConsolidatedTable({ portfolios, securities }: HoldingsCo
     },
     {
       accessorKey: "value",
-      header: ({ column }) => (
+      header: () => (
         <span className="pl-15">Value</span>
       ),
       cell: ({ row }) => {
@@ -251,7 +251,7 @@ export function HoldingsConsolidatedTable({ portfolios, securities }: HoldingsCo
     },
     {
       accessorKey: "P&L",
-      header: ({ column }) => (
+      header: () => (
         <span className="pl-15">P&L</span>
       ),
       cell: ({ row }) => {

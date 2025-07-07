@@ -37,7 +37,7 @@ export function PortfolioSwitcher({ activePortfolio, setActivePortfolioAction, p
     if (pathName.includes("portfolios") && !portfolioId) {
       setActivePortfolioAction(null)
     }
-  }, [pathName])
+  }, [pathName, portfolioId, setActivePortfolioAction])
 
   useEffect(() => {
     const portfolioId = activePortfolio?.id
@@ -52,7 +52,7 @@ export function PortfolioSwitcher({ activePortfolio, setActivePortfolioAction, p
           router.push(`${portfolioId}/${segments[2]}`)
         }
     }
-  }, [activePortfolio]);
+  }, [activePortfolio, pathName, router]);
 
   return (
     <div>
@@ -146,7 +146,7 @@ export function PortfolioSwitcher({ activePortfolio, setActivePortfolioAction, p
               <DropdownMenuLabel className="text-muted-foreground text-xs">
                 Portfolios
               </DropdownMenuLabel>
-              {portfolios.map((p, index) => (
+              {portfolios.map((p) => (
                 <DropdownMenuItem
                   key={p.name}
                   onClick={() => setActivePortfolioAction(p)}

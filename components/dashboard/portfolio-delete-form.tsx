@@ -22,7 +22,7 @@ export function DeletePortfolioForm({ portfolio, onSuccess }: DeletePortfolioFor
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <form action={formAction} className="space-y-4">

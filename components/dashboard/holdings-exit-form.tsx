@@ -25,7 +25,7 @@ export function HoldingsExitForm({ portfolio, portfolioSecurity, onSuccess }: Ho
   const schema = SellPortfolioSecuritySchema(Number(portfolioSecurity.previousClose), portfolioSecurity.quantity);
   const sellPortfolioSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
       sellPortfolioSecurity(prevState, formData, portfolioSecurity.id, Number(portfolioSecurity.previousClose), portfolioSecurity.quantity),
-    [portfolio, portfolioSecurity]
+    [portfolioSecurity]
   );
   const [formState, formAction, isPending] = useActionState(sellPortfolioSecurityAction, undefined);
 
@@ -42,7 +42,7 @@ export function HoldingsExitForm({ portfolio, portfolioSecurity, onSuccess }: Ho
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 100);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <Form {...form}>

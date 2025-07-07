@@ -37,7 +37,7 @@ export function UniverseEditForm({ portfolio, onSuccess }: UniverseEditFormProps
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <Form {...form}>

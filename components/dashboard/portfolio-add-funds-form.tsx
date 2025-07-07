@@ -39,7 +39,7 @@ export function AddFundsForm({ portfolio, onSuccess }: AddFundsFormFormProps) {
         onSuccess?.();
       }, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <Form {...form}>

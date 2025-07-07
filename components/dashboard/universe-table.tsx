@@ -51,7 +51,7 @@ export function UniverseTable({ portfolio, universe, securities }: UniverseTable
   const metricColumns = (metrics: Metric[], showDetails: boolean): ColumnDef<UniverseSecurity>[] =>
     metrics.map((metric) => ({
       accessorKey: metric.name,
-      header: ({ column }) => {
+      header: () => {
         const [name, subscript] = metric.name.split("_");
 
         return (
@@ -138,7 +138,7 @@ export function UniverseTable({ portfolio, universe, securities }: UniverseTable
   const columns: ColumnDef<UniverseSecurity>[] = [
     {
       accessorKey: "Rank",
-      header: ({ column }) => (
+      header: () => (
         <span className="justify-center items-center px-2">Rank</span>
       ),
       cell: ({ row }) => {
@@ -172,13 +172,15 @@ export function UniverseTable({ portfolio, universe, securities }: UniverseTable
     },
     {
       accessorKey: "symbol",
-      header: ({ column }) => (
+      header: () => (
         <span className="pl-15">Name</span>
       ),
       cell: ({ row }) => {
         const portfolioSecurity = portfolio.portfolioSecurities.find((s)=>s.securityId == row.original.securityId)
 
-        portfolioSecurity && row.toggleSelected(true)
+        if (portfolioSecurity) {
+          row.toggleSelected(true)
+        }
 
         return (
           <div className="flex flex-row items-center">

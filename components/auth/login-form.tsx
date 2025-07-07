@@ -60,7 +60,9 @@ export function LoginForm() {
           <span>Playzone</span>
         </div>
       </Button>
-      <span className="text-xs text-muted-foreground">Getting started: We're onboarding users manually for now. Just drop us a message at info@stratifyr.in, and we'll help you get set up — including a personalized demo to walk you through everything.</span>
+      <span className="text-xs text-muted-foreground">
+        Getting started: We&apos;re onboarding users manually for now. Just drop us a message at <a href="mailto:info@stratifyr.in" className="underline">info@stratifyr.in</a>, and we&apos;ll help you get set up — including a personalized demo to walk you through everything.
+      </span>
     </form>
   )
 }

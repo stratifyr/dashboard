@@ -42,7 +42,7 @@ export function HoldingsEditForm({ security, portfolio, onSuccess }: HoldingsEdi
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <Form {...form}>

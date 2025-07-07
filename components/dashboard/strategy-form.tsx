@@ -35,7 +35,7 @@ export function StrategyForm({ metrics, onSuccess }: StrategyFormProps) {
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   const { setValue, watch } = form;
   const strategyMetrics = watch("strategyMetrics");
@@ -76,7 +76,7 @@ export function StrategyForm({ metrics, onSuccess }: StrategyFormProps) {
         <FormField
           control={form.control}
           name="strategyMetrics"
-          render={( field ) => (
+          render={() => (
             <FormItem>
               <FormLabel>Formula</FormLabel>
               <FormControl>

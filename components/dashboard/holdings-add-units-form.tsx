@@ -29,7 +29,7 @@ export function HoldingsAddUnitsForm({ portfolio, security, onSuccess }: Holding
   const schema = BuyPortfolioSecuritySchema(cashBalance, ltp, prevClose);
   const buyPortfolioSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
       buyPortfolioSecurity(prevState, formData, security.id, cashBalance, ltp, prevClose),
-    [portfolio, security]
+    [security, cashBalance, ltp, prevClose]
   );
   const [formState, formAction, isPending] = useActionState(buyPortfolioSecurityAction, undefined);
 
@@ -46,7 +46,7 @@ export function HoldingsAddUnitsForm({ portfolio, security, onSuccess }: Holding
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <Form {...form}>

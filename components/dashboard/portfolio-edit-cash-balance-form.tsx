@@ -39,7 +39,7 @@ export function EditCashBalanceForm({ portfolio, onSuccess }: EditCashBalanceFor
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <Form {...form}>

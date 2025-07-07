@@ -52,7 +52,7 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
         onSuccess?.();
       }, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   const { setValue, watch } = form;
   const strategyMetrics = watch("strategyMetrics");
@@ -110,7 +110,7 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
           <FormField
             control={form.control}
             name="strategyMetrics"
-            render={(field) => (
+            render={() => (
               <FormItem>
                 <FormLabel>Formula</FormLabel>
                 <span className="text-muted-foreground text-sm">The sum of weights must sum up to 100%</span>

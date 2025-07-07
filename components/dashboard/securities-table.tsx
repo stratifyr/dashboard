@@ -47,7 +47,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
   const metricColumns = (metrics: Metric[], showDetails: boolean): ColumnDef<Security>[] =>
     metrics.map((metric) => ({
       accessorKey: metric.name,
-      header: ({ column }) => {
+      header: () => {
         const [name, subscript] = metric.name.split("_");
 
         return (
@@ -134,7 +134,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
   const allColumns: ColumnDef<Security>[] = [
     {
       accessorKey: "symbol",
-      header: ({ column }) => (
+      header: () => (
         <span className="pl-15">Name</span>
       ),
       cell: ({ row }) => (
@@ -292,7 +292,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
 
   const selectedSecurities = useMemo(
     () => table.getSelectedRowModel().rows.map((row) => row.original),
-    [rowSelection]
+    [table]
   );
 
   return (

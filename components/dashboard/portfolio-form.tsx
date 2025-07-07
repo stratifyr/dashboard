@@ -2,7 +2,6 @@
 
 import { z } from 'zod'
 import {useActionState, useEffect} from 'react'
-import {useRouter} from "next/navigation";
 import { createPortfolio } from '@/lib/actions/portfolio'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -32,7 +31,6 @@ type PortfolioFormProps = {
 }
 
 export function PortfolioForm({ universes, strategies, onSuccess }: PortfolioFormProps) {
-  const router = useRouter()
   const [formState, formAction, isPending] = useActionState(createPortfolio, undefined)
 
   const form = useForm<z.infer<typeof PortfolioCreateSchema>>({
@@ -51,7 +49,7 @@ export function PortfolioForm({ universes, strategies, onSuccess }: PortfolioFor
     if (formState?.success) {
       setTimeout(() => {onSuccess?.()}, 500);
     }
-  }, [formState]);
+  }, [formState, onSuccess]);
 
   return (
     <Form {...form}>

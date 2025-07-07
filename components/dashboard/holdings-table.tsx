@@ -52,7 +52,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
   const columns: ColumnDef<PortfolioSecurity>[] = [
     {
       accessorKey: "Rank",
-      header: ({ column }) => (
+      header: () => (
         <span className="justify-center items-center px-2">Rank</span>
       ),
       cell: ({ row }) => {
@@ -88,7 +88,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
     },
     {
       accessorKey: "symbol",
-      header: ({ column }) => (
+      header: () => (
         <span className="pl-15">Name</span>
       ),
       cell: ({ row }) => (
@@ -253,7 +253,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
     },
     {
       accessorKey: "value",
-      header: ({ column }) => (
+      header: () => (
         <span className="pl-15">Value</span>
       ),
       cell: ({ row }) => {
@@ -307,7 +307,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
     },
     {
       accessorKey: "P&L",
-      header: ({ column }) => (
+      header: () => (
         <span className="pl-15">P&L</span>
       ),
       cell: ({ row }) => {
