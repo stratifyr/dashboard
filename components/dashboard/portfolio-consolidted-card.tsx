@@ -33,7 +33,7 @@ export default function PortfoliosConsolidatedCard({
   );
 }
 
-function InfoBlock({ portfolios }: { portfolios: Portfolio[] }): JSX.Element {
+function InfoBlock({ portfolios }: { portfolios: Portfolio[] }) {
   const totalHoldings = portfolios.reduce((sum, p) => sum + p.noOfHoldings, 0);
   const totalCashBalance = portfolios.reduce(
     (sum, p) => sum + Number(p.cashBalance),
@@ -73,7 +73,7 @@ function StatBlock({
   value: string;
   percentage?: number;
   color?: "green" | "red" | "default";
-}): JSX.Element {
+}) {
   const colorClass =
     color === "green"
       ? "text-green-700"
@@ -113,7 +113,7 @@ function InvestmentBlock({
   portfolios,
 }: {
   portfolios: Portfolio[];
-}): JSX.Element {
+}) {
   const totalInvestment = portfolios.reduce(
     (sum, p) => sum + Number(p.holdingsInvestedAmount),
     0,
@@ -127,7 +127,7 @@ function InvestmentBlock({
   );
 }
 
-function ValueBlock({ portfolios }: { portfolios: Portfolio[] }): JSX.Element {
+function ValueBlock({ portfolios }: { portfolios: Portfolio[] }) {
   const totalValue = portfolios.reduce(
     (sum, p) => sum + Number(p.holdingsMarketValue),
     0,
@@ -141,7 +141,7 @@ function ValueBlock({ portfolios }: { portfolios: Portfolio[] }): JSX.Element {
   );
 }
 
-function PLBlock({ portfolios }: { portfolios: Portfolio[] }): JSX.Element {
+function PLBlock({ portfolios }: { portfolios: Portfolio[] }) {
   const profitLoss = portfolios.reduce(
     (sum, p) => sum + Number(p.profitLoss),
     0,

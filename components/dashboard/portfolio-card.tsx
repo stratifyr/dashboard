@@ -121,7 +121,7 @@ export default function PortfolioCard({ portfolio }: PortfolioCardProps) {
   );
 }
 
-function InfoBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
+function InfoBlock({ portfolio }: { portfolio: Portfolio }) {
   const [editCashBalanceDialogOpen, setEditCashBalanceDialogOpen] =
     useState(false);
 
@@ -185,7 +185,7 @@ function StatBlock({
   value: string;
   percentage?: number;
   color?: "green" | "red" | "default";
-}): JSX.Element {
+}) {
   const colorClass =
     color === "green"
       ? "text-green-700"
@@ -221,7 +221,7 @@ function StatBlock({
   );
 }
 
-function InvestmentBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
+function InvestmentBlock({ portfolio }: { portfolio: Portfolio }) {
   return (
     <StatBlock
       title="Investment"
@@ -230,7 +230,7 @@ function InvestmentBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
   );
 }
 
-function ValueBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
+function ValueBlock({ portfolio }: { portfolio: Portfolio }) {
   return (
     <StatBlock
       title="Present Value"
@@ -239,7 +239,7 @@ function ValueBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
   );
 }
 
-function PLBlock({ portfolio }: { portfolio: Portfolio }): JSX.Element {
+function PLBlock({ portfolio }: { portfolio: Portfolio }) {
   const profitLoss = Number(portfolio.profitLoss);
   const totalInvested = Number(portfolio.holdingsInvestedAmount);
   const plPercentage = totalInvested

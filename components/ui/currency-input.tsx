@@ -9,7 +9,7 @@ export function CurrencyInput({
 }: {
   placeholder: string;
   field: any;
-}): JSX.Element {
+}) {
   const [displayValue, setDisplayValue] = useState(() =>
     asINR(field.value || 0),
   );

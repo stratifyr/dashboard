@@ -185,7 +185,7 @@ const UniverseSelect = ({
 }: {
   universes: Universe[];
   field: ControllerRenderProps<PortfolioCreate, "universeId">;
-}): JSX.Element => {
+}) => {
   const stratifyrUniverses = universes.filter((u) => u.userId === 1);
   const userUniverses = universes.filter((u) => u.userId !== 1);
 
@@ -232,7 +232,7 @@ const StrategySelect = ({
 }: {
   strategies: Strategy[];
   field: ControllerRenderProps<PortfolioCreate, "strategyId">;
-}): JSX.Element => {
+}) => {
   const stratifyrStrategies = strategies.filter((s) => s.userId === 1);
   const userStrategies = strategies.filter((s) => s.userId !== 1);
 

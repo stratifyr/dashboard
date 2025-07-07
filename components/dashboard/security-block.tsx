@@ -25,7 +25,7 @@ export function SecurityBlock({
   qty,
   averagePrice,
   variant = "default",
-}: SecurityBlockProps & { variant?: "default" | "compact" }): JSX.Element {
+}: SecurityBlockProps & { variant?: "default" | "compact" }) {
   return (
     <div
       className={
@@ -90,7 +90,7 @@ function LTPBlock({
 }: {
   ltp: number;
   prevClose: number;
-}): JSX.Element {
+}) {
   const formattedPrice = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",

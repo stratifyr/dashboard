@@ -13,7 +13,7 @@ type TableColumnSortProps = {
   table: Table<any>;
 };
 
-export function TableColumnSort({ table }: TableColumnSortProps): JSX.Element {
+export function TableColumnSort({ table }: TableColumnSortProps) {
   const sorting = table.getState().sorting;
 
   return (

@@ -20,7 +20,7 @@ type TablePaginationProps = {
   table: Table<any>;
 };
 
-export function TablePagination({ table }: TablePaginationProps): JSX.Element {
+export function TablePagination({ table }: TablePaginationProps) {
   return (
     <div className="flex items-center justify-between px-4">
       {table.getSelectedRowModel().rows.length > 0 ? (

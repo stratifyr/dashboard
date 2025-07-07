@@ -36,7 +36,7 @@ export function DataTable<TData extends BaseEntity>({
   table,
   columns,
   skipPagination,
-}: DataTableProps<TData>): JSX.Element {
+}: DataTableProps<TData>) {
   const dataIds = useMemo<UniqueIdentifier[]>(
     () => data.map((item) => item.id ?? "unknown-id"),
     [data],

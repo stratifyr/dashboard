@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { capitalize } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
-export default function PathLabel(): JSX.Element {
+export default function PathLabel() {
   const pathName = usePathname();
 
   const formatted = pathName

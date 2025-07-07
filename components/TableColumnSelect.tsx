@@ -16,7 +16,7 @@ type TableColumnSelectProps = {
 
 export function TableColumnSelect({
   table,
-}: TableColumnSelectProps): JSX.Element {
+}: TableColumnSelectProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
