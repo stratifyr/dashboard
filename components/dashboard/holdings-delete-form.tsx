@@ -1,29 +1,39 @@
-import {useActionState, useCallback, useEffect} from "react";
-import {CircleCheck} from "lucide-react";
+import { useActionState, useCallback, useEffect } from "react";
+import { CircleCheck } from "lucide-react";
 
-import {Button} from "@/components/ui/button";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {Portfolio} from "@/lib/types/portfolio";
-import {PortfolioSecurity} from "@/lib/types/portfolio-security";
-import {FormState} from "@/lib/types/form-state";
-import {removePortfolioSecurity} from "@/lib/actions/portfolio-security";
+import { Button } from "@/components/ui/button";
+import { SecurityBlock } from "@/components/dashboard/security-block";
+import { Portfolio } from "@/lib/types/portfolio";
+import { PortfolioSecurity } from "@/lib/types/portfolio-security";
+import { FormState } from "@/lib/types/form-state";
+import { removePortfolioSecurity } from "@/lib/actions/portfolio-security";
 
 type HoldingsDeleteFormProps = {
-  portfolio: Portfolio
-  security: PortfolioSecurity
-  onSuccess?: () => void
-}
+  portfolio: Portfolio;
+  security: PortfolioSecurity;
+  onSuccess?: () => void;
+};
 
-export function HoldingsDeleteForm({ portfolio, security, onSuccess }: HoldingsDeleteFormProps) {
-  const deleteHoldingAction = useCallback((prevState: FormState, formData: FormData) =>
+export function HoldingsDeleteForm({
+  portfolio,
+  security,
+  onSuccess,
+}: HoldingsDeleteFormProps) {
+  const deleteHoldingAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
       removePortfolioSecurity(prevState, formData, security.id),
-    [security]
+    [security],
   );
-  const [formState, formAction, isPending] = useActionState(deleteHoldingAction, undefined);
+  const [formState, formAction, isPending] = useActionState(
+    deleteHoldingAction,
+    undefined,
+  );
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 500);
+      setTimeout(() => {
+        onSuccess?.();
+      }, 500);
     }
   }, [formState, onSuccess]);
 
@@ -40,7 +50,9 @@ export function HoldingsDeleteForm({ portfolio, security, onSuccess }: HoldingsD
         averagePrice={Number(security.averagePrice)}
       />
       <p className="text-sm text-gray-600">
-        Your portfolio is structured to maintain {portfolio.noOfHoldings} holdings. Deleting this holding may impact the alignment with your investment strategy.
+        Your portfolio is structured to maintain {portfolio.noOfHoldings}{" "}
+        holdings. Deleting this holding may impact the alignment with your
+        investment strategy.
       </p>
 
       {formState?.message && (
@@ -48,10 +60,16 @@ export function HoldingsDeleteForm({ portfolio, security, onSuccess }: HoldingsD
       )}
 
       <div className="flex flex-row gap-2 items-center">
-        <Button disabled={isPending || formState?.success} type="submit" variant="destructive">
+        <Button
+          disabled={isPending || formState?.success}
+          type="submit"
+          variant="destructive"
+        >
           Delete
         </Button>
-        {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+        {formState?.success && (
+          <CircleCheck size={20} className="text-green-600" />
+        )}
       </div>
     </form>
   );

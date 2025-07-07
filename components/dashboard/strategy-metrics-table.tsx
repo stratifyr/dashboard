@@ -1,7 +1,13 @@
-"use client"
+"use client";
 
-import {useState} from "react";
-import {Droplet, Gauge, Pencil, TrendingUp, TrendingUpDown} from "lucide-react";
+import { useState } from "react";
+import {
+  Droplet,
+  Gauge,
+  Pencil,
+  TrendingUp,
+  TrendingUpDown,
+} from "lucide-react";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -14,28 +20,37 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-} from "@tanstack/react-table"
+} from "@tanstack/react-table";
 
-import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
-import {Badge} from "@/components/ui/badge"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {Tabs, TabsContent} from "@/components/ui/tabs"
-import {TableColumnSelect} from "@/components/TableColumnSelect";
-import {DataTable} from "@/components/DataTable";
-import {Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger} from "@/components/ui/sheet";
-import {UpdateStrategyForm} from "@/components/dashboard/strategy-update-form";
-import {Metric} from "@/lib/types/metric";
-import {Portfolio} from "@/lib/types/portfolio";
-import {StrategyMetric} from "@/lib/types/strategy";
+import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { TableColumnSelect } from "@/components/TableColumnSelect";
+import { DataTable } from "@/components/DataTable";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { UpdateStrategyForm } from "@/components/dashboard/strategy-update-form";
+import { Metric } from "@/lib/types/metric";
+import { Portfolio } from "@/lib/types/portfolio";
+import { StrategyMetric } from "@/lib/types/strategy";
 
 type PortfolioMetricsTableProps = {
-  portfolio: Portfolio
-  metrics: Metric[]
-}
+  portfolio: Portfolio;
+  metrics: Metric[];
+};
 
-export function PortfolioMetricsTable({ portfolio, metrics }: PortfolioMetricsTableProps) {
+export function PortfolioMetricsTable({
+  portfolio,
+  metrics,
+}: PortfolioMetricsTableProps) {
   const columns: ColumnDef<StrategyMetric>[] = [
     {
       accessorKey: "name",
@@ -57,25 +72,41 @@ export function PortfolioMetricsTable({ portfolio, metrics }: PortfolioMetricsTa
         return (
           <div className="flex flex-col gap-2 pl-2 justify-center">
             <div className="flex flex-row gap-2">
-              <span>{name}<sub>{subscript}</sub></span>
-              <Badge className="py-0 text-xs text-muted-foreground items-center" variant="outline">
+              <span>
+                {name}
+                <sub>{subscript}</sub>
+              </span>
+              <Badge
+                className="py-0 text-xs text-muted-foreground items-center"
+                variant="outline"
+              >
                 {row.original.indicator}
-                {row.original.indicator == "Trend" ? <TrendingUp className="size-3"/> :
-                  row.original.indicator == "Momentum" ? <Gauge className="size-3"/> :
-                    row.original.indicator == "Volume" ? <Droplet className="size-3"/> :
-                      row.original.indicator == "Volatility" ? <TrendingUpDown className="size-3"/> : <span/>}
+                {row.original.indicator == "Trend" ? (
+                  <TrendingUp className="size-3" />
+                ) : row.original.indicator == "Momentum" ? (
+                  <Gauge className="size-3" />
+                ) : row.original.indicator == "Volume" ? (
+                  <Droplet className="size-3" />
+                ) : row.original.indicator == "Volatility" ? (
+                  <TrendingUpDown className="size-3" />
+                ) : (
+                  <span />
+                )}
               </Badge>
             </div>
             <span className="text-xs text-muted-foreground">{explanation}</span>
           </div>
-        )},
+        );
+      },
       enableHiding: false,
     },
     {
       accessorKey: "weight",
       header: "Weight",
       cell: ({ row }) => (
-        <span className="flex justify-end max-w-[65px]">{row.original.weight} %</span>
+        <span className="flex justify-end max-w-[65px]">
+          {row.original.weight} %
+        </span>
       ),
       enableHiding: true,
       sortingFn: (rowA, rowB) => {
@@ -86,67 +117,100 @@ export function PortfolioMetricsTable({ portfolio, metrics }: PortfolioMetricsTa
       accessorKey: "normalization",
       header: () => <span>Normalization</span>,
       cell: ({ row }) => {
-        const n = row.original.period
+        const n = row.original.period;
 
         return (
           <div className="w-[175px]">
-            {row.original.type=="SMA" ? (
+            {row.original.type == "SMA" ? (
+              <div className="flex flex-col gap-1 items-center">
                 <div className="flex flex-col gap-1 items-center">
-                  <div className="flex flex-col gap-1 items-center">
-                    <span>(P<sub>t</sub> - SMA<sub>{n}</sub>)</span>
-                    <div className="border-t-1 w-20"></div>
-                    <span>SMA<sub>{n}</sub></span>
-                  </div>
-                  <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
+                  <span>
+                    (P<sub>t</sub> - SMA<sub>{n}</sub>)
+                  </span>
+                  <div className="border-t-1 w-20"></div>
+                  <span>
+                    SMA<sub>{n}</sub>
+                  </span>
                 </div>
-              ) :
-              row.original.type=="EMA" ? (
-                  <div className="flex flex-col gap-1 items-center">
-                    <div className="flex flex-col gap-1 items-center">
-                      <span>(P<sub>t</sub> - EMA<sub>{n}</sub>)</span>
-                      <div className="border-t-1 w-20"></div>
-                      <span>EMA<sub>{n}</sub></span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
-                  </div>
-                ) :
-                row.original.type=="RSI"? (
-                  <div className="flex flex-col gap-1 items-center">
-                    <div className="flex flex-col gap-1 items-center">
-                      <span>RSI<sub>{n}</sub></span>
-                      <div className="border-t-1 w-10"></div>
-                      <span>100</span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">(70 - RSI<sub>{n}</sub>) if RSI<sub>{n}</sub> {`>`} 70; (RSI<sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {`<`}30</span>
-                  </div>
-                ) : row.original.type=="ROC"? (
-                  <div className="flex flex-col gap-1 items-center">
-                    <div className="flex flex-col gap-1 items-center">
-                      <span>ROC<sub>{n}</sub></span>
-                      <div className="border-t-1 w-10"></div>
-                      <span>100</span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">Normalize P/L % as (-1, 1)</span>
-                  </div>
-                ): row.original.type=="VMA"? (
-                  <div className="flex flex-col gap-1 items-center">
-                    <div className="flex flex-col gap-1 items-center">
-                      <span>(V<sub>t</sub> - VMA<sub>{n}</sub>)</span>
-                      <div className="border-t-1 w-20"></div>
-                      <span>VMA<sub>{n}</sub></span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">V<sub>t</sub> : Total volume on the last trading day </span>
-                  </div>
-                ): row.original.type=="ATR"? (
-                  <div className="flex flex-col gap-1 items-center">
-                    <div className="flex flex-col gap-1 items-center">
-                      <span>- ATR<sub>{n}</sub></span>
-                      <div className="border-t-1 w-10"></div>
-                      <span>P<sub>t</sub></span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">P<sub>t</sub> : Last Traded Price (LTP) </span>
-                  </div>
-                ): "N/A"}
+                <span className="text-xs text-muted-foreground">
+                  P<sub>t</sub> : Last Traded Price (LTP){" "}
+                </span>
+              </div>
+            ) : row.original.type == "EMA" ? (
+              <div className="flex flex-col gap-1 items-center">
+                <div className="flex flex-col gap-1 items-center">
+                  <span>
+                    (P<sub>t</sub> - EMA<sub>{n}</sub>)
+                  </span>
+                  <div className="border-t-1 w-20"></div>
+                  <span>
+                    EMA<sub>{n}</sub>
+                  </span>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  P<sub>t</sub> : Last Traded Price (LTP){" "}
+                </span>
+              </div>
+            ) : row.original.type == "RSI" ? (
+              <div className="flex flex-col gap-1 items-center">
+                <div className="flex flex-col gap-1 items-center">
+                  <span>
+                    RSI<sub>{n}</sub>
+                  </span>
+                  <div className="border-t-1 w-10"></div>
+                  <span>100</span>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  (70 - RSI<sub>{n}</sub>) if RSI<sub>{n}</sub> {`>`} 70; (RSI
+                  <sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {`<`}30
+                </span>
+              </div>
+            ) : row.original.type == "ROC" ? (
+              <div className="flex flex-col gap-1 items-center">
+                <div className="flex flex-col gap-1 items-center">
+                  <span>
+                    ROC<sub>{n}</sub>
+                  </span>
+                  <div className="border-t-1 w-10"></div>
+                  <span>100</span>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  Normalize P/L % as (-1, 1)
+                </span>
+              </div>
+            ) : row.original.type == "VMA" ? (
+              <div className="flex flex-col gap-1 items-center">
+                <div className="flex flex-col gap-1 items-center">
+                  <span>
+                    (V<sub>t</sub> - VMA<sub>{n}</sub>)
+                  </span>
+                  <div className="border-t-1 w-20"></div>
+                  <span>
+                    VMA<sub>{n}</sub>
+                  </span>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  V<sub>t</sub> : Total volume on the last trading day{" "}
+                </span>
+              </div>
+            ) : row.original.type == "ATR" ? (
+              <div className="flex flex-col gap-1 items-center">
+                <div className="flex flex-col gap-1 items-center">
+                  <span>
+                    - ATR<sub>{n}</sub>
+                  </span>
+                  <div className="border-t-1 w-10"></div>
+                  <span>
+                    P<sub>t</sub>
+                  </span>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  P<sub>t</sub> : Last Traded Price (LTP){" "}
+                </span>
+              </div>
+            ) : (
+              "N/A"
+            )}
           </div>
         );
       },
@@ -155,19 +219,38 @@ export function PortfolioMetricsTable({ portfolio, metrics }: PortfolioMetricsTa
       accessorKey: "zNormalization",
       header: () => <span>ZNormalization</span>,
       cell: ({ row }) => {
-        const n = row.original.period
-        const type = row.original.type
+        const n = row.original.period;
+        const type = row.original.type;
 
         return (
           <div className="flex flex-col gap-1 items-center w-[200px]">
             <div className="flex flex-col gap-1">
-              <span>{type}<sub>{n}</sub> - {type}<sub>{n}</sub><sup>zmax</sup></span>
+              <span>
+                {type}
+                <sub>{n}</sub> - {type}
+                <sub>{n}</sub>
+                <sup>zmax</sup>
+              </span>
               <div className="border-t-1"></div>
-              <span>{type}<sub>{n}</sub><sup>zmax</sup> - {type}<sub>{n}</sub><sup>zmin</sup></span>
+              <span>
+                {type}
+                <sub>{n}</sub>
+                <sup>zmax</sup> - {type}
+                <sub>{n}</sub>
+                <sup>zmin</sup>
+              </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-xs text-muted-foreground pt-1">{type}<sub>{n}</sub><sup>zmax</sup> - max(stock universe)</span>
-              <span className="text-xs text-muted-foreground">{type}<sub>{n}</sub><sup>zmin</sup> - min(stock universe)</span>
+              <span className="text-xs text-muted-foreground pt-1">
+                {type}
+                <sub>{n}</sub>
+                <sup>zmax</sup> - max(stock universe)
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {type}
+                <sub>{n}</sub>
+                <sup>zmin</sup> - min(stock universe)
+              </span>
             </div>
           </div>
         );
@@ -191,21 +274,31 @@ export function PortfolioMetricsTable({ portfolio, metrics }: PortfolioMetricsTa
         const interpretation = interpretations[type] || "Not applicable.";
 
         return (
-          <Label
-            className="w-[150px] text-xs text-muted-foreground text-wrap"
-          >
+          <Label className="w-[150px] text-xs text-muted-foreground text-wrap">
             {interpretation}
           </Label>
         );
       },
     },
-  ]
-  const [sorting, setSorting] = useState<SortingState>([{ id: "weight", desc: true }])
-  const [rowSelection, setRowSelection] = useState({})
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: portfolio.strategy.metrics.length})
-  const hiddenColumns: VisibilityState = { normalization: false, zNormalization: false, interpretation: false }
-  const [columnVisibility, setColumnVisibility] = useColumnVisibility("strategy-metrics",hiddenColumns)
+  ];
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "weight", desc: true },
+  ]);
+  const [rowSelection, setRowSelection] = useState({});
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: portfolio.strategy.metrics.length,
+  });
+  const hiddenColumns: VisibilityState = {
+    normalization: false,
+    zNormalization: false,
+    interpretation: false,
+  };
+  const [columnVisibility, setColumnVisibility] = useColumnVisibility(
+    "strategy-metrics",
+    hiddenColumns,
+  );
   const [sheetOpen, setSheetOpen] = useState(false);
   const table = useReactTable({
     data: portfolio.strategy.metrics,
@@ -230,7 +323,7 @@ export function PortfolioMetricsTable({ portfolio, metrics }: PortfolioMetricsTa
     getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
-  })
+  });
 
   return (
     <>
@@ -246,27 +339,42 @@ export function PortfolioMetricsTable({ portfolio, metrics }: PortfolioMetricsTa
             <div className="flex flex-row gap-1">
               <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline"><Pencil />Edit Strategy</Button>
+                  <Button variant="outline">
+                    <Pencil />
+                    Edit Strategy
+                  </Button>
                 </SheetTrigger>
-                <SheetContent >
+                <SheetContent>
                   <SheetHeader className="pb-0">
                     <SheetTitle>Edit Strategy</SheetTitle>
                   </SheetHeader>
                   <div className="px-4 py-0">
-                    <UpdateStrategyForm portfolio={portfolio} metrics={metrics} onSuccess={() => {
-                      setSheetOpen(false)
-                    }}/>
+                    <UpdateStrategyForm
+                      portfolio={portfolio}
+                      metrics={metrics}
+                      onSuccess={() => {
+                        setSheetOpen(false);
+                      }}
+                    />
                   </div>
                 </SheetContent>
               </Sheet>
               <TableColumnSelect table={table} />
             </div>
           </div>
-          <TabsContent value="outline" className="flex flex-col gap-4 h-full min-h-0">
-            <DataTable data={portfolio.strategy.metrics} table={table} columns={columns} skipPagination={true}/>
+          <TabsContent
+            value="outline"
+            className="flex flex-col gap-4 h-full min-h-0"
+          >
+            <DataTable
+              data={portfolio.strategy.metrics}
+              table={table}
+              columns={columns}
+              skipPagination={true}
+            />
           </TabsContent>
         </div>
       </Tabs>
     </>
-  )
+  );
 }

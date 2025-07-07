@@ -1,27 +1,37 @@
-'use client'
+"use client";
 
-import {useActionState, useEffect, useState} from 'react'
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {z} from 'zod'
-import {CircleCheck, X} from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CircleCheck, X } from "lucide-react";
 
-import {createUniverse} from "@/lib/actions/universe";
-import {Badge} from "@/components/ui/badge";
-import {Label} from "@/components/ui/label";
-import {Input} from '@/components/ui/input'
-import {Button} from '@/components/ui/button'
-import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
-import {UniverseCreateSchema} from "@/lib/types/universe";
-import {Security} from "@/lib/types/security";
+import { createUniverse } from "@/lib/actions/universe";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormField,
+  FormControl,
+  FormItem,
+  FormMessage,
+  FormLabel,
+} from "@/components/ui/form";
+import { UniverseCreateSchema } from "@/lib/types/universe";
+import { Security } from "@/lib/types/security";
 
 type UniverseFormProps = {
-  securities: Security[]
-  onSuccess?: () => void
-}
+  securities: Security[];
+  onSuccess?: () => void;
+};
 
 export function UniverseForm({ securities, onSuccess }: UniverseFormProps) {
-  const [formState, formAction, isPending] = useActionState(createUniverse, undefined);
+  const [formState, formAction, isPending] = useActionState(
+    createUniverse,
+    undefined,
+  );
   const [selectedSecurities, setSelectedSecurities] = useState(securities);
 
   const form = useForm<z.infer<typeof UniverseCreateSchema>>({
@@ -30,12 +40,14 @@ export function UniverseForm({ securities, onSuccess }: UniverseFormProps) {
       name: "",
       securityIds: selectedSecurities.map((s) => s.id),
     },
-    mode: "onChange"
+    mode: "onChange",
   });
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 500);
+      setTimeout(() => {
+        onSuccess?.();
+      }, 500);
     }
   }, [formState, onSuccess]);
 
@@ -53,7 +65,10 @@ export function UniverseForm({ securities, onSuccess }: UniverseFormProps) {
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder={`FactorX ${selectedSecurities.length}`} {...field} />
+                <Input
+                  placeholder={`FactorX ${selectedSecurities.length}`}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -62,15 +77,22 @@ export function UniverseForm({ securities, onSuccess }: UniverseFormProps) {
         <FormLabel className="mb-2">Securities</FormLabel>
         <div className="flex flex-1 flex-col max-h-[calc(100vh-220px)] overflow-y-auto">
           {Object.entries(
-            selectedSecurities.reduce((groups, s) => {
-              (groups[s.industry] ||= []).push(s);
-              return groups;
-            }, {} as Record<string, Security[]>)
+            selectedSecurities.reduce(
+              (groups, s) => {
+                (groups[s.industry] ||= []).push(s);
+                return groups;
+              },
+              {} as Record<string, Security[]>,
+            ),
           )
-            .sort(([industryA], [industryB]) => industryA.localeCompare(industryB))
+            .sort(([industryA], [industryB]) =>
+              industryA.localeCompare(industryB),
+            )
             .map(([industry, securities]) => (
               <div key={industry} className="p-1 mb-2 border rounded-lg">
-                <Label className="text-xs mb-1">{industry} ({securities.length})</Label>
+                <Label className="text-xs mb-1">
+                  {industry} ({securities.length})
+                </Label>
                 <div className="flex flex-wrap gap-0.5">
                   {securities.map((s) => (
                     <Badge
@@ -95,12 +117,7 @@ export function UniverseForm({ securities, onSuccess }: UniverseFormProps) {
         </div>
 
         {selectedSecurities.map((s) => (
-          <input
-            key={s.id}
-            type="hidden"
-            name="securityIds"
-            value={s.id}
-          />
+          <input key={s.id} type="hidden" name="securityIds" value={s.id} />
         ))}
 
         {formState?.message && (
@@ -111,7 +128,9 @@ export function UniverseForm({ securities, onSuccess }: UniverseFormProps) {
           <Button disabled={isPending || formState?.success} type="submit">
             Save Universe
           </Button>
-          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+          {formState?.success && (
+            <CircleCheck size={20} className="text-green-600" />
+          )}
         </div>
       </form>
     </Form>

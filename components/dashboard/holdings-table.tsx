@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import {useState} from "react";
+import { useState } from "react";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -13,42 +13,55 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-} from "@tanstack/react-table"
-import {IconChevronDown} from "@tabler/icons-react"
-import {ArrowUpDown, Box, Eye, MoreVerticalIcon, SquarePen, XIcon} from "lucide-react";
-import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
+} from "@tanstack/react-table";
+import { IconChevronDown } from "@tabler/icons-react";
+import {
+  ArrowUpDown,
+  Box,
+  Eye,
+  MoreVerticalIcon,
+  SquarePen,
+  XIcon,
+} from "lucide-react";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
-import {Tabs, TabsContent} from "@/components/ui/tabs"
-import {DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from "@/components/ui/dropdown-menu"
-import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {TableColumnSelect} from "@/components/TableColumnSelect";
-import {TableColumnSort} from "@/components/TableColumnSort";
-import {HoldingsDeleteForm} from "@/components/dashboard/holdings-delete-form";
-import {HoldingsAddCombobox} from "@/components/dashboard/holdings-add-combobox";
-import {HoldingsEditForm} from "@/components/dashboard/holdings-edit-qty-form";
-import {HoldingsAddUnitsForm} from "@/components/dashboard/holdings-add-units-form";
-import {SellUnitsForm} from "@/components/dashboard/holdings-sell-units-form";
-import {HoldingsExitForm} from "@/components/dashboard/holdings-exit-form";
-import {HoldingsReplaceForm} from "@/components/dashboard/holdings-replace-form";
-import {DataTable} from "@/components/DataTable";
-import {cn} from "@/lib/utils";
-import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
-import {PortfolioSecurity} from "@/lib/types/portfolio-security";
-import {PortfolioUniverse} from "@/lib/types/portfolio-universe";
-import {Portfolio} from "@/lib/types/portfolio";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { TableColumnSelect } from "@/components/TableColumnSelect";
+import { TableColumnSort } from "@/components/TableColumnSort";
+import { HoldingsDeleteForm } from "@/components/dashboard/holdings-delete-form";
+import { HoldingsAddCombobox } from "@/components/dashboard/holdings-add-combobox";
+import { HoldingsEditForm } from "@/components/dashboard/holdings-edit-qty-form";
+import { HoldingsAddUnitsForm } from "@/components/dashboard/holdings-add-units-form";
+import { SellUnitsForm } from "@/components/dashboard/holdings-sell-units-form";
+import { HoldingsExitForm } from "@/components/dashboard/holdings-exit-form";
+import { HoldingsReplaceForm } from "@/components/dashboard/holdings-replace-form";
+import { DataTable } from "@/components/DataTable";
+import { cn } from "@/lib/utils";
+import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
+import { PortfolioSecurity } from "@/lib/types/portfolio-security";
+import { PortfolioUniverse } from "@/lib/types/portfolio-universe";
+import { Portfolio } from "@/lib/types/portfolio";
 
 type HoldingsTableProps = {
-  portfolio: Portfolio
-  universe: PortfolioUniverse
-}
+  portfolio: Portfolio;
+  universe: PortfolioUniverse;
+};
 
 export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
-  const [showDetails, setShowDetails] = useState(true)
+  const [showDetails, setShowDetails] = useState(true);
   const columns: ColumnDef<PortfolioSecurity>[] = [
     {
       accessorKey: "Rank",
@@ -65,7 +78,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               ${
                 row.original.zRank < portfolio.noOfHoldings
                   ? "bg-green-50 text-green-700"
-                  : row.original.zRank < Math.floor(portfolio.universe.noOfSecurities / 5)
+                  : row.original.zRank <
+                      Math.floor(portfolio.universe.noOfSecurities / 5)
                     ? "bg-yellow-50 text-yellow-700"
                     : "bg-red-50 text-red-700"
               }`}
@@ -79,8 +93,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       sortingFn: (rowA, rowB) => {
-        const rankA = rowA.original.zRank
-        const rankB = rowB.original.zRank
+        const rankA = rowA.original.zRank;
+        const rankB = rowB.original.zRank;
 
         return rankA - rankB;
       },
@@ -88,15 +102,18 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
     },
     {
       accessorKey: "symbol",
-      header: () => (
-        <span className="pl-15">Name</span>
-      ),
+      header: () => <span className="pl-15">Name</span>,
       cell: ({ row }) => (
         <div className="flex flex-row items-center">
           {showDetails && (
             <Avatar className="hidden sm:block mx-3">
-              <AvatarImage src={`/securities/${row.original.symbol}.svg`} alt={row.original.name} />
-              <AvatarFallback className="rounded-lg">{row.original.name.charAt(0).toUpperCase()}</AvatarFallback>
+              <AvatarImage
+                src={`/securities/${row.original.symbol}.svg`}
+                alt={row.original.name}
+              />
+              <AvatarFallback className="rounded-lg">
+                {row.original.name.charAt(0).toUpperCase()}
+              </AvatarFallback>
             </Avatar>
           )}
 
@@ -109,12 +126,13 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                   className={`
                 rounded-full w-[30px] font-semibold
                 ${
-                    row.original.zRank <= portfolio.noOfHoldings
-                      ? "bg-green-50 text-green-700"
-                      : row.original.zRank <= Math.floor(portfolio.universe.noOfSecurities / 5)
-                        ? "bg-yellow-50 text-yellow-700"
-                        : "bg-red-50 text-red-700"
-                  }`}
+                  row.original.zRank <= portfolio.noOfHoldings
+                    ? "bg-green-50 text-green-700"
+                    : row.original.zRank <=
+                        Math.floor(portfolio.universe.noOfSecurities / 5)
+                      ? "bg-yellow-50 text-yellow-700"
+                      : "bg-red-50 text-red-700"
+                }`}
                 >
                   {row.original.zRank}
                 </Badge>
@@ -145,7 +163,11 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               </div>
             </div>
 
-            {showDetails && <Label className="text-muted-foreground small hidden sm:block">{row.original.name}</Label>}
+            {showDetails && (
+              <Label className="text-muted-foreground small hidden sm:block">
+                {row.original.name}
+              </Label>
+            )}
           </div>
         </div>
       ),
@@ -156,7 +178,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       accessorKey: "industry",
       header: ({ column }) => {
         const uniqueIndustries = Array.from(
-          new Set(column.getFacetedUniqueValues().keys())
+          new Set(column.getFacetedUniqueValues().keys()),
         ).sort();
 
         return (
@@ -183,7 +205,10 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                     column.setFilterValue(checked ? industry : undefined)
                   }
                 >
-                  <Badge variant="outline" className="text-muted-foreground px-1.5">
+                  <Badge
+                    variant="outline"
+                    className="text-muted-foreground px-1.5"
+                  >
                     {industry}
                   </Badge>
                 </DropdownMenuCheckboxItem>
@@ -200,7 +225,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       filterFn: (row, columnId, filterValue) => {
         return row.getValue(columnId) === filterValue;
       },
-      enableSorting: false
+      enableSorting: false,
     },
     {
       accessorKey: "investment",
@@ -213,13 +238,15 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
             className="flex items-center gap-1"
           >
             Invested
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50"/>
+            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50" />
           </Button>
         );
       },
       cell: ({ row }) => {
         const invested = parseFloat(row.original.invested);
-        const totalInvestment = parseFloat(portfolio.holdingsInvestedAmount)+parseFloat(portfolio.cashBalance);
+        const totalInvestment =
+          parseFloat(portfolio.holdingsInvestedAmount) +
+          parseFloat(portfolio.cashBalance);
 
         const formattedValue = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -227,19 +254,14 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
           maximumFractionDigits: 2,
         }).format(invested);
 
-        const percent = invested / totalInvestment * 100
-        const formattedPercent = totalInvestment > 0 ? `${percent.toFixed(2)}%` : "N/A"
+        const percent = (invested / totalInvestment) * 100;
+        const formattedPercent =
+          totalInvestment > 0 ? `${percent.toFixed(2)}%` : "N/A";
 
         return (
           <div className="flex flex-col gap-2 pl-3">
-            <Label >
-              {formattedValue}
-            </Label>
-            {showDetails && (
-              <Badge variant="ghost">
-                {formattedPercent}
-              </Badge>
-            )}
+            <Label>{formattedValue}</Label>
+            {showDetails && <Badge variant="ghost">{formattedPercent}</Badge>}
           </div>
         );
       },
@@ -253,13 +275,11 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
     },
     {
       accessorKey: "value",
-      header: () => (
-        <span className="pl-15">Value</span>
-      ),
+      header: () => <span className="pl-15">Value</span>,
       cell: ({ row }) => {
         const invested = parseFloat(row.original.invested);
         const value = parseFloat(row.original.marketValue);
-        const percent = parseFloat(row.original.currentAllocation)
+        const percent = parseFloat(row.original.currentAllocation);
 
         const formattedInvested = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -272,26 +292,21 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
           maximumFractionDigits: 2,
         }).format(value);
 
-        const formattedPercent = percent > 0 ? `${percent.toFixed(2)}%` : "0.00%"
+        const formattedPercent =
+          percent > 0 ? `${percent.toFixed(2)}%` : "0.00%";
 
         return (
           <div className="flex flex-col gap-1 max-w-[150px]">
             <div className="flex flex-row items-center justify-end gap-1">
-              <span>
-                {formattedValue}
-              </span>
-              <span>
-                ({formattedPercent})
-              </span>
+              <span>{formattedValue}</span>
+              <span>({formattedPercent})</span>
             </div>
 
             {showDetails && (
               <div className="flex flex-row items-center justify-end text-xs gap-1">
                 <div className="flex items-center gap-1">
                   <span className="text-muted-foreground">Invested </span>
-                  <span>
-                  {formattedInvested}
-                </span>
+                  <span>{formattedInvested}</span>
                 </div>
               </div>
             )}
@@ -307,9 +322,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
     },
     {
       accessorKey: "P&L",
-      header: () => (
-        <span className="pl-15">P&L</span>
-      ),
+      header: () => <span className="pl-15">P&L</span>,
       cell: ({ row }) => {
         const ltp = parseFloat(row.original.ltp);
         const prevClose = parseFloat(row.original.previousClose);
@@ -322,7 +335,10 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
 
         const ltpPercent = ((ltp - prevClose) / prevClose) * 100;
 
-        const formattedLTPPercent = prevClose > 0 ? `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%` : "N/A"
+        const formattedLTPPercent =
+          prevClose > 0
+            ? `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%`
+            : "N/A";
 
         const pl = parseFloat(row.original.profitLoss);
         const invested = parseFloat(row.original.invested);
@@ -335,15 +351,34 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
 
         const plPercent = (pl / invested) * 100;
 
-        const formattedPLPercent = invested > 0 ? `${plPercent >= 0 ? "+" : ""}${plPercent.toFixed(2)}%` : "0.00%"
+        const formattedPLPercent =
+          invested > 0
+            ? `${plPercent >= 0 ? "+" : ""}${plPercent.toFixed(2)}%`
+            : "0.00%";
 
         return (
           <div className="flex flex-col gap-1 max-w-[150px]">
             <div className="flex flex-row items-center justify-end gap-1">
-              <span className={plPercent ? (plPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
+              <span
+                className={
+                  plPercent
+                    ? plPercent >= 0
+                      ? "text-green-700"
+                      : "text-red-700"
+                    : ""
+                }
+              >
                 {formattedPL}
               </span>
-              <span className={plPercent ? (plPercent >= 0 ? "text-green-700 font-semibold" : "text-red-700 font-semibold") : "font-semibold"}>
+              <span
+                className={
+                  plPercent
+                    ? plPercent >= 0
+                      ? "text-green-700 font-semibold"
+                      : "text-red-700 font-semibold"
+                    : "font-semibold"
+                }
+              >
                 ({formattedPLPercent})
               </span>
             </div>
@@ -352,13 +387,29 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               <div className="flex flex-row items-center justify-end text-xs gap-1">
                 <div className="flex items-center gap-1">
                   <span className="text-muted-foreground">LTP</span>
-                  <span className={ltpPercent ? (ltpPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
-                  {formattedLTP}
-                </span>
+                  <span
+                    className={
+                      ltpPercent
+                        ? ltpPercent >= 0
+                          ? "text-green-700"
+                          : "text-red-700"
+                        : ""
+                    }
+                  >
+                    {formattedLTP}
+                  </span>
                 </div>
-                <span className={ltpPercent ? (ltpPercent >= 0 ? "text-green-700" : "text-red-700") : ""}>
-                ({formattedLTPPercent})
-              </span>
+                <span
+                  className={
+                    ltpPercent
+                      ? ltpPercent >= 0
+                        ? "text-green-700"
+                        : "text-red-700"
+                      : ""
+                  }
+                >
+                  ({formattedLTPPercent})
+                </span>
               </div>
             )}
           </div>
@@ -382,7 +433,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
             className="flex items-center gap-2"
           >
             LTP
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50"/>
+            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50" />
           </Button>
         );
       },
@@ -398,27 +449,37 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
 
         const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
-        const formattedChange = prevClose > 0 ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%` : "N/A"
+        const formattedChange =
+          prevClose > 0
+            ? `${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(2)}%`
+            : "N/A";
 
         return (
           <div className="flex flex-col gap-2">
-            <Label className={percentChange >= 0 ? "text-green-700" : "text-red-700"}>
+            <Label
+              className={percentChange >= 0 ? "text-green-700" : "text-red-700"}
+            >
               {formattedPrice}
             </Label>
-            <Badge className={percentChange >= 0 ? "text-green-700" : "text-red-700"} variant="ghost">
+            <Badge
+              className={percentChange >= 0 ? "text-green-700" : "text-red-700"}
+              variant="ghost"
+            >
               {formattedChange}
             </Badge>
           </div>
         );
       },
       sortingFn: (rowA, rowB) => {
-        const ltpA = parseFloat(rowA.original.ltp)
-        const prevCloseA = parseFloat(rowA.original.previousClose)
-        const ltpB = parseFloat(rowB.original.ltp)
-        const prevCloseB = parseFloat(rowB.original.previousClose)
+        const ltpA = parseFloat(rowA.original.ltp);
+        const prevCloseA = parseFloat(rowA.original.previousClose);
+        const ltpB = parseFloat(rowB.original.ltp);
+        const prevCloseB = parseFloat(rowB.original.previousClose);
 
-        const percentChangeA = prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100: 0
-        const percentChangeB = prevCloseB > 0 ? ((ltpB - prevCloseB) / prevCloseB) * 100: 0
+        const percentChangeA =
+          prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100 : 0;
+        const percentChangeB =
+          prevCloseB > 0 ? ((ltpB - prevCloseB) / prevCloseB) * 100 : 0;
 
         return percentChangeA - percentChangeB;
       },
@@ -428,12 +489,19 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
     {
       id: "actions",
       cell: ({ row }) => {
-        const canAddUnits = Number(row.original.ltp) <= Number(portfolio.cashBalance)
-        const canSellUnits = row.original.quantity > 0
-        const canDeleteHolding = row.original.quantity == 0
-        const hasBuySuggestion = row.original.suggestions && row.original.suggestions.some(s => s.type === "BUY")
-        const hasReplaceSuggestion = row.original.suggestions && row.original.suggestions.some(s => s.type === "REPLACE")
-        const mustReplace = row.original.zRank > Math.floor(portfolio.universe.noOfSecurities / 5)
+        const canAddUnits =
+          Number(row.original.ltp) <= Number(portfolio.cashBalance);
+        const canSellUnits = row.original.quantity > 0;
+        const canDeleteHolding = row.original.quantity == 0;
+        const hasBuySuggestion =
+          row.original.suggestions &&
+          row.original.suggestions.some((s) => s.type === "BUY");
+        const hasReplaceSuggestion =
+          row.original.suggestions &&
+          row.original.suggestions.some((s) => s.type === "REPLACE");
+        const mustReplace =
+          row.original.zRank >
+          Math.floor(portfolio.universe.noOfSecurities / 5);
 
         return (
           <div>
@@ -443,21 +511,24 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                   variant="ghost"
                   className={cn(
                     "flex size-8 text-muted-foreground data-[state=open]:bg-muted w-6.5 h-6.5",
-                    (hasBuySuggestion || (hasReplaceSuggestion && mustReplace)) &&
-                    "animate-pulse border bg-black-100"
+                    (hasBuySuggestion ||
+                      (hasReplaceSuggestion && mustReplace)) &&
+                      "animate-pulse border bg-black-100",
                   )}
                 >
                   <MoreVerticalIcon />
                   <span className="sr-only">Open menu</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" >
+              <DropdownMenuContent align="end">
                 {canAddUnits && (
                   <DropdownMenuItem
-                    className={hasBuySuggestion ? cn("animate-pulse bg-zinc-100"): ""}
-                    onSelect={()=>{
-                      setAddUnitsDialogOpen(true)
-                      setSelectedPortfolioSecurity(row.original)
+                    className={
+                      hasBuySuggestion ? cn("animate-pulse bg-zinc-100") : ""
+                    }
+                    onSelect={() => {
+                      setAddUnitsDialogOpen(true);
+                      setSelectedPortfolioSecurity(row.original);
                     }}
                   >
                     Add Units
@@ -466,29 +537,31 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 {canSellUnits && (
                   <>
                     <DropdownMenuItem
-                      onSelect={()=>{
-                        setSellUnitsDialogOpen(true)
-                        setSelectedPortfolioSecurity(row.original)
+                      onSelect={() => {
+                        setSellUnitsDialogOpen(true);
+                        setSelectedPortfolioSecurity(row.original);
                       }}
                     >
                       Sell Units
                     </DropdownMenuItem>
                     {hasReplaceSuggestion && (
                       <DropdownMenuItem
-                        onSelect={()=>{
-                          setReplaceHoldingDialogOpen(true)
-                          setSelectedPortfolioSecurity(row.original)
+                        onSelect={() => {
+                          setReplaceHoldingDialogOpen(true);
+                          setSelectedPortfolioSecurity(row.original);
                         }}
-                        className={cn(mustReplace && "animate-pulse bg-zinc-100")}
+                        className={cn(
+                          mustReplace && "animate-pulse bg-zinc-100",
+                        )}
                       >
                         Replace
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem
                       variant="destructive"
-                      onSelect={()=>{
-                        setExitHoldingDialogOpen(true)
-                        setSelectedPortfolioSecurity(row.original)
+                      onSelect={() => {
+                        setExitHoldingDialogOpen(true);
+                        setSelectedPortfolioSecurity(row.original);
                       }}
                     >
                       Exit to Cash
@@ -498,9 +571,9 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 {canDeleteHolding && (
                   <DropdownMenuItem
                     variant="destructive"
-                    onSelect={()=>{
-                      setDeleteHoldingDialogOpen(true)
-                      setSelectedPortfolioSecurity(row.original)
+                    onSelect={() => {
+                      setDeleteHoldingDialogOpen(true);
+                      setSelectedPortfolioSecurity(row.original);
                     }}
                   >
                     Delete
@@ -512,22 +585,36 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       enableHiding: false,
-    }
-  ]
+    },
+  ];
 
-  const [sorting, setSorting] = useState<SortingState>([{ id: "Rank", desc: false }])
-  const [rowSelection, setRowSelection] = useState({})
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 1000})
-  const hiddenColumns: VisibilityState = { Rank: false, investment: false, LTP: false }
-  const [columnVisibility, setColumnVisibility] = useColumnVisibility("holdings", hiddenColumns);
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "Rank", desc: false },
+  ]);
+  const [rowSelection, setRowSelection] = useState({});
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: 1000,
+  });
+  const hiddenColumns: VisibilityState = {
+    Rank: false,
+    investment: false,
+    LTP: false,
+  };
+  const [columnVisibility, setColumnVisibility] = useColumnVisibility(
+    "holdings",
+    hiddenColumns,
+  );
   const [addUnitsDialogOpen, setAddUnitsDialogOpen] = useState(false);
   const [sellUnitsDialogOpen, setSellUnitsDialogOpen] = useState(false);
-  const [replaceHoldingDialogOpen, setReplaceHoldingDialogOpen] = useState(false);
+  const [replaceHoldingDialogOpen, setReplaceHoldingDialogOpen] =
+    useState(false);
   const [exitHoldingDialogOpen, setExitHoldingDialogOpen] = useState(false);
   const [deleteHoldingDialogOpen, setDeleteHoldingDialogOpen] = useState(false);
   const [editHoldingDialogOpen, setEditHoldingDialogOpen] = useState(false);
-  const [selectedPortfolioSecurity, setSelectedPortfolioSecurity] = useState<PortfolioSecurity>(portfolio.portfolioSecurities[0]);
+  const [selectedPortfolioSecurity, setSelectedPortfolioSecurity] =
+    useState<PortfolioSecurity>(portfolio.portfolioSecurities[0]);
 
   const table = useReactTable({
     data: portfolio.portfolioSecurities,
@@ -552,7 +639,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
     getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
-  })
+  });
 
   return (
     <>
@@ -566,18 +653,32 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               className="max-w-[300px]"
             />
             <div className="flex flex-row gap-1">
-              <HoldingsAddCombobox portfolio={portfolio} universe={universe.universeSecurities}/>
+              <HoldingsAddCombobox
+                portfolio={portfolio}
+                universe={universe.universeSecurities}
+              />
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
               <div className="hidden sm:block">
-                <Button variant="outline" onClick={()=>setShowDetails(!showDetails)}>
-                  <Eye/>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowDetails(!showDetails)}
+                >
+                  <Eye />
                 </Button>
               </div>
             </div>
           </div>
-          <TabsContent value="outline" className="flex flex-col gap-4 h-full min-h-0">
-            <DataTable data={portfolio.portfolioSecurities} table={table} columns={columns} skipPagination={true}/>
+          <TabsContent
+            value="outline"
+            className="flex flex-col gap-4 h-full min-h-0"
+          >
+            <DataTable
+              data={portfolio.portfolioSecurities}
+              table={table}
+              columns={columns}
+              skipPagination={true}
+            />
           </TabsContent>
         </div>
       </Tabs>
@@ -586,7 +687,11 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
           <VisuallyHidden>
             <DialogTitle>Add Units</DialogTitle>
           </VisuallyHidden>
-          <HoldingsAddUnitsForm portfolio={portfolio} security={selectedPortfolioSecurity} onSuccess={()=>setAddUnitsDialogOpen(false)}/>
+          <HoldingsAddUnitsForm
+            portfolio={portfolio}
+            security={selectedPortfolioSecurity}
+            onSuccess={() => setAddUnitsDialogOpen(false)}
+          />
         </DialogContent>
       </Dialog>
       <Dialog open={sellUnitsDialogOpen} onOpenChange={setSellUnitsDialogOpen}>
@@ -594,10 +699,17 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
           <VisuallyHidden>
             <DialogTitle>Sell Units</DialogTitle>
           </VisuallyHidden>
-          <SellUnitsForm portfolio={portfolio} portfolioSecurity={selectedPortfolioSecurity} onSuccess={()=>setSellUnitsDialogOpen(false)}/>
+          <SellUnitsForm
+            portfolio={portfolio}
+            portfolioSecurity={selectedPortfolioSecurity}
+            onSuccess={() => setSellUnitsDialogOpen(false)}
+          />
         </DialogContent>
       </Dialog>
-      <Dialog open={replaceHoldingDialogOpen} onOpenChange={setReplaceHoldingDialogOpen}>
+      <Dialog
+        open={replaceHoldingDialogOpen}
+        onOpenChange={setReplaceHoldingDialogOpen}
+      >
         <DialogContent className="sm:rounded-lg">
           <VisuallyHidden>
             <DialogTitle>Replace Holding</DialogTitle>
@@ -606,33 +718,55 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
             portfolio={portfolio}
             security={selectedPortfolioSecurity}
             securities={universe.universeSecurities}
-            onSuccess={()=>setReplaceHoldingDialogOpen(false)}/>
+            onSuccess={() => setReplaceHoldingDialogOpen(false)}
+          />
         </DialogContent>
       </Dialog>
-      <Dialog open={exitHoldingDialogOpen} onOpenChange={setExitHoldingDialogOpen}>
+      <Dialog
+        open={exitHoldingDialogOpen}
+        onOpenChange={setExitHoldingDialogOpen}
+      >
         <DialogContent className="sm:rounded-lg">
           <VisuallyHidden>
             <DialogTitle>Exit Units</DialogTitle>
           </VisuallyHidden>
-          <HoldingsExitForm portfolio={portfolio} portfolioSecurity={selectedPortfolioSecurity} onSuccess={()=>setExitHoldingDialogOpen(false)}/>
+          <HoldingsExitForm
+            portfolio={portfolio}
+            portfolioSecurity={selectedPortfolioSecurity}
+            onSuccess={() => setExitHoldingDialogOpen(false)}
+          />
         </DialogContent>
       </Dialog>
-      <Dialog open={deleteHoldingDialogOpen} onOpenChange={setDeleteHoldingDialogOpen}>
+      <Dialog
+        open={deleteHoldingDialogOpen}
+        onOpenChange={setDeleteHoldingDialogOpen}
+      >
         <DialogContent className="sm:rounded-lg">
           <VisuallyHidden>
             <DialogTitle>Delete Holding</DialogTitle>
           </VisuallyHidden>
-          <HoldingsDeleteForm portfolio={portfolio} security={selectedPortfolioSecurity} onSuccess={()=>setDeleteHoldingDialogOpen(false)}/>
+          <HoldingsDeleteForm
+            portfolio={portfolio}
+            security={selectedPortfolioSecurity}
+            onSuccess={() => setDeleteHoldingDialogOpen(false)}
+          />
         </DialogContent>
       </Dialog>
-      <Dialog open={editHoldingDialogOpen} onOpenChange={setEditHoldingDialogOpen}>
+      <Dialog
+        open={editHoldingDialogOpen}
+        onOpenChange={setEditHoldingDialogOpen}
+      >
         <DialogContent className="sm:rounded-lg">
           <VisuallyHidden>
             <DialogTitle>Edit Holding</DialogTitle>
           </VisuallyHidden>
-          <HoldingsEditForm portfolio={portfolio} security={selectedPortfolioSecurity} onSuccess={()=>setEditHoldingDialogOpen(false)}/>
+          <HoldingsEditForm
+            portfolio={portfolio}
+            security={selectedPortfolioSecurity}
+            onSuccess={() => setEditHoldingDialogOpen(false)}
+          />
         </DialogContent>
       </Dialog>
     </>
-  )
+  );
 }

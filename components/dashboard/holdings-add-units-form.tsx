@@ -1,37 +1,63 @@
-import {useActionState, useCallback, useEffect} from "react";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {z} from "zod";
-import {CircleCheck} from "lucide-react";
+import { useActionState, useCallback, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CircleCheck } from "lucide-react";
 
-import {asINR} from "@/lib/utils";
-import {Input} from "@/components/ui/input";
-import {Button} from "@/components/ui/button";
-import {CurrencyInput} from "@/components/ui/currency-input";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {PortfolioSecurity, BuyPortfolioSecuritySchema} from "@/lib/types/portfolio-security";
-import {Portfolio} from "@/lib/types/portfolio";
-import {FormState} from "@/lib/types/form-state";
-import {buyPortfolioSecurity} from "@/lib/actions/portfolio-security";
+import { asINR } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { SecurityBlock } from "@/components/dashboard/security-block";
+import {
+  PortfolioSecurity,
+  BuyPortfolioSecuritySchema,
+} from "@/lib/types/portfolio-security";
+import { Portfolio } from "@/lib/types/portfolio";
+import { FormState } from "@/lib/types/form-state";
+import { buyPortfolioSecurity } from "@/lib/actions/portfolio-security";
 
 type HoldingsAddUnitsFormProps = {
-  portfolio: Portfolio
-  security: PortfolioSecurity
-  onSuccess?: () => void
-}
+  portfolio: Portfolio;
+  security: PortfolioSecurity;
+  onSuccess?: () => void;
+};
 
-export function HoldingsAddUnitsForm({ portfolio, security, onSuccess }: HoldingsAddUnitsFormProps) {
-  const suggestedQty = security.suggestions?.find((s)=>s.type=="BUY")?.quantity || 1
-  const cashBalance = Number(portfolio.cashBalance)
-  const ltp = Number(security.ltp)
-  const prevClose = Number(security.previousClose)
+export function HoldingsAddUnitsForm({
+  portfolio,
+  security,
+  onSuccess,
+}: HoldingsAddUnitsFormProps) {
+  const suggestedQty =
+    security.suggestions?.find((s) => s.type == "BUY")?.quantity || 1;
+  const cashBalance = Number(portfolio.cashBalance);
+  const ltp = Number(security.ltp);
+  const prevClose = Number(security.previousClose);
   const schema = BuyPortfolioSecuritySchema(cashBalance, ltp, prevClose);
-  const buyPortfolioSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
-      buyPortfolioSecurity(prevState, formData, security.id, cashBalance, ltp, prevClose),
-    [security, cashBalance, ltp, prevClose]
+  const buyPortfolioSecurityAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
+      buyPortfolioSecurity(
+        prevState,
+        formData,
+        security.id,
+        cashBalance,
+        ltp,
+        prevClose,
+      ),
+    [security, cashBalance, ltp, prevClose],
   );
-  const [formState, formAction, isPending] = useActionState(buyPortfolioSecurityAction, undefined);
+  const [formState, formAction, isPending] = useActionState(
+    buyPortfolioSecurityAction,
+    undefined,
+  );
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -44,7 +70,9 @@ export function HoldingsAddUnitsForm({ portfolio, security, onSuccess }: Holding
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 500);
+      setTimeout(() => {
+        onSuccess?.();
+      }, 500);
     }
   }, [formState, onSuccess]);
 
@@ -90,7 +118,10 @@ export function HoldingsAddUnitsForm({ portfolio, security, onSuccess }: Holding
             <FormItem>
               <FormLabel>Buy Price (₹)</FormLabel>
               <FormControl>
-                <CurrencyInput placeholder={asINR(field.value || 0)} field={field} />
+                <CurrencyInput
+                  placeholder={asINR(field.value || 0)}
+                  field={field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -102,10 +133,17 @@ export function HoldingsAddUnitsForm({ portfolio, security, onSuccess }: Holding
         )}
 
         <div className="flex flex-row gap-2 items-center">
-          <Button disabled={!form.formState.isValid || isPending || formState?.success} type="submit">
+          <Button
+            disabled={
+              !form.formState.isValid || isPending || formState?.success
+            }
+            type="submit"
+          >
             Save
           </Button>
-          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+          {formState?.success && (
+            <CircleCheck size={20} className="text-green-600" />
+          )}
         </div>
       </form>
     </Form>

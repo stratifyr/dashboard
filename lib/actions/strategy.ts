@@ -1,12 +1,15 @@
-'use server'
+"use server";
 
-import {revalidatePath} from "next/cache";
+import { revalidatePath } from "next/cache";
 
-import {patchStrategy, postStrategy} from "@/lib/api/strategy";
-import {StrategyCreateSchema} from "@/lib/types/strategy";
-import {FormState} from "@/lib/types/form-state";
+import { patchStrategy, postStrategy } from "@/lib/api/strategy";
+import { StrategyCreateSchema } from "@/lib/types/strategy";
+import { FormState } from "@/lib/types/form-state";
 
-export async function createStrategy(prevState: FormState, formData: FormData): Promise<FormState> {
+export async function createStrategy(
+  prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const strategyMetricsRaw = formData.getAll("strategyMetrics");
   const parsed = StrategyCreateSchema.safeParse({
     name: formData.get("name"),
@@ -15,7 +18,7 @@ export async function createStrategy(prevState: FormState, formData: FormData): 
 
   if (!parsed.success) {
     return {
-      message: parsed.error.errors[0].message
+      message: parsed.error.errors[0].message,
     };
   }
 
@@ -29,7 +32,12 @@ export async function createStrategy(prevState: FormState, formData: FormData): 
   }
 }
 
-export async function updateStrategy(prevState: FormState, formData: FormData, strategyId: number, portfolioId?: number): Promise<FormState> {
+export async function updateStrategy(
+  prevState: FormState,
+  formData: FormData,
+  strategyId: number,
+  portfolioId?: number,
+): Promise<FormState> {
   const strategyMetricsRaw = formData.getAll("strategyMetrics");
   const parsed = StrategyCreateSchema.safeParse({
     name: formData.get("name"),
@@ -38,7 +46,7 @@ export async function updateStrategy(prevState: FormState, formData: FormData, s
 
   if (!parsed.success) {
     return {
-      message: parsed.error.errors[0].message
+      message: parsed.error.errors[0].message,
     };
   }
 
@@ -51,10 +59,9 @@ export async function updateStrategy(prevState: FormState, formData: FormData, s
   }
 
   if (portfolioId) {
-    revalidatePath(`/portfolios/${portfolioId}/holdings`)
-    revalidatePath(`/portfolios/${portfolioId}/universe`)
+    revalidatePath(`/portfolios/${portfolioId}/holdings`);
+    revalidatePath(`/portfolios/${portfolioId}/universe`);
   }
 
   return { success: true };
 }
-

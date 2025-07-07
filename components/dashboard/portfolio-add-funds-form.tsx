@@ -1,36 +1,52 @@
-import {useActionState, useCallback, useEffect} from "react";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {z} from "zod";
-import {CircleCheck} from "lucide-react";
+import { useActionState, useCallback, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CircleCheck } from "lucide-react";
 
-import {updatePortfolio} from "@/lib/actions/portfolio";
-import {Button} from "@/components/ui/button";
-import {CurrencyInput} from "@/components/ui/currency-input";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Portfolio, PortfolioUpdateSchema} from "@/lib/types/portfolio";
-import {FormState} from "@/lib/types/form-state";
+import { updatePortfolio } from "@/lib/actions/portfolio";
+import { Button } from "@/components/ui/button";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Portfolio, PortfolioUpdateSchema } from "@/lib/types/portfolio";
+import { FormState } from "@/lib/types/form-state";
 
 type AddFundsFormFormProps = {
-  portfolio: Portfolio
-  onSuccess?: () => void
-}
+  portfolio: Portfolio;
+  onSuccess?: () => void;
+};
 
 export function AddFundsForm({ portfolio, onSuccess }: AddFundsFormFormProps) {
-  const updatePortfolioAction = useCallback((prevState: FormState, formData: FormData) =>
-      updatePortfolio(prevState, formData, portfolio.id, Number(portfolio.cashBalance)),
-    [portfolio.id, portfolio.cashBalance]
+  const updatePortfolioAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
+      updatePortfolio(
+        prevState,
+        formData,
+        portfolio.id,
+        Number(portfolio.cashBalance),
+      ),
+    [portfolio.id, portfolio.cashBalance],
   );
-  const [formState, formAction, isPending] = useActionState(updatePortfolioAction, undefined);
+  const [formState, formAction, isPending] = useActionState(
+    updatePortfolioAction,
+    undefined,
+  );
 
-  const schema = PortfolioUpdateSchema(Number(portfolio.cashBalance))
+  const schema = PortfolioUpdateSchema(Number(portfolio.cashBalance));
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
       addFunds: 10000,
     },
-    mode: "onChange"
+    mode: "onChange",
   });
 
   useEffect(() => {
@@ -66,7 +82,9 @@ export function AddFundsForm({ portfolio, onSuccess }: AddFundsFormFormProps) {
           <Button disabled={isPending || formState?.success} type="submit">
             Add
           </Button>
-          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+          {formState?.success && (
+            <CircleCheck size={20} className="text-green-600" />
+          )}
         </div>
       </form>
     </Form>

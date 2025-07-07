@@ -1,16 +1,23 @@
-import {notFound} from "next/navigation";
+import { notFound } from "next/navigation";
 
-import {getPortfolioUniverse} from "@/lib/api/portfolio-universe";
-import {getPortfolioByID} from "@/lib/api/portfolio";
+import { getPortfolioUniverse } from "@/lib/api/portfolio-universe";
+import { getPortfolioByID } from "@/lib/api/portfolio";
 import PortfolioCard from "@/components/dashboard/portfolio-card";
-import {HoldingsTable} from "@/components/dashboard/holdings-table";
+import { HoldingsTable } from "@/components/dashboard/holdings-table";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const {id} = await params
-  const [portfolio, portfolioUniverse] = await Promise.all([getPortfolioByID(Number(id)),getPortfolioUniverse(Number(id))])
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const [portfolio, portfolioUniverse] = await Promise.all([
+    getPortfolioByID(Number(id)),
+    getPortfolioUniverse(Number(id)),
+  ]);
 
   if (portfolio == null || portfolioUniverse == null) {
-    notFound()
+    notFound();
   }
 
   return (
@@ -18,5 +25,5 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <PortfolioCard portfolio={portfolio} />
       <HoldingsTable portfolio={portfolio} universe={portfolioUniverse} />
     </div>
-  )
+  );
 }

@@ -1,14 +1,21 @@
-'use client'
+"use client";
 
-import { z } from 'zod'
-import {useActionState, useEffect} from 'react'
-import { createPortfolio } from '@/lib/actions/portfolio'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import {Universe} from "@/lib/types/universe";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {ControllerRenderProps, useForm} from "react-hook-form";
-import {Form, FormField, FormControl, FormLabel, FormItem, FormMessage} from "@/components/ui/form";
+import { z } from "zod";
+import { useActionState, useEffect } from "react";
+import { createPortfolio } from "@/lib/actions/portfolio";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Universe } from "@/lib/types/universe";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ControllerRenderProps, useForm } from "react-hook-form";
+import {
+  Form,
+  FormField,
+  FormControl,
+  FormLabel,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
@@ -16,22 +23,29 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
-  SelectValue
-} from "@/components/ui/select"
+  SelectValue,
+} from "@/components/ui/select";
 import * as React from "react";
-import {Strategy} from "@/lib/types/strategy";
-import {PortfolioCreate, PortfolioCreateSchema} from "@/lib/types/portfolio";
-import {CurrencyInput} from "@/components/ui/currency-input";
-import {CircleCheck} from "lucide-react";
+import { Strategy } from "@/lib/types/strategy";
+import { PortfolioCreate, PortfolioCreateSchema } from "@/lib/types/portfolio";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import { CircleCheck } from "lucide-react";
 
 type PortfolioFormProps = {
-  universes: Universe[]
-  strategies: Strategy[]
-  onSuccess?: () => void
-}
+  universes: Universe[];
+  strategies: Strategy[];
+  onSuccess?: () => void;
+};
 
-export function PortfolioForm({ universes, strategies, onSuccess }: PortfolioFormProps) {
-  const [formState, formAction, isPending] = useActionState(createPortfolio, undefined)
+export function PortfolioForm({
+  universes,
+  strategies,
+  onSuccess,
+}: PortfolioFormProps) {
+  const [formState, formAction, isPending] = useActionState(
+    createPortfolio,
+    undefined,
+  );
 
   const form = useForm<z.infer<typeof PortfolioCreateSchema>>({
     resolver: zodResolver(PortfolioCreateSchema),
@@ -42,12 +56,14 @@ export function PortfolioForm({ universes, strategies, onSuccess }: PortfolioFor
       rebalanceInterval: 5,
       noOfHoldings: 20,
       initialInvestment: 500000,
-    }
-  })
+    },
+  });
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 500);
+      setTimeout(() => {
+        onSuccess?.();
+      }, 500);
     }
   }, [formState, onSuccess]);
 
@@ -136,9 +152,7 @@ export function PortfolioForm({ universes, strategies, onSuccess }: PortfolioFor
             <FormItem>
               <FormLabel>Investment (₹)</FormLabel>
               <FormControl>
-                <CurrencyInput
-                  placeholder="5,00,000"
-                  field={field}/>
+                <CurrencyInput placeholder="5,00,000" field={field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -148,17 +162,30 @@ export function PortfolioForm({ universes, strategies, onSuccess }: PortfolioFor
           <p className="text-sm text-red-500">{formState.message}</p>
         )}
         <div className="flex flex-row gap-2 items-center">
-          <Button disabled={!form.formState.isValid || isPending || formState?.success} type="submit">
+          <Button
+            disabled={
+              !form.formState.isValid || isPending || formState?.success
+            }
+            type="submit"
+          >
             Save
           </Button>
-          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+          {formState?.success && (
+            <CircleCheck size={20} className="text-green-600" />
+          )}
         </div>
       </form>
     </Form>
-  )
+  );
 }
 
-const UniverseSelect = ({ universes, field }: { universes: Universe[], field: ControllerRenderProps<PortfolioCreate, "universeId"> }): JSX.Element => {
+const UniverseSelect = ({
+  universes,
+  field,
+}: {
+  universes: Universe[];
+  field: ControllerRenderProps<PortfolioCreate, "universeId">;
+}): JSX.Element => {
   const stratifyrUniverses = universes.filter((u) => u.userId === 1);
   const userUniverses = universes.filter((u) => u.userId !== 1);
 
@@ -173,7 +200,7 @@ const UniverseSelect = ({ universes, field }: { universes: Universe[], field: Co
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            {userUniverses.map(u => (
+            {userUniverses.map((u) => (
               <SelectItem key={u.id.toString()} value={u.id.toString()}>
                 {u.name}
               </SelectItem>
@@ -181,7 +208,7 @@ const UniverseSelect = ({ universes, field }: { universes: Universe[], field: Co
           </SelectGroup>
           <SelectGroup>
             <SelectLabel>By Stratifyr</SelectLabel>
-            {stratifyrUniverses.map(u => (
+            {stratifyrUniverses.map((u) => (
               <SelectItem key={u.id.toString()} value={u.id.toString()}>
                 {u.name}
               </SelectItem>
@@ -199,7 +226,13 @@ const UniverseSelect = ({ universes, field }: { universes: Universe[], field: Co
   );
 };
 
-const StrategySelect = ({ strategies, field }: { strategies: Strategy[], field: ControllerRenderProps<PortfolioCreate, "strategyId"> }): JSX.Element => {
+const StrategySelect = ({
+  strategies,
+  field,
+}: {
+  strategies: Strategy[];
+  field: ControllerRenderProps<PortfolioCreate, "strategyId">;
+}): JSX.Element => {
   const stratifyrStrategies = strategies.filter((s) => s.userId === 1);
   const userStrategies = strategies.filter((s) => s.userId !== 1);
 
@@ -214,7 +247,7 @@ const StrategySelect = ({ strategies, field }: { strategies: Strategy[], field: 
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            {userStrategies.map(s => (
+            {userStrategies.map((s) => (
               <SelectItem key={s.id.toString()} value={s.id.toString()}>
                 {s.name}
               </SelectItem>
@@ -222,7 +255,7 @@ const StrategySelect = ({ strategies, field }: { strategies: Strategy[], field: 
           </SelectGroup>
           <SelectGroup>
             <SelectLabel>By Stratifyr</SelectLabel>
-            {stratifyrStrategies.map(s => (
+            {stratifyrStrategies.map((s) => (
               <SelectItem key={s.id.toString()} value={s.id.toString()}>
                 {s.name}
               </SelectItem>

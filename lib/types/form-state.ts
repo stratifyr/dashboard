@@ -1,4 +1,6 @@
-export type FormState = {
-  success?: boolean;
-  message?: string;
-} | undefined;
+export type FormState =
+  | {
+      success?: boolean;
+      message?: string;
+    }
+  | undefined;

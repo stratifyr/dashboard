@@ -1,47 +1,87 @@
-'use client'
+"use client";
 
-import {useActionState, useCallback, useEffect, useMemo, useRef, useState} from 'react'
-import {zodResolver} from "@hookform/resolvers/zod";
-import {useForm} from "react-hook-form";
-import {z} from 'zod'
-import {CircleCheck, Plus, X} from "lucide-react";
+import {
+  useActionState,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { CircleCheck, Plus, X } from "lucide-react";
 
-import {Input} from '@/components/ui/input'
-import {Button} from '@/components/ui/button'
-import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
-import {Metric} from "@/lib/types/metric";
-import {StrategyMetric, StrategyUpdateSchema} from "@/lib/types/strategy";
-import {Portfolio} from "@/lib/types/portfolio";
-import {FormState} from "@/lib/types/form-state";
-import {updateStrategy} from "@/lib/actions/strategy";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormField,
+  FormControl,
+  FormItem,
+  FormMessage,
+  FormLabel,
+} from "@/components/ui/form";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Metric } from "@/lib/types/metric";
+import { StrategyMetric, StrategyUpdateSchema } from "@/lib/types/strategy";
+import { Portfolio } from "@/lib/types/portfolio";
+import { FormState } from "@/lib/types/form-state";
+import { updateStrategy } from "@/lib/actions/strategy";
 
 type StrategyUpdateFormProps = {
-  portfolio: Portfolio
-  metrics: Metric[]
-  onSuccess?: () => void
-}
+  portfolio: Portfolio;
+  metrics: Metric[];
+  onSuccess?: () => void;
+};
 
-export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUpdateFormProps) {
-  const editStrategyAction = useCallback((prevState: FormState, formData: FormData) =>
+export function UpdateStrategyForm({
+  portfolio,
+  metrics,
+  onSuccess,
+}: StrategyUpdateFormProps) {
+  const editStrategyAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
       updateStrategy(prevState, formData, portfolio.strategyId, portfolio.id),
-    [portfolio]
+    [portfolio],
   );
-  const [formState, formAction, isPending] = useActionState(editStrategyAction, undefined);
-  const [selectedMetrics, setSelectedMetrics] = useState(portfolio.strategy.metrics);
+  const [formState, formAction, isPending] = useActionState(
+    editStrategyAction,
+    undefined,
+  );
+  const [selectedMetrics, setSelectedMetrics] = useState(
+    portfolio.strategy.metrics,
+  );
   const [tempWeight, setTempWeight] = useState<string | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const inputDebounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const strategyMetricIds = selectedMetrics.map((m) => m.metricId);
-  const availableMetrics = metrics.filter((m) => !strategyMetricIds.includes(m.id));
+  const availableMetrics = metrics.filter(
+    (m) => !strategyMetricIds.includes(m.id),
+  );
 
   const form = useForm<z.infer<typeof StrategyUpdateSchema>>({
     resolver: zodResolver(StrategyUpdateSchema),
     defaultValues: {
       name: portfolio.strategy.name,
-      strategyMetrics: selectedMetrics.map((m) => ({ metricId: m.metricId, weight: Number(m.weight) })),
+      strategyMetrics: selectedMetrics.map((m) => ({
+        metricId: m.metricId,
+        weight: Number(m.weight),
+      })),
     },
     mode: "onChange",
   });
@@ -64,8 +104,12 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
   };
 
   const handleRemoveMetric = (id: number) => {
-    const updatedMetrics = strategyMetrics.filter((metric) => metric.metricId !== id);
-    setSelectedMetrics((prev) => prev.filter((metric) => metric.metricId !== id));
+    const updatedMetrics = strategyMetrics.filter(
+      (metric) => metric.metricId !== id,
+    );
+    setSelectedMetrics((prev) =>
+      prev.filter((metric) => metric.metricId !== id),
+    );
     setValue("strategyMetrics", updatedMetrics, { shouldValidate: true });
   };
 
@@ -86,7 +130,7 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
     setValue(
       "strategyMetrics",
       [...strategyMetrics, { metricId: newMetric.metricId, weight: 0 }],
-      { shouldValidate: true }
+      { shouldValidate: true },
     );
   };
 
@@ -113,16 +157,28 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
             render={() => (
               <FormItem>
                 <FormLabel>Formula</FormLabel>
-                <span className="text-muted-foreground text-sm">The sum of weights must sum up to 100%</span>
+                <span className="text-muted-foreground text-sm">
+                  The sum of weights must sum up to 100%
+                </span>
                 <div className="flex justify-center my-2">
-                  <AddMetricsComboboxDemo metrics={availableMetrics} onAddMetricAction={handleAddMetric} />
+                  <AddMetricsComboboxDemo
+                    metrics={availableMetrics}
+                    onAddMetricAction={handleAddMetric}
+                  />
                 </div>
                 <FormControl>
                   <div className="flex flex-1 flex-col max-h-[calc(100vh-220px)] overflow-y-auto mb-2">
                     {strategyMetrics.map((metric, index) => {
-                      const [name, sub] = (selectedMetrics.find((m) => m.metricId === metric.metricId)?.name || "").split("_");
+                      const [name, sub] = (
+                        selectedMetrics.find(
+                          (m) => m.metricId === metric.metricId,
+                        )?.name || ""
+                      ).split("_");
                       return (
-                        <div key={metric.metricId} className="flex-col justify-items-center">
+                        <div
+                          key={metric.metricId}
+                          className="flex-col justify-items-center"
+                        >
                           <div className="flex flex-row gap-2 items-center">
                             <Input
                               className="max-w-[5rem]"
@@ -143,7 +199,9 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
                                   clearTimeout(inputDebounceRef.current);
                                 }
                                 inputDebounceRef.current = setTimeout(() => {
-                                  const parsedValue = parseFloat(e.target.value);
+                                  const parsedValue = parseFloat(
+                                    e.target.value,
+                                  );
                                   if (!isNaN(parsedValue)) {
                                     handleWeightChange(index, parsedValue);
                                   }
@@ -173,13 +231,17 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
                                 variant="secondary"
                                 className="size-5"
                                 disabled={strategyMetrics.length <= 1}
-                                onClick={() => handleRemoveMetric(metric.metricId)}
+                                onClick={() =>
+                                  handleRemoveMetric(metric.metricId)
+                                }
                               >
                                 <X />
                               </Button>
                             </div>
                           </div>
-                          {index !== strategyMetrics.length - 1 && <Plus className="m-1 text-muted-foreground" />}
+                          {index !== strategyMetrics.length - 1 && (
+                            <Plus className="m-1 text-muted-foreground" />
+                          )}
                         </div>
                       );
                     })}
@@ -199,12 +261,21 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
             />
           ))}
 
-          {formState?.message && <p className="text-sm text-red-500">{formState.message}</p>}
+          {formState?.message && (
+            <p className="text-sm text-red-500">{formState.message}</p>
+          )}
           <div className="flex items-center gap-4">
-            <Button disabled={ !form.formState.isValid || isPending || formState?.success } type="submit">
+            <Button
+              disabled={
+                !form.formState.isValid || isPending || formState?.success
+              }
+              type="submit"
+            >
               Save
             </Button>
-            {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+            {formState?.success && (
+              <CircleCheck size={20} className="text-green-600" />
+            )}
           </div>
         </form>
       </Form>
@@ -217,14 +288,19 @@ type AddMetricsComboboxDemoProps = {
   onAddMetricAction: (metric: Metric) => void;
 };
 
-export function AddMetricsComboboxDemo({ metrics, onAddMetricAction }: AddMetricsComboboxDemoProps) {
+export function AddMetricsComboboxDemo({
+  metrics,
+  onAddMetricAction,
+}: AddMetricsComboboxDemoProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
   // Filter metrics based on search
   const filteredMetrics = useMemo(() => {
     if (!search.trim()) return metrics;
-    return metrics.filter((m) => m.name.toLowerCase().includes(search.toLowerCase()));
+    return metrics.filter((m) =>
+      m.name.toLowerCase().includes(search.toLowerCase()),
+    );
   }, [metrics, search]);
 
   return (

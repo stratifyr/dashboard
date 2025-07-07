@@ -1,19 +1,19 @@
-import {cookies} from 'next/headers';
-import {notFound, redirect} from 'next/navigation';
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 
 export async function serverFetch<T>(
   path: string,
-  options: Omit<RequestInit, 'headers'> & { headers?: HeadersInit } = {}
-): Promise<T|null> {
+  options: Omit<RequestInit, "headers"> & { headers?: HeadersInit } = {},
+): Promise<T | null> {
   const cookieStore = await cookies();
-  const token = cookieStore.get('token')?.value;
+  const token = cookieStore.get("token")?.value;
 
   if (!token) {
-    redirect('/login');
+    redirect("/login");
   }
 
   const headers = new Headers(options.headers || {});
-  headers.set('Authorization', `Bearer ${token}`);
+  headers.set("Authorization", `Bearer ${token}`);
 
   const resp = await fetch(`${process.env.NEXT_PUBLIC_API_HOST}${path}`, {
     ...options,
@@ -21,31 +21,31 @@ export async function serverFetch<T>(
   });
 
   if (resp.status === 401) {
-    redirect('/login')
+    redirect("/login");
   }
 
-  if (resp.status == 404 ) {
-    notFound()
+  if (resp.status == 404) {
+    notFound();
   }
 
   if (!resp.ok) {
-    let errorMessage = `something went wrong!`
+    let errorMessage = `something went wrong!`;
     try {
-      const errorData = await resp.json()
+      const errorData = await resp.json();
       if (errorData?.error?.message) {
-        errorMessage = errorData.error.message
+        errorMessage = errorData.error.message;
       }
     } catch {
       // ignore parse errors
     }
-    throw new Error(errorMessage)
+    throw new Error(errorMessage);
   }
 
   if (resp.status == 204) {
-    return null
+    return null;
   }
 
-  const res = await resp.json()
+  const res = await resp.json();
 
   return res.data;
 }

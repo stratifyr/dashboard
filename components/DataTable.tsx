@@ -1,31 +1,45 @@
-import {useMemo} from "react";
-import {Table as ReactTable, ColumnDef, flexRender} from "@tanstack/react-table";
-import {SortableContext, verticalListSortingStrategy} from "@dnd-kit/sortable";
-import {UniqueIdentifier} from "@dnd-kit/core";
+import { useMemo } from "react";
+import {
+  Table as ReactTable,
+  ColumnDef,
+  flexRender,
+} from "@tanstack/react-table";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { UniqueIdentifier } from "@dnd-kit/core";
 
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table";
-import {TablePagination} from "@/components/TablePagination";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { TablePagination } from "@/components/TablePagination";
 
 type BaseEntity = {
   id: UniqueIdentifier;
 };
 
 type DataTableProps<TData extends BaseEntity> = {
-  data: TData[]
-  table: ReactTable<TData>
-  columns: ColumnDef<TData>[]
-  skipPagination?: boolean
+  data: TData[];
+  table: ReactTable<TData>;
+  columns: ColumnDef<TData>[];
+  skipPagination?: boolean;
 };
 
 export function DataTable<TData extends BaseEntity>({
-                                                      data,
-                                                      table,
-                                                      columns,
-                                                      skipPagination,
-                                                    }: DataTableProps<TData>): JSX.Element {
+  data,
+  table,
+  columns,
+  skipPagination,
+}: DataTableProps<TData>): JSX.Element {
   const dataIds = useMemo<UniqueIdentifier[]>(
     () => data.map((item) => item.id ?? "unknown-id"),
-    [data]
+    [data],
   );
 
   return (
@@ -44,7 +58,10 @@ export function DataTable<TData extends BaseEntity>({
                   >
                     {header.isPlaceholder
                       ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
                   </TableHead>
                 ))}
               </TableRow>
@@ -54,7 +71,10 @@ export function DataTable<TData extends BaseEntity>({
           {/* Table Body */}
           <TableBody>
             {table.getRowModel().rows?.length ? (
-              <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
+              <SortableContext
+                items={dataIds}
+                strategy={verticalListSortingStrategy}
+              >
                 {table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
@@ -66,7 +86,10 @@ export function DataTable<TData extends BaseEntity>({
                         key={cell.id}
                         className="py-2 text-left" // Adjust alignment here
                       >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
                       </TableCell>
                     ))}
                   </TableRow>
@@ -74,7 +97,10 @@ export function DataTable<TData extends BaseEntity>({
               </SortableContext>
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   No results.
                 </TableCell>
               </TableRow>
@@ -85,7 +111,7 @@ export function DataTable<TData extends BaseEntity>({
 
       {/* Pagination */}
       <div className="sticky bottom-0 pb-2">
-      {!skipPagination && <TablePagination table={table} />}
+        {!skipPagination && <TablePagination table={table} />}
       </div>
     </>
   );

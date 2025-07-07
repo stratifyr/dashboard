@@ -1,24 +1,28 @@
-import {notFound} from "next/navigation";
+import { notFound } from "next/navigation";
 
-import {getPortfolioByID} from "@/lib/api/portfolio";
+import { getPortfolioByID } from "@/lib/api/portfolio";
 import HoldingsTreeMap from "@/components/dashboard/holdings-treemap";
 import PortfolioCard from "@/components/dashboard/portfolio-card";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const {id} = await params
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
 
-  const portfolio = await getPortfolioByID(Number(id))
+  const portfolio = await getPortfolioByID(Number(id));
 
   if (portfolio == null) {
-    notFound()
+    notFound();
 
-    return
+    return;
   }
 
   return (
     <div className="h-full p-4 pt-0 lg:px-6 flex flex-col gap-2">
       <PortfolioCard portfolio={portfolio} />
-      <HoldingsTreeMap securities={portfolio.portfolioSecurities}/>
+      <HoldingsTreeMap securities={portfolio.portfolioSecurities} />
     </div>
-  )
+  );
 }

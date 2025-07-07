@@ -1,45 +1,88 @@
-import {useActionState, useCallback, useEffect} from "react";
-import {useForm} from "react-hook-form";
-import {notFound} from "next/navigation";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {z} from "zod";
-import {CircleCheck, ReplaceIcon} from "lucide-react";
+import { useActionState, useCallback, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { notFound } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CircleCheck, ReplaceIcon } from "lucide-react";
 
-import {Input} from "@/components/ui/input";
-import {asINR} from "@/lib/utils";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {CurrencyInput} from "@/components/ui/currency-input";
-import {Button} from "@/components/ui/button";
-import {Portfolio} from "@/lib/types/portfolio";
-import {PortfolioSecurity, ReplacePortfolioSecuritySchema} from "@/lib/types/portfolio-security";
-import {UniverseSecurity} from "@/lib/types/portfolio-universe";
-import {FormState} from "@/lib/types/form-state";
-import {replacePortfolioSecurity} from "@/lib/actions/portfolio-security";
+import { Input } from "@/components/ui/input";
+import { asINR } from "@/lib/utils";
+import { SecurityBlock } from "@/components/dashboard/security-block";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import { Button } from "@/components/ui/button";
+import { Portfolio } from "@/lib/types/portfolio";
+import {
+  PortfolioSecurity,
+  ReplacePortfolioSecuritySchema,
+} from "@/lib/types/portfolio-security";
+import { UniverseSecurity } from "@/lib/types/portfolio-universe";
+import { FormState } from "@/lib/types/form-state";
+import { replacePortfolioSecurity } from "@/lib/actions/portfolio-security";
 
 type HoldingsReplaceFormProps = {
-  portfolio: Portfolio
-  security: PortfolioSecurity
-  securities: UniverseSecurity[]
-  onSuccess?: () => void
-}
+  portfolio: Portfolio;
+  security: PortfolioSecurity;
+  securities: UniverseSecurity[];
+  onSuccess?: () => void;
+};
 
-export function HoldingsReplaceForm({ portfolio, security, securities, onSuccess }: HoldingsReplaceFormProps) {
-  const replacementID = security.suggestions?.find((s)=>s.type=="REPLACE")?.securityId
-  const replacement = securities.find((s)=>s.securityId==replacementID)
-  const replacementQty = security.suggestions?.find((s)=>s.type=="REPLACE")?.quantity
+export function HoldingsReplaceForm({
+  portfolio,
+  security,
+  securities,
+  onSuccess,
+}: HoldingsReplaceFormProps) {
+  const replacementID = security.suggestions?.find(
+    (s) => s.type == "REPLACE",
+  )?.securityId;
+  const replacement = securities.find((s) => s.securityId == replacementID);
+  const replacementQty = security.suggestions?.find(
+    (s) => s.type == "REPLACE",
+  )?.quantity;
 
-  if (!replacement) notFound()
+  if (!replacement) notFound();
 
-  const cashBalance = Number(portfolio.cashBalance)
-  const holdingPrevClose = Number(security.previousClose)
-  const replacementPrevClose = Number(replacement.previousClose)
-  const schema = ReplacePortfolioSecuritySchema(cashBalance, holdingPrevClose, security.quantity, replacementPrevClose);
-  const replaceHoldingAction = useCallback((prevState: FormState, formData: FormData) =>
-      replacePortfolioSecurity(prevState, formData, security.id, replacement.securityId, cashBalance, holdingPrevClose, security.quantity, replacementPrevClose),
-    [security, replacement, cashBalance, holdingPrevClose, replacementPrevClose]
+  const cashBalance = Number(portfolio.cashBalance);
+  const holdingPrevClose = Number(security.previousClose);
+  const replacementPrevClose = Number(replacement.previousClose);
+  const schema = ReplacePortfolioSecuritySchema(
+    cashBalance,
+    holdingPrevClose,
+    security.quantity,
+    replacementPrevClose,
   );
-  const [formState, formAction, isPending] = useActionState(replaceHoldingAction, undefined);
+  const replaceHoldingAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
+      replacePortfolioSecurity(
+        prevState,
+        formData,
+        security.id,
+        replacement.securityId,
+        cashBalance,
+        holdingPrevClose,
+        security.quantity,
+        replacementPrevClose,
+      ),
+    [
+      security,
+      replacement,
+      cashBalance,
+      holdingPrevClose,
+      replacementPrevClose,
+    ],
+  );
+  const [formState, formAction, isPending] = useActionState(
+    replaceHoldingAction,
+    undefined,
+  );
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -54,7 +97,9 @@ export function HoldingsReplaceForm({ portfolio, security, securities, onSuccess
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 100);
+      setTimeout(() => {
+        onSuccess?.();
+      }, 100);
     }
   }, [formState, onSuccess]);
 
@@ -78,7 +123,10 @@ export function HoldingsReplaceForm({ portfolio, security, securities, onSuccess
             <FormItem>
               <FormLabel>Exit Price (₹)</FormLabel>
               <FormControl>
-                <CurrencyInput placeholder={asINR(field.value || 0)} field={field} />
+                <CurrencyInput
+                  placeholder={asINR(field.value || 0)}
+                  field={field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -120,7 +168,10 @@ export function HoldingsReplaceForm({ portfolio, security, securities, onSuccess
             <FormItem>
               <FormLabel>Buy Price (₹)</FormLabel>
               <FormControl>
-                <CurrencyInput placeholder={asINR(field.value || 0)} field={field} />
+                <CurrencyInput
+                  placeholder={asINR(field.value || 0)}
+                  field={field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -132,10 +183,17 @@ export function HoldingsReplaceForm({ portfolio, security, securities, onSuccess
         )}
 
         <div className="flex flex-row gap-2 items-center">
-          <Button disabled={!form.formState.isValid || isPending || formState?.success} type="submit">
+          <Button
+            disabled={
+              !form.formState.isValid || isPending || formState?.success
+            }
+            type="submit"
+          >
             Save
           </Button>
-          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+          {formState?.success && (
+            <CircleCheck size={20} className="text-green-600" />
+          )}
         </div>
       </form>
     </Form>

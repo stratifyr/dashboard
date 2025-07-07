@@ -1,92 +1,99 @@
-import {z} from "zod";
-import {PortfolioSecurity} from "@/lib/types/portfolio-security";
-import {StrategyMetric} from "@/lib/types/strategy";
+import { z } from "zod";
+import { PortfolioSecurity } from "@/lib/types/portfolio-security";
+import { StrategyMetric } from "@/lib/types/strategy";
 
 export type Portfolio = {
-  id: number
-  userId: number
-  universeId: number
-  strategyId: number
-  name: string
-  rebalanceInterval: number
-  noOfHoldings: number
-  initialInvestment: string
-  cashFlows: string
-  cashBalance: string
-  holdingsInvestedAmount: string
-  holdingsMarketValue: string
-  profitLoss: string
-  createdAt: string
-  updatedAt: string
+  id: number;
+  userId: number;
+  universeId: number;
+  strategyId: number;
+  name: string;
+  rebalanceInterval: number;
+  noOfHoldings: number;
+  initialInvestment: string;
+  cashFlows: string;
+  cashBalance: string;
+  holdingsInvestedAmount: string;
+  holdingsMarketValue: string;
+  profitLoss: string;
+  createdAt: string;
+  updatedAt: string;
   universe: {
-    name: string
-    noOfSecurities: number
-  }
+    name: string;
+    noOfSecurities: number;
+  };
   strategy: {
-    name: string
-    metrics: StrategyMetric[]
-  }
-  portfolioSecurities: PortfolioSecurity[]
-}
+    name: string;
+    metrics: StrategyMetric[];
+  };
+  portfolioSecurities: PortfolioSecurity[];
+};
 
 export type PortfolioCreate = {
-  name: string
-  universeId: number
-  strategyId: number
-  rebalanceInterval: number
-  noOfHoldings: number
-  initialInvestment: number
-}
+  name: string;
+  universeId: number;
+  strategyId: number;
+  rebalanceInterval: number;
+  noOfHoldings: number;
+  initialInvestment: number;
+};
 
 export const PortfolioCreateSchema = z.object({
-  name: z.string()
-    .min(3, { message: "Name must be at least 3 characters." }),
-  universeId: z.number()
-    .min(1, { message: "Please select a universe." }),
-  strategyId: z.number()
-    .min(1, { message: "Please select a strategy." }),
-  rebalanceInterval: z.number()
+  name: z.string().min(3, { message: "Name must be at least 3 characters." }),
+  universeId: z.number().min(1, { message: "Please select a universe." }),
+  strategyId: z.number().min(1, { message: "Please select a strategy." }),
+  rebalanceInterval: z
+    .number()
     .min(2, { message: "Must be greater than 1 (T+1 settlement)." })
     .max(365, { message: "Choose a value lesser than 365" }),
-  noOfHoldings: z.number()
+  noOfHoldings: z
+    .number()
     .min(1, { message: "Portfolio should have at least one stock." })
     .max(500, { message: "Portfolio should not have more than 500 stocks." }),
-  initialInvestment: z.number()
+  initialInvestment: z
+    .number()
     .positive({ message: "Initial investment must be a positive number." }),
 });
 
 export type PortfolioUpdate = {
-  name?: string
-  universeId?: number
-  strategyId?: number
-  rebalanceInterval?: number
-  cashBalance?: number
-  addFunds?: number
-  withdrawFunds?: number
-}
+  name?: string;
+  universeId?: number;
+  strategyId?: number;
+  rebalanceInterval?: number;
+  cashBalance?: number;
+  addFunds?: number;
+  withdrawFunds?: number;
+};
 
-export const PortfolioUpdateSchema = (cashBalance: number) => z
-  .object({
-    name: z.string()
+export const PortfolioUpdateSchema = (cashBalance: number) =>
+  z.object({
+    name: z
+      .string()
       .min(3, { message: "Name must be at least 3 characters." })
       .optional(),
-    universeId: z.number()
+    universeId: z
+      .number()
       .min(1, { message: "Please select a valid universe." })
       .optional(),
-    strategyId: z.number()
+    strategyId: z
+      .number()
       .min(1, { message: "Please select a valid strategy." })
       .optional(),
-    rebalanceInterval: z.number()
+    rebalanceInterval: z
+      .number()
       .min(2, { message: "Must be greater than 1 (T+1 settlement)." })
       .max(365, { message: "Choose a value less than 365." })
       .optional(),
-    cashBalance: z.number()
-      .positive({message: "Must be valid amount"})
+    cashBalance: z
+      .number()
+      .positive({ message: "Must be valid amount" })
       .optional(),
-    addFunds: z.number()
+    addFunds: z
+      .number()
       .positive({ message: "Fund addition must be a positive value." })
       .optional(),
-    withdrawFunds: z.number()
+    withdrawFunds: z
+      .number()
       .positive({ message: "Withdrawal must be a positive amount." })
       .max(cashBalance, { message: "Insufficient cash balance." })
       .optional(),

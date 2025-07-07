@@ -1,9 +1,13 @@
-import {clsx, type ClassValue} from "clsx"
-import {twMerge} from "tailwind-merge"
-import {differenceInYears, differenceInMonths, differenceInDays} from "date-fns";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+import {
+  differenceInYears,
+  differenceInMonths,
+  differenceInDays,
+} from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
 export function asINR(value: number): string {
@@ -11,19 +15,19 @@ export function asINR(value: number): string {
 }
 
 export function capitalize(word: string) {
-  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 }
 
 export function formatVolume(value: number): string {
   if (value >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(1)} M`
+    return `${(value / 1_000_000).toFixed(1)} M`;
   }
 
   if (value >= 1_000) {
-    return `${(value / 1_000).toFixed(1)} K`
+    return `${(value / 1_000).toFixed(1)} K`;
   }
 
-  return value.toString()
+  return value.toString();
 }
 
 export function formattedDuration(startDate: string) {
@@ -37,7 +41,8 @@ export function formattedDuration(startDate: string) {
   const parts = [];
   if (years > 0) parts.push(`${years} ${years === 1 ? "year" : "years"}`);
   if (months > 0) parts.push(`${months} ${months === 1 ? "month" : "months"}`);
-  if (days > 0 || parts.length === 0) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
+  if (days > 0 || parts.length === 0)
+    parts.push(`${days} ${days === 1 ? "day" : "days"}`);
 
   return parts.join(", ");
 }

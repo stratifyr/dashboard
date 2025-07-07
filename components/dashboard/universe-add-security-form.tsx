@@ -1,29 +1,44 @@
-import {useActionState, useCallback, useEffect} from "react";
-import {CircleCheck} from "lucide-react";
+import { useActionState, useCallback, useEffect } from "react";
+import { CircleCheck } from "lucide-react";
 
-import {Button} from "@/components/ui/button";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {Portfolio} from "@/lib/types/portfolio";
-import {Security} from "@/lib/types/security";
-import {FormState} from "@/lib/types/form-state";
-import {createUniverseSecurity} from "@/lib/actions/universe-security";
+import { Button } from "@/components/ui/button";
+import { SecurityBlock } from "@/components/dashboard/security-block";
+import { Portfolio } from "@/lib/types/portfolio";
+import { Security } from "@/lib/types/security";
+import { FormState } from "@/lib/types/form-state";
+import { createUniverseSecurity } from "@/lib/actions/universe-security";
 
 type UniverseAddSecurityFormProps = {
-  portfolio: Portfolio
-  security: Security
-  onSuccess?: () => void
-}
+  portfolio: Portfolio;
+  security: Security;
+  onSuccess?: () => void;
+};
 
-export function UniverseAddSecurityForm({ portfolio, security, onSuccess }: UniverseAddSecurityFormProps) {
-  const createUniverseSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
-      createUniverseSecurity(prevState, formData, portfolio.universeId, security.id),
-    [portfolio, security]
+export function UniverseAddSecurityForm({
+  portfolio,
+  security,
+  onSuccess,
+}: UniverseAddSecurityFormProps) {
+  const createUniverseSecurityAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
+      createUniverseSecurity(
+        prevState,
+        formData,
+        portfolio.universeId,
+        security.id,
+      ),
+    [portfolio, security],
   );
-  const [formState, formAction, isPending] = useActionState(createUniverseSecurityAction, undefined);
+  const [formState, formAction, isPending] = useActionState(
+    createUniverseSecurityAction,
+    undefined,
+  );
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 500);
+      setTimeout(() => {
+        onSuccess?.();
+      }, 500);
     }
   }, [formState, onSuccess]);
 
@@ -47,7 +62,9 @@ export function UniverseAddSecurityForm({ portfolio, security, onSuccess }: Univ
         <Button disabled={isPending || formState?.success} type="submit">
           Confirm
         </Button>
-        {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+        {formState?.success && (
+          <CircleCheck size={20} className="text-green-600" />
+        )}
       </div>
     </form>
   );

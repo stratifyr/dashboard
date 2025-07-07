@@ -1,29 +1,43 @@
-import {useActionState, useCallback, useEffect} from "react";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {z} from "zod";
-import {CircleCheck} from "lucide-react";
+import { useActionState, useCallback, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CircleCheck } from "lucide-react";
 
-import {Input} from "@/components/ui/input";
-import {Button} from "@/components/ui/button";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {UniverseUpdateSchema} from "@/lib/types/universe";
-import {Portfolio} from "@/lib/types/portfolio";
-import {FormState} from "@/lib/types/form-state";
-import {editUniverse} from "@/lib/actions/universe";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { UniverseUpdateSchema } from "@/lib/types/universe";
+import { Portfolio } from "@/lib/types/portfolio";
+import { FormState } from "@/lib/types/form-state";
+import { editUniverse } from "@/lib/actions/universe";
 
 type UniverseEditFormProps = {
-  portfolio: Portfolio
-  onSuccess?: () => void
-}
+  portfolio: Portfolio;
+  onSuccess?: () => void;
+};
 
-export function UniverseEditForm({ portfolio, onSuccess }: UniverseEditFormProps) {
+export function UniverseEditForm({
+  portfolio,
+  onSuccess,
+}: UniverseEditFormProps) {
   const schema = UniverseUpdateSchema;
-  const editUniverseAction = useCallback((prevState: FormState, formData: FormData) =>
+  const editUniverseAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
       editUniverse(prevState, formData, portfolio.universeId),
-    [portfolio]
+    [portfolio],
   );
-  const [formState, formAction, isPending] = useActionState(editUniverseAction, undefined);
+  const [formState, formAction, isPending] = useActionState(
+    editUniverseAction,
+    undefined,
+  );
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -35,7 +49,9 @@ export function UniverseEditForm({ portfolio, onSuccess }: UniverseEditFormProps
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 500);
+      setTimeout(() => {
+        onSuccess?.();
+      }, 500);
     }
   }, [formState, onSuccess]);
 
@@ -61,10 +77,17 @@ export function UniverseEditForm({ portfolio, onSuccess }: UniverseEditFormProps
         )}
 
         <div className="flex flex-row gap-2 items-center">
-          <Button disabled={!form.formState.isValid || isPending || formState?.success} type="submit">
+          <Button
+            disabled={
+              !form.formState.isValid || isPending || formState?.success
+            }
+            type="submit"
+          >
             Save
           </Button>
-          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+          {formState?.success && (
+            <CircleCheck size={20} className="text-green-600" />
+          )}
         </div>
       </form>
     </Form>

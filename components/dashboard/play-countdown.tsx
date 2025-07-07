@@ -1,17 +1,22 @@
-'use client'
+"use client";
 
-import {useCallback, useEffect, useState} from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import {logout} from "@/lib/actions/auth";
+import { logout } from "@/lib/actions/auth";
 
 type PlayzoneCountDownProps = {
-  createdAt: string
-}
+  createdAt: string;
+};
 
-export default function PlayzoneCountDown({ createdAt }: PlayzoneCountDownProps) {
+export default function PlayzoneCountDown({
+  createdAt,
+}: PlayzoneCountDownProps) {
   const target = new Date(createdAt).getTime() + 30 * 60 * 1000;
 
-  const calculate = useCallback(() => Math.max(target - Date.now(), 0), [target]);
+  const calculate = useCallback(
+    () => Math.max(target - Date.now(), 0),
+    [target],
+  );
   const [remaining, setRemaining] = useState(calculate());
 
   useEffect(() => {

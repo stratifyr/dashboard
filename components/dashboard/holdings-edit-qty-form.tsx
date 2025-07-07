@@ -1,33 +1,51 @@
-import {useActionState, useCallback, useEffect} from "react";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {z} from "zod";
-import {CircleCheck} from "lucide-react";
+import { useActionState, useCallback, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CircleCheck } from "lucide-react";
 
-import {Input} from "@/components/ui/input";
-import {asINR} from "@/lib/utils";
-import {Button} from "@/components/ui/button";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {CurrencyInput} from "@/components/ui/currency-input";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Portfolio} from "@/lib/types/portfolio";
-import {PortfolioSecurity, EditPortfolioSecuritySchema} from "@/lib/types/portfolio-security";
-import {FormState} from "@/lib/types/form-state";
-import {editPortfolioSecurity} from "@/lib/actions/portfolio-security";
+import { Input } from "@/components/ui/input";
+import { asINR } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { SecurityBlock } from "@/components/dashboard/security-block";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Portfolio } from "@/lib/types/portfolio";
+import {
+  PortfolioSecurity,
+  EditPortfolioSecuritySchema,
+} from "@/lib/types/portfolio-security";
+import { FormState } from "@/lib/types/form-state";
+import { editPortfolioSecurity } from "@/lib/actions/portfolio-security";
 
 type HoldingsEditFormProps = {
-  security: PortfolioSecurity
-  portfolio?: Portfolio
-  onSuccess?: () => void
-}
+  security: PortfolioSecurity;
+  portfolio?: Portfolio;
+  onSuccess?: () => void;
+};
 
-export function HoldingsEditForm({ security, portfolio, onSuccess }: HoldingsEditFormProps) {
+export function HoldingsEditForm({
+  security,
+  portfolio,
+  onSuccess,
+}: HoldingsEditFormProps) {
   const schema = EditPortfolioSecuritySchema;
-  const editPortfolioSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
+  const editPortfolioSecurityAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
       editPortfolioSecurity(prevState, formData, security.id),
-    [security]
+    [security],
   );
-  const [formState, formAction, isPending] = useActionState(editPortfolioSecurityAction, undefined);
+  const [formState, formAction, isPending] = useActionState(
+    editPortfolioSecurityAction,
+    undefined,
+  );
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -40,7 +58,9 @@ export function HoldingsEditForm({ security, portfolio, onSuccess }: HoldingsEdi
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 500);
+      setTimeout(() => {
+        onSuccess?.();
+      }, 500);
     }
   }, [formState, onSuccess]);
 
@@ -86,7 +106,10 @@ export function HoldingsEditForm({ security, portfolio, onSuccess }: HoldingsEdi
             <FormItem>
               <FormLabel>Average Price (₹)</FormLabel>
               <FormControl>
-                <CurrencyInput placeholder={asINR(field.value || 0)} field={field} />
+                <CurrencyInput
+                  placeholder={asINR(field.value || 0)}
+                  field={field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -94,7 +117,9 @@ export function HoldingsEditForm({ security, portfolio, onSuccess }: HoldingsEdi
         />
 
         <p className="text-sm text-gray-600">
-          Please note that directly editing holdings could affect calculations. Use this option only if you are prepared to align the cash balance later.
+          Please note that directly editing holdings could affect calculations.
+          Use this option only if you are prepared to align the cash balance
+          later.
         </p>
 
         {formState?.message && (
@@ -102,10 +127,18 @@ export function HoldingsEditForm({ security, portfolio, onSuccess }: HoldingsEdi
         )}
 
         <div className="flex flex-row gap-2 items-center">
-          <Button disabled={!form.formState.isValid || isPending || formState?.success} type="submit" variant="destructive">
+          <Button
+            disabled={
+              !form.formState.isValid || isPending || formState?.success
+            }
+            type="submit"
+            variant="destructive"
+          >
             Yes, Proceed
           </Button>
-          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+          {formState?.success && (
+            <CircleCheck size={20} className="text-green-600" />
+          )}
         </div>
       </form>
     </Form>

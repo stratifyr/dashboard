@@ -1,5 +1,5 @@
-import Image from "next/image"
-import {LoginForm} from "@/components/auth/login-form"
+import Image from "next/image";
+import { LoginForm } from "@/components/auth/login-form";
 
 export default function LoginPage() {
   return (
@@ -8,6 +8,7 @@ export default function LoginPage() {
         <Image
           src="/stratifyr.png"
           alt="Image"
+          fill
           className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
         />
       </div>
@@ -22,5 +23,5 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

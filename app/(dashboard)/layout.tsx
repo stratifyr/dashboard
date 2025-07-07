@@ -1,30 +1,35 @@
-import {notFound} from "next/navigation";
-import {Metadata} from "next";
-import {Gamepad2} from "lucide-react";
+import { notFound } from "next/navigation";
+import { Metadata } from "next";
+import { Gamepad2 } from "lucide-react";
 
-import {getUser} from "@/lib/api/me";
-import {getPortfolios} from "@/lib/api/portfolio";
-import {getUniverses} from "@/lib/api/universe";
-import {getStrategies} from "@/lib/api/strategy";
-import {SidebarInset, SidebarProvider, SidebarTrigger} from "@/components/ui/sidebar";
-import {AppSidebar} from "@/components/dashboard/app-sidebar";
-import {Separator} from "@/components/ui/separator";
+import { getUser } from "@/lib/api/me";
+import { getPortfolios } from "@/lib/api/portfolio";
+import { getUniverses } from "@/lib/api/universe";
+import { getStrategies } from "@/lib/api/strategy";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/dashboard/app-sidebar";
+import { Separator } from "@/components/ui/separator";
 import PathLabel from "@/components/dashboard/path-label";
 import PlayzoneCountDown from "@/components/dashboard/play-countdown";
-
 
 export const metadata: Metadata = {
   title: "Dashboard",
 };
 
-export default async function DashboardLayout({children}: Readonly<{ children: React.ReactNode; }>) {
-  const user = await getUser()
-  const portfolios = await getPortfolios()
-  const universes = await getUniverses()
-  const strategies = await getStrategies()
+export default async function DashboardLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const user = await getUser();
+  const portfolios = await getPortfolios();
+  const universes = await getUniverses();
+  const strategies = await getStrategies();
 
   if (!user) {
-    notFound()
+    notFound();
   }
 
   return (
@@ -44,15 +49,15 @@ export default async function DashboardLayout({children}: Readonly<{ children: R
                 orientation="vertical"
                 className="mr-2 data-[orientation=vertical]:h-4"
               />
-              <PathLabel/>
+              <PathLabel />
             </div>
             <div className="flex">
               {user?.role == "PLAY" && (
                 <div className="flex flex-row items-center gap-2 text-muted-foreground">
-                  <Gamepad2/>
-                  <PlayzoneCountDown createdAt={user.createdAt}/>
+                  <Gamepad2 />
+                  <PlayzoneCountDown createdAt={user.createdAt} />
                 </div>
-                )}
+              )}
             </div>
           </div>
         </header>

@@ -1,23 +1,35 @@
-"use client"
+"use client";
 
-import {useState} from "react";
-import {ChevronsUpDown, LogOut} from "lucide-react"
+import { useState } from "react";
+import { ChevronsUpDown, LogOut } from "lucide-react";
 
-import {logout} from "@/lib/actions/auth"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
-import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu"
-import {SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar} from "@/components/ui/sidebar"
-import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {ResetPasswordForm} from "@/components/dashboard/reset-password-form";
-import {User} from "@/lib/types/user";
+import { logout } from "@/lib/actions/auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { ResetPasswordForm } from "@/components/dashboard/reset-password-form";
+import { User } from "@/lib/types/user";
 
 type NavUserProps = {
-  user: User
-}
+  user: User;
+};
 
-export function NavUser({user}: NavUserProps) {
+export function NavUser({ user }: NavUserProps) {
   const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
-  const { isMobile } = useSidebar()
+  const { isMobile } = useSidebar();
 
   return (
     <>
@@ -31,7 +43,9 @@ export function NavUser({user}: NavUserProps) {
               >
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage src="/" alt={user.name} />
-                  <AvatarFallback className="rounded-lg">{user?.name.charAt(0).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="rounded-lg">
+                    {user?.name.charAt(0).toUpperCase()}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
@@ -50,7 +64,9 @@ export function NavUser({user}: NavUserProps) {
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarImage src="/" alt={user.name} />
-                    <AvatarFallback className="rounded-lg">{user?.name.charAt(0).toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="rounded-lg">
+                      {user?.name.charAt(0).toUpperCase()}
+                    </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">{user.name}</span>
@@ -58,16 +74,20 @@ export function NavUser({user}: NavUserProps) {
                   </div>
                 </div>
               </DropdownMenuLabel>
-              <DropdownMenuItem onClick={async () => {
-                setResetPasswordDialogOpen(true)
-              }}>
+              <DropdownMenuItem
+                onClick={async () => {
+                  setResetPasswordDialogOpen(true);
+                }}
+              >
                 Reset password
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={async () => {
-                await localStorage.clear()
-                await logout()
-              }}>
+              <DropdownMenuItem
+                onClick={async () => {
+                  await localStorage.clear();
+                  await logout();
+                }}
+              >
                 <LogOut />
                 Log out
               </DropdownMenuItem>
@@ -75,12 +95,15 @@ export function NavUser({user}: NavUserProps) {
           </DropdownMenu>
         </SidebarMenuItem>
       </SidebarMenu>
-      <Dialog open={resetPasswordDialogOpen} onOpenChange={setResetPasswordDialogOpen}>
+      <Dialog
+        open={resetPasswordDialogOpen}
+        onOpenChange={setResetPasswordDialogOpen}
+      >
         <DialogContent className="sm:rounded-lg">
           <DialogTitle>Reset Password</DialogTitle>
           <ResetPasswordForm />
         </DialogContent>
       </Dialog>
     </>
-  )
+  );
 }

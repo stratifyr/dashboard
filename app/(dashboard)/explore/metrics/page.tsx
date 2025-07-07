@@ -1,16 +1,16 @@
-import {notFound} from "next/navigation";
+import { notFound } from "next/navigation";
 
-import {getMetrics} from "@/lib/api/metric";
-import {getUser} from "@/lib/api/me";
-import {MetricsTable} from "@/components/dashboard/metrics-table";
+import { getMetrics } from "@/lib/api/metric";
+import { getUser } from "@/lib/api/me";
+import { MetricsTable } from "@/components/dashboard/metrics-table";
 
 export default async function Page() {
-  const user = await getUser()
-  const metrics = await getMetrics()
+  const user = await getUser();
+  const metrics = await getMetrics();
 
   if (!user || !metrics) {
-    notFound()
+    notFound();
   }
 
-  return <MetricsTable user={user} data={metrics} />
+  return <MetricsTable user={user} data={metrics} />;
 }

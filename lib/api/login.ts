@@ -1,57 +1,68 @@
-import {serverFetch} from "@/lib/api/utils/serverFetch";
-import {Login, ResetPassword} from "@/lib/types/login"
+import { serverFetch } from "@/lib/api/utils/serverFetch";
+import { Login, ResetPassword } from "@/lib/types/login";
 
-export async function loginWithCredentials(userName: string, password: string): Promise<string> {
-  const resp = await fetch(`${process.env.NEXT_PUBLIC_API_HOST}/api/account-service/login`, {
-    method: "POST",
-    headers: {
-      'Content-Type': 'application/json',
+export async function loginWithCredentials(
+  userName: string,
+  password: string,
+): Promise<string> {
+  const resp = await fetch(
+    `${process.env.NEXT_PUBLIC_API_HOST}/api/account-service/login`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        userName: userName,
+        password: password,
+      }),
     },
-    body: JSON.stringify({
-      userName: userName,
-      password: password,
-    })
-  })
+  );
 
-  if (!resp.ok){
-    const res: {error: {message: string}} = await resp.json()
+  if (!resp.ok) {
+    const res: { error: { message: string } } = await resp.json();
 
-    throw new Error(res.error.message)
+    throw new Error(res.error.message);
   }
 
-  const res: {data: Login} = await resp.json()
+  const res: { data: Login } = await resp.json();
 
-  return res.data.token
+  return res.data.token;
 }
 
 export async function loginAsPlayUser(): Promise<string> {
-  const resp = await fetch(`${process.env.NEXT_PUBLIC_API_HOST}/api/account-service/login`, {
-    method: "POST",
-    headers: {
-      'Content-Type': 'application/json',
+  const resp = await fetch(
+    `${process.env.NEXT_PUBLIC_API_HOST}/api/account-service/login`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        playUser: true,
+      }),
     },
-    body: JSON.stringify({
-      playUser: true,
-    })
-  })
+  );
 
-  if (!resp.ok){
-    const res: {error: {message: string}} = await resp.json()
+  if (!resp.ok) {
+    const res: { error: { message: string } } = await resp.json();
 
-    throw new Error(res.error.message)
+    throw new Error(res.error.message);
   }
 
-  const res: {data: Login} = await resp.json()
+  const res: { data: Login } = await resp.json();
 
-  return res.data.token
+  return res.data.token;
 }
 
-export async function resetPassword(payload: ResetPassword): Promise<void | null> {
+export async function resetPassword(
+  payload: ResetPassword,
+): Promise<void | null> {
   return await serverFetch("/api/account-service/reset-password", {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
-  })
+    body: JSON.stringify(payload),
+  });
 }

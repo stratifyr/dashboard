@@ -1,33 +1,60 @@
-import {useActionState, useCallback, useEffect} from "react";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {z} from "zod";
-import {CircleCheck} from "lucide-react";
+import { useActionState, useCallback, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CircleCheck } from "lucide-react";
 
-import {Input} from "@/components/ui/input";
-import {Button} from "@/components/ui/button";
-import {asINR} from "@/lib/utils";
-import {CurrencyInput} from "@/components/ui/currency-input";
-import {SecurityBlock} from "@/components/dashboard/security-block";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {sellPortfolioSecurity} from "@/lib/actions/portfolio-security";
-import {Portfolio} from "@/lib/types/portfolio";
-import {PortfolioSecurity, SellPortfolioSecuritySchema} from "@/lib/types/portfolio-security";
-import {FormState} from "@/lib/types/form-state";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { asINR } from "@/lib/utils";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import { SecurityBlock } from "@/components/dashboard/security-block";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { sellPortfolioSecurity } from "@/lib/actions/portfolio-security";
+import { Portfolio } from "@/lib/types/portfolio";
+import {
+  PortfolioSecurity,
+  SellPortfolioSecuritySchema,
+} from "@/lib/types/portfolio-security";
+import { FormState } from "@/lib/types/form-state";
 
 type HoldingsExitFormProps = {
-  portfolio: Portfolio
-  portfolioSecurity: PortfolioSecurity
-  onSuccess?: () => void
-}
+  portfolio: Portfolio;
+  portfolioSecurity: PortfolioSecurity;
+  onSuccess?: () => void;
+};
 
-export function HoldingsExitForm({ portfolio, portfolioSecurity, onSuccess }: HoldingsExitFormProps) {
-  const schema = SellPortfolioSecuritySchema(Number(portfolioSecurity.previousClose), portfolioSecurity.quantity);
-  const sellPortfolioSecurityAction = useCallback((prevState: FormState, formData: FormData) =>
-      sellPortfolioSecurity(prevState, formData, portfolioSecurity.id, Number(portfolioSecurity.previousClose), portfolioSecurity.quantity),
-    [portfolioSecurity]
+export function HoldingsExitForm({
+  portfolio,
+  portfolioSecurity,
+  onSuccess,
+}: HoldingsExitFormProps) {
+  const schema = SellPortfolioSecuritySchema(
+    Number(portfolioSecurity.previousClose),
+    portfolioSecurity.quantity,
   );
-  const [formState, formAction, isPending] = useActionState(sellPortfolioSecurityAction, undefined);
+  const sellPortfolioSecurityAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
+      sellPortfolioSecurity(
+        prevState,
+        formData,
+        portfolioSecurity.id,
+        Number(portfolioSecurity.previousClose),
+        portfolioSecurity.quantity,
+      ),
+    [portfolioSecurity],
+  );
+  const [formState, formAction, isPending] = useActionState(
+    sellPortfolioSecurityAction,
+    undefined,
+  );
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -40,7 +67,9 @@ export function HoldingsExitForm({ portfolio, portfolioSecurity, onSuccess }: Ho
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {onSuccess?.()}, 100);
+      setTimeout(() => {
+        onSuccess?.();
+      }, 100);
     }
   }, [formState, onSuccess]);
 
@@ -64,7 +93,10 @@ export function HoldingsExitForm({ portfolio, portfolioSecurity, onSuccess }: Ho
             <FormItem>
               <FormLabel>Exit Price (₹)</FormLabel>
               <FormControl>
-                <CurrencyInput placeholder={asINR(field.value || 0)} field={field} />
+                <CurrencyInput
+                  placeholder={asINR(field.value || 0)}
+                  field={field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -81,10 +113,17 @@ export function HoldingsExitForm({ portfolio, portfolioSecurity, onSuccess }: Ho
         )}
 
         <div className="flex flex-row gap-2 items-center">
-          <Button disabled={!form.formState.isValid || isPending || formState?.success} type="submit">
+          <Button
+            disabled={
+              !form.formState.isValid || isPending || formState?.success
+            }
+            type="submit"
+          >
             Save
           </Button>
-          {formState?.success && <CircleCheck size={20} className="text-green-600" />}
+          {formState?.success && (
+            <CircleCheck size={20} className="text-green-600" />
+          )}
         </div>
       </form>
     </Form>

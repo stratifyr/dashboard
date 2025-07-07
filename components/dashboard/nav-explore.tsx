@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import {Box, type LucideIcon, Sigma} from "lucide-react"
+import { Box, type LucideIcon, Sigma } from "lucide-react";
 
 import {
   SidebarGroup,
@@ -8,13 +8,13 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
-import {usePathname, useRouter} from "next/navigation";
+} from "@/components/ui/sidebar";
+import { usePathname, useRouter } from "next/navigation";
 
 const navItems: {
-  name: string
-  icon: LucideIcon
-  path: string
+  name: string;
+  icon: LucideIcon;
+  path: string;
 }[] = [
   // {
   //   name: "Portfolios",
@@ -29,18 +29,18 @@ const navItems: {
   {
     name: "Securities",
     icon: Box,
-    path: "/explore/securities"
+    path: "/explore/securities",
   },
   {
     name: "Metrics",
     icon: Sigma,
-    path: "/explore/metrics"
+    path: "/explore/metrics",
   },
-]
+];
 
 export function NavExplore() {
-  const router = useRouter()
-  const pathName = usePathname()
+  const router = useRouter();
+  const pathName = usePathname();
 
   return (
     <SidebarGroup>
@@ -48,20 +48,23 @@ export function NavExplore() {
       <SidebarMenu>
         {navItems.map((item) => {
           return (
-            <SidebarMenuItem key={item.name} onClick={()=>{
-              router.push(item.path)
-            }}>
+            <SidebarMenuItem
+              key={item.name}
+              onClick={() => {
+                router.push(item.path);
+              }}
+            >
               <SidebarMenuButton
-                isActive={pathName==item.path}
+                isActive={pathName == item.path}
                 tooltip={`Explore ${item.name}`}
               >
                 {item.icon && <item.icon />}
                 <span>{item.name}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
-          )
+          );
         })}
       </SidebarMenu>
     </SidebarGroup>
-  )
+  );
 }
