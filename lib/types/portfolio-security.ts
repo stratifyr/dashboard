@@ -1,6 +1,4 @@
 import {z} from "zod";
-import {Portfolio} from "@/lib/types/portfolio";
-import {UniverseSecurity} from "@/lib/types/portfolio-universe";
 
 export type PortfolioSecurity = {
   id: number

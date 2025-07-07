@@ -1,8 +1,9 @@
-import type { Table } from "@tanstack/react-table";
+import type {Table} from "@tanstack/react-table";
+import {ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon} from "lucide-react";
+
 import {Select, SelectTrigger, SelectValue, SelectContent, SelectItem} from "@/components/ui/select";
 import {Button} from "@/components/ui/button";
-import { Label } from "@/components/ui/label"
-import {ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon} from "lucide-react";
+import {Label} from "@/components/ui/label"
 
 type TablePaginationProps = {
   table: Table<any>;

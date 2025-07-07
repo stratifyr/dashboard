@@ -1,7 +1,8 @@
-import {MetricsTable} from "@/components/dashboard/metrics-table";
+import {notFound} from "next/navigation";
+
 import {getMetrics} from "@/lib/api/metric";
 import {getUser} from "@/lib/api/me";
-import {notFound} from "next/navigation";
+import {MetricsTable} from "@/components/dashboard/metrics-table";
 
 export default async function Page() {
   const user = await getUser()

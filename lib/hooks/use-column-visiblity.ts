@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import {useState, useEffect} from "react";
 import {VisibilityState} from "@tanstack/react-table";
 
 export function useColumnVisibility(tableName: string, hiddenColumns: VisibilityState) {

@@ -1,9 +1,10 @@
 'use server'
 
+import {revalidatePath} from "next/cache";
+
 import {patchUniverse, postUniverse} from "@/lib/api/universe";
 import {UniverseCreateSchema, UniverseUpdateSchema} from "@/lib/types/universe";
 import {FormState} from "@/lib/types/form-state";
-import {revalidatePath} from "next/cache";
 
 export async function createUniverse(prevState: FormState, formData: FormData): Promise<FormState> {
   const securityIdsRaw = formData.getAll("securityIds")

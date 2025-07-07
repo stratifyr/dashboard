@@ -1,20 +1,21 @@
 'use client'
 
-import { z } from 'zod'
-import {useActionState, useEffect, useRef, useState} from 'react'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import {useActionState, useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useForm} from "react-hook-form";
-import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
-import * as React from "react";
+import {z} from 'zod'
 import {CircleCheck, Plus, X} from "lucide-react";
-import {Metric} from "@/lib/types/metric";
-import {StrategyMetric, StrategyUpdateSchema} from "@/lib/types/strategy";
-import {useUpdateStrategyAction} from "@/lib/hooks/use-update-strategy-action";
-import {Portfolio} from "@/lib/types/portfolio";
+
+import {Input} from '@/components/ui/input'
+import {Button} from '@/components/ui/button'
+import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
+import {Metric} from "@/lib/types/metric";
+import {StrategyMetric, StrategyUpdateSchema} from "@/lib/types/strategy";
+import {Portfolio} from "@/lib/types/portfolio";
+import {FormState} from "@/lib/types/form-state";
+import {updateStrategy} from "@/lib/actions/strategy";
 
 type StrategyUpdateFormProps = {
   portfolio: Portfolio
@@ -23,7 +24,10 @@ type StrategyUpdateFormProps = {
 }
 
 export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUpdateFormProps) {
-  const editStrategyAction = useUpdateStrategyAction(portfolio.strategyId, portfolio.id);
+  const editStrategyAction = useCallback((prevState: FormState, formData: FormData) =>
+      updateStrategy(prevState, formData, portfolio.strategyId, portfolio.id),
+    [portfolio]
+  );
   const [formState, formAction, isPending] = useActionState(editStrategyAction, undefined);
   const [selectedMetrics, setSelectedMetrics] = useState(portfolio.strategy.metrics);
   const [tempWeight, setTempWeight] = useState<string | null>(null);
@@ -111,7 +115,7 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
                 <FormLabel>Formula</FormLabel>
                 <span className="text-muted-foreground text-sm">The sum of weights must sum up to 100%</span>
                 <div className="flex justify-center my-2">
-                  <AddMetricsComboboxDemo metrics={availableMetrics} onAddMetric={handleAddMetric} />
+                  <AddMetricsComboboxDemo metrics={availableMetrics} onAddMetricAction={handleAddMetric} />
                 </div>
                 <FormControl>
                   <div className="flex flex-1 flex-col max-h-[calc(100vh-220px)] overflow-y-auto mb-2">
@@ -210,15 +214,15 @@ export function UpdateStrategyForm({ portfolio, metrics, onSuccess }: StrategyUp
 
 type AddMetricsComboboxDemoProps = {
   metrics: Metric[];
-  onAddMetric: (metric: Metric) => void;
+  onAddMetricAction: (metric: Metric) => void;
 };
 
-export function AddMetricsComboboxDemo({ metrics, onAddMetric }: AddMetricsComboboxDemoProps) {
-  const [open, setOpen] = React.useState(false);
-  const [search, setSearch] = React.useState("");
+export function AddMetricsComboboxDemo({ metrics, onAddMetricAction }: AddMetricsComboboxDemoProps) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   // Filter metrics based on search
-  const filteredMetrics = React.useMemo(() => {
+  const filteredMetrics = useMemo(() => {
     if (!search.trim()) return metrics;
     return metrics.filter((m) => m.name.toLowerCase().includes(search.toLowerCase()));
   }, [metrics, search]);
@@ -247,7 +251,7 @@ export function AddMetricsComboboxDemo({ metrics, onAddMetric }: AddMetricsCombo
                   value={m.name}
                   className="text-sm px-1 py-0.5"
                   onSelect={() => {
-                    onAddMetric(m);
+                    onAddMetricAction(m);
                     setSearch("");
                     setOpen(false);
                   }}

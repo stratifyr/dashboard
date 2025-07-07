@@ -1,11 +1,12 @@
 'use client'
 
-import { useActionState, useState} from 'react'
-import { login } from '@/lib/actions/auth'
-import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { Gamepad2 } from "lucide-react";
+import {useActionState, useState} from 'react'
+import {Gamepad2} from "lucide-react";
+
+import {login} from '@/lib/actions/auth'
+import {Label} from '@/components/ui/label'
+import {Input} from '@/components/ui/input'
+import {Button} from '@/components/ui/button'
 
 export function LoginForm() {
   const [formState, formAction, isPending] = useActionState(login, undefined)

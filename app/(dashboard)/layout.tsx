@@ -1,14 +1,17 @@
-import {SidebarInset, SidebarProvider, SidebarTrigger} from "@/components/ui/sidebar";
-import {AppSidebar} from "@/components/dashboard/app-sidebar";
-import {Separator} from "@/components/ui/separator";
+import {notFound} from "next/navigation";
+import {Metadata} from "next";
+import {Gamepad2} from "lucide-react";
+
 import {getUser} from "@/lib/api/me";
 import {getPortfolios} from "@/lib/api/portfolio";
 import {getUniverses} from "@/lib/api/universe";
 import {getStrategies} from "@/lib/api/strategy";
+import {SidebarInset, SidebarProvider, SidebarTrigger} from "@/components/ui/sidebar";
+import {AppSidebar} from "@/components/dashboard/app-sidebar";
+import {Separator} from "@/components/ui/separator";
 import PathLabel from "@/components/dashboard/path-label";
-import {Gamepad2} from "lucide-react";
-import Countdown from "@/components/dashboard/play-countdown";
-import {Metadata} from "next";
+import PlayzoneCountDown from "@/components/dashboard/play-countdown";
+
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -20,9 +23,18 @@ export default async function DashboardLayout({children}: Readonly<{ children: R
   const universes = await getUniverses()
   const strategies = await getStrategies()
 
+  if (!user) {
+    notFound()
+  }
+
   return (
     <SidebarProvider>
-      <AppSidebar user={user} portfolios={portfolios} universes={universes} strategies={strategies}/>
+      <AppSidebar
+        user={user}
+        portfolios={portfolios ? portfolios : []}
+        universes={universes ? universes : []}
+        strategies={strategies ? strategies : []}
+      />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex w-full items-center justify-between gap-2 px-4 pr-6">
@@ -38,7 +50,7 @@ export default async function DashboardLayout({children}: Readonly<{ children: R
               {user?.role == "PLAY" && (
                 <div className="flex flex-row items-center gap-2 text-muted-foreground">
                   <Gamepad2/>
-                  <Countdown createdAt={user.createdAt}/>
+                  <PlayzoneCountDown createdAt={user.createdAt}/>
                 </div>
                 )}
             </div>

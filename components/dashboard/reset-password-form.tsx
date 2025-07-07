@@ -1,8 +1,9 @@
 import {useActionState} from "react";
+
+import {resetUserPassword} from "@/lib/actions/auth";
 import {Input} from "@/components/ui/input";
 import {Button} from "@/components/ui/button";
 import {Label} from "@/components/ui/label";
-import {resetUserPassword} from "@/lib/actions/auth";
 
 export function ResetPasswordForm() {
   const [formState, formAction, isPending] = useActionState(resetUserPassword, undefined);

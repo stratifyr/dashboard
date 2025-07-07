@@ -15,7 +15,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table"
 import {IconChevronDown} from "@tabler/icons-react"
-import {ArrowUpDown, Box, CircleX, Droplet, Eye, Gauge, TrendingUp, TrendingUpDown, XIcon} from "lucide-react";
+import {Box, CircleX, Droplet, Eye, Gauge, TrendingUp, TrendingUpDown, XIcon} from "lucide-react";
 import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
 import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
 
@@ -38,7 +38,6 @@ import {Metric} from "@/lib/types/metric";
 import {Portfolio} from "@/lib/types/portfolio";
 import {PortfolioUniverse, UniverseSecurity} from "@/lib/types/portfolio-universe";
 import {Security} from "@/lib/types/security";
-
 
 type UniverseTableProps = {
   portfolio: Portfolio

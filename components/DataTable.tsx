@@ -1,14 +1,10 @@
-import {
-  Table as ReactTable,
-  ColumnDef,
-  flexRender,
-} from "@tanstack/react-table";
-import * as React from "react";
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table";
-import {SortableContext, verticalListSortingStrategy} from "@dnd-kit/sortable";
-import {TablePagination} from "@/components/TablePagination";
 import {useMemo} from "react";
+import {Table as ReactTable, ColumnDef, flexRender} from "@tanstack/react-table";
+import {SortableContext, verticalListSortingStrategy} from "@dnd-kit/sortable";
 import {UniqueIdentifier} from "@dnd-kit/core";
+
+import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table";
+import {TablePagination} from "@/components/TablePagination";
 
 type BaseEntity = {
   id: UniqueIdentifier;

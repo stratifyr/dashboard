@@ -1,5 +1,6 @@
-import {getPortfolioByID} from "@/lib/api/portfolio";
 import {notFound} from "next/navigation";
+
+import {getPortfolioByID} from "@/lib/api/portfolio";
 import {getMetrics} from "@/lib/api/metric";
 import StrategyCard from "@/components/dashboard/strategy-card";
 import {PortfolioMetricsTable} from "@/components/dashboard/strategy-metrics-table";

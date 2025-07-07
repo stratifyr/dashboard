@@ -1,43 +1,20 @@
 "use client"
 
-import * as React from "react"
-import {
-  Box,
-  ChevronsUpDown,
-  Droplet,
-  Gauge,
-  Globe,
-  Plus,
-  RotateCw,
-  TrendingUp, TrendingUpDown
-} from "lucide-react"
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
-  Sidebar,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar"
-import {Portfolio} from "@/lib/types/portfolio";
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
 import {useEffect, useState} from "react";
-import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
+import {usePathname, useRouter} from "next/navigation";
+import {Box, ChevronsUpDown, Droplet, Gauge, Globe, Plus, RotateCw, TrendingUp, TrendingUpDown} from "lucide-react"
+
+import {cn} from "@/lib/utils";
+import {Badge} from "@/components/ui/badge";
+import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
+import {Dialog, DialogHeader, DialogContent, DialogTitle} from "@/components/ui/dialog";
+import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu"
+import {Sidebar, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,} from "@/components/ui/sidebar"
 import {PortfolioForm} from "@/components/dashboard/portfolio-form";
+import {Portfolio} from "@/lib/types/portfolio";
 import {Universe} from "@/lib/types/universe";
 import {Strategy} from "@/lib/types/strategy";
-import {usePathname, useRouter} from "next/navigation";
-import {Badge} from "@/components/ui/badge";
-import {cn} from "@/lib/utils";
+
 
 interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
   activePortfolio: Portfolio | null

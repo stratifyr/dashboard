@@ -1,27 +1,25 @@
 "use client"
 
-import {Label} from "@/components/ui/label";
 import {usePathname} from "next/navigation";
+
+import {capitalize} from "@/lib/utils";
+import {Label} from "@/components/ui/label";
 
 export default function PathLabel(): JSX.Element {
   const pathName = usePathname()
 
   const formatted = pathName
-    .split('/')                      // ["", "foo-bar", "baz123", ""]
-    .filter(Boolean)                 // ["foo-bar", "baz123"]
+    .split('/')
+    .filter(Boolean)
     .map(segment =>
       segment
-        .replace(/[^a-zA-Z]/g, '')  // strip non-letters :contentReference[oaicite:1]{index=1}
-        .match(/[a-zA-Z]+/g)        // split into contiguous letter groups
+        .replace(/[^a-zA-Z]/g, '')
+        .match(/[a-zA-Z]+/g)
         ?.map(capitalize)
         .join(' ') ?? ''
     )
-    .filter(Boolean)                 // drop empty segments
-    .join(' ')                       // join with spaces
+    .filter(Boolean)
+    .join(' ')
 
   return <Label className="text-muted-foreground">{formatted}</Label>
-}
-
-function capitalize(word: string) {
-  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
 }

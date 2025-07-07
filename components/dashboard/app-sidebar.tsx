@@ -3,13 +3,7 @@
 import {useState} from "react";
 import {usePathname} from "next/navigation";
 
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarRail,
-} from "@/components/ui/sidebar"
+import {Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail} from "@/components/ui/sidebar"
 import {NavPortfolio} from "@/components/dashboard/nav-portfolio"
 import {NavUser} from "@/components/dashboard/nav-user"
 import {PortfolioSwitcher} from "@/components/dashboard/portfolio-switcher"

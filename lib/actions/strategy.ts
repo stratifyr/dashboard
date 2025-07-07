@@ -1,9 +1,10 @@
 'use server'
 
+import {revalidatePath} from "next/cache";
+
 import {patchStrategy, postStrategy} from "@/lib/api/strategy";
 import {StrategyCreateSchema} from "@/lib/types/strategy";
 import {FormState} from "@/lib/types/form-state";
-import {revalidatePath} from "next/cache";
 
 export async function createStrategy(prevState: FormState, formData: FormData): Promise<FormState> {
   const strategyMetricsRaw = formData.getAll("strategyMetrics");

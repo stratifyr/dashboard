@@ -1,27 +1,9 @@
 "use client"
 
-import {
-  Box,
-  Brain,
-  BrickWallFire,
-  Globe,
-  HistoryIcon,
-  type LucideIcon,
-  PanelsLeftBottom,
-  PanelsLeftBottomIcon
-} from "lucide-react"
-
-import {
-  Sidebar,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar"
 import {usePathname, useRouter} from "next/navigation";
-import {useEffect, useState} from "react";
-import * as React from "react";
+import {Box, Brain, Globe, type LucideIcon, PanelsLeftBottom} from "lucide-react"
+
+import {SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem} from "@/components/ui/sidebar"
 import {Portfolio} from "@/lib/types/portfolio";
 import {Universe} from "@/lib/types/universe";
 import {Strategy} from "@/lib/types/strategy";

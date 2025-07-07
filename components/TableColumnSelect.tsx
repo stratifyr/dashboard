@@ -1,17 +1,9 @@
-import type { Table } from "@tanstack/react-table";
+import type {Table} from "@tanstack/react-table";
+import {IconChevronDown, IconLayoutColumns} from "@tabler/icons-react"
+
 import {Button} from "@/components/ui/button";
-import {
-  IconChevronDown,
-  IconLayoutColumns,
-} from "@tabler/icons-react"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu";
 import {Badge} from "@/components/ui/badge";
-import * as React from "react";
+import {DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 
 type TableColumnSelectProps = {
   table: Table<any>;

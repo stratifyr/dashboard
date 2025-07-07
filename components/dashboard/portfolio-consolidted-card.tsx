@@ -1,12 +1,16 @@
 import {Box} from "lucide-react";
 
+import {asINR} from "@/lib/utils";
 import {Label} from "@/components/ui/label";
 import {Badge} from "@/components/ui/badge";
 import {Card, CardContent} from "@/components/ui/card";
-import {asINR} from "@/lib/utils";
 import {Portfolio} from "@/lib/types/portfolio";
 
-export default function PortfoliosConsolidatedCard({ portfolios }: { portfolios: Portfolio[] }) {
+type PortfolioConsolidatedCardProps = {
+  portfolios: Portfolio[]
+}
+
+export default function PortfoliosConsolidatedCard({ portfolios }: PortfolioConsolidatedCardProps) {
   return (
     <div>
       <div className="relative">

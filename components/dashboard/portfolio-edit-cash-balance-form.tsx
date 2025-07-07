@@ -1,15 +1,16 @@
-import {useActionState, useEffect, useState} from "react";
+import {useActionState, useCallback, useEffect} from "react";
 import {useForm} from "react-hook-form";
-import {z} from "zod";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {CurrencyInput} from "@/components/ui/currency-input";
-import {CircleCheck, X} from "lucide-react";
-import {Button} from "@/components/ui/button";
-import * as React from "react";
-import {Portfolio, PortfolioUpdateSchema} from "@/lib/types/portfolio";
-import {useUpdatePortfolioAction} from "@/lib/hooks/use-update-portfolio-action";
+import {z} from "zod";
+import {CircleCheck} from "lucide-react";
+
 import {asINR} from "@/lib/utils";
+import {updatePortfolio} from "@/lib/actions/portfolio";
+import {Button} from "@/components/ui/button";
+import {CurrencyInput} from "@/components/ui/currency-input";
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {Portfolio, PortfolioUpdateSchema} from "@/lib/types/portfolio";
+import {FormState} from "@/lib/types/form-state";
 
 type EditCashBalanceFormFormProps = {
   portfolio: Portfolio
@@ -17,7 +18,11 @@ type EditCashBalanceFormFormProps = {
 }
 
 export function EditCashBalanceForm({ portfolio, onSuccess }: EditCashBalanceFormFormProps) {
-  const updatePortfolioAction = useUpdatePortfolioAction(portfolio)
+  const updatePortfolioAction = useCallback((prevState: FormState, formData: FormData) =>
+      updatePortfolio(prevState, formData, portfolio.id, Number(portfolio.cashBalance)),
+    [portfolio]
+  );
+
   const [formState, formAction, isPending] = useActionState(updatePortfolioAction, undefined);
 
   const schema = PortfolioUpdateSchema(Number(portfolio.cashBalance))
@@ -32,9 +37,7 @@ export function EditCashBalanceForm({ portfolio, onSuccess }: EditCashBalanceFor
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

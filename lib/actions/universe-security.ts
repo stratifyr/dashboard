@@ -1,7 +1,8 @@
 'use server'
 
-import {FormState} from "@/lib/types/form-state";
 import {revalidatePath} from "next/cache";
+
+import {FormState} from "@/lib/types/form-state";
 import {deleteUniverseSecurity, postUniverseSecurity} from "@/lib/api/universe-security";
 
 export async function createUniverseSecurity(prevState: FormState, formData: FormData, universeId: number, securityId: number): Promise<FormState> {

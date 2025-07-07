@@ -1,17 +1,17 @@
 'use client'
 
-import { z } from 'zod'
 import {useActionState, useEffect, useState} from 'react'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useForm} from "react-hook-form";
-import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
-import * as React from "react";
+import {z} from 'zod'
 import {CircleCheck, Plus, X} from "lucide-react";
-import {Metric} from "@/lib/types/metric";
+
 import {createStrategy} from "@/lib/actions/strategy";
+import {Input} from '@/components/ui/input'
+import {Button} from '@/components/ui/button'
+import {Form, FormField, FormControl, FormItem, FormMessage, FormLabel} from "@/components/ui/form";
 import {StrategyCreateSchema} from "@/lib/types/strategy";
+import {Metric} from "@/lib/types/metric";
 
 type StrategyFormProps = {
   metrics: Metric[]
@@ -33,9 +33,7 @@ export function StrategyForm({ metrics, onSuccess }: StrategyFormProps) {
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

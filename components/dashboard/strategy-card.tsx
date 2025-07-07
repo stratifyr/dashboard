@@ -1,18 +1,10 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card";
-import {Portfolio} from "@/lib/types/portfolio";
-import {
-  Box, Droplet, Gauge,
-  SquarePen, TrendingUp, TrendingUpDown,
-} from "lucide-react";
+import {Droplet, Gauge, TrendingUp, TrendingUpDown} from "lucide-react";
+
 import {Badge} from "@/components/ui/badge";
-import * as React from "react";
-import {Button} from "@/components/ui/button";
-import {useState} from "react";
-import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
-import {UniverseEditForm} from "@/components/dashboard/universe-edit-form";
+import {Card, CardContent} from "@/components/ui/card";
+import {Portfolio} from "@/lib/types/portfolio";
 
 export default function StrategyCard({ portfolio }: { portfolio: Portfolio }) {
   const trendWeight = portfolio.strategy.metrics.filter(m => m.indicator === "Trend")

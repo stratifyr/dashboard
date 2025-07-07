@@ -1,5 +1,6 @@
-import {getPortfolios} from "@/lib/api/portfolio";
 import {notFound} from "next/navigation";
+
+import {getPortfolios} from "@/lib/api/portfolio";
 import HoldingsTreeMap from "@/components/dashboard/holdings-treemap";
 import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidted-card";
 

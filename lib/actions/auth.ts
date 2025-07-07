@@ -1,10 +1,11 @@
 'use server'
 
-import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
+import {cookies} from 'next/headers'
+import {redirect} from 'next/navigation'
+
 import {loginAsPlayUser, loginWithCredentials, resetPassword} from "@/lib/api/login";
-import { getPortfolios } from "@/lib/api/portfolio"
-import { Portfolio } from "@/lib/types/portfolio"
+import {getPortfolios} from "@/lib/api/portfolio"
+import {Portfolio} from "@/lib/types/portfolio"
 import {LoginSchema, ResetPasswordSchema} from "@/lib/types/login";
 
 export type FormState = {

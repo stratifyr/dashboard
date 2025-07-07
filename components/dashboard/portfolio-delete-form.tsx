@@ -1,9 +1,10 @@
-import {useActionState, useEffect} from "react";
-import {CircleCheck, X} from "lucide-react";
+import {useActionState, useCallback, useEffect} from "react";
+import {CircleCheck} from "lucide-react";
+
 import {Button} from "@/components/ui/button";
-import * as React from "react";
 import {Portfolio} from "@/lib/types/portfolio";
-import {useDeletePortfolioAction} from "@/lib/hooks/use-delete-portfolio-action";
+import {FormState} from "@/lib/types/form-state";
+import {removePortfolio} from "@/lib/actions/portfolio";
 
 type DeletePortfolioFormProps = {
   portfolio: Portfolio
@@ -11,14 +12,15 @@ type DeletePortfolioFormProps = {
 }
 
 export function DeletePortfolioForm({ portfolio, onSuccess }: DeletePortfolioFormProps) {
-  const deletePortfolioAction = useDeletePortfolioAction(portfolio)
+  const deletePortfolioAction = useCallback((prevState: FormState, formData: FormData) =>
+      removePortfolio(prevState, formData, portfolio.id),
+    [portfolio]
+  );
   const [formState, formAction, isPending] = useActionState(deletePortfolioAction, undefined);
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

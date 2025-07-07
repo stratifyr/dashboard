@@ -1,5 +1,4 @@
 import {serverFetch} from "@/lib/api/utils/serverFetch";
-import {PortfolioSecurity, PortfolioSecurityCreate} from "@/lib/types/portfolio-security";
 import {UniverseSecurityCreate} from "@/lib/types/universe-security";
 import {UniverseSecurity} from "@/lib/types/portfolio-universe";
 

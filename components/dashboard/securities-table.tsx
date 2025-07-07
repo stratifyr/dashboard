@@ -1,9 +1,8 @@
 "use client"
 
-import * as React from "react"
-import {
-  IconChevronDown,
-} from "@tabler/icons-react"
+import {useMemo, useState} from "react";
+import {IconChevronDown} from "@tabler/icons-react"
+import {Droplet, Eye, Gauge, Plus, TrendingUp, TrendingUpDown} from "lucide-react";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -17,43 +16,32 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import {
-  Tabs,
-  TabsContent,
-} from "@/components/ui/tabs"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
-import {
-  ArrowUpDown, Box, CircleX,
-  Droplet, Eye,
-  Gauge, Plus, SquarePen,
-  TrendingUp, TrendingUpDown, XIcon
-} from "lucide-react";
-import {useMemo, useState} from "react";
-import {Metric} from "@/lib/types/metric";
-import {Security} from "@/lib/types/security";
-import {TableColumnSelect} from "@/components/TableColumnSelect";
+
 import {formatVolume} from "@/lib/utils";
+import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
+import {Badge} from "@/components/ui/badge"
+import {Button} from "@/components/ui/button"
+import {DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger} from "@/components/ui/dropdown-menu"
+import {Input} from "@/components/ui/input"
+import {Label} from "@/components/ui/label"
+import {Tabs, TabsContent} from "@/components/ui/tabs"
+import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
+import {TableColumnSelect} from "@/components/TableColumnSelect";
+import {TableColumnSort} from "@/components/TableColumnSort";
 import {DataTable} from "@/components/DataTable";
 import {Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger} from "@/components/ui/sheet";
 import {UniverseForm} from "@/components/dashboard/universe-form";
-import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
 import {User} from "@/lib/types/user";
-import {PortfolioSecurity} from "@/lib/types/portfolio-security";
-import {UniverseSecurity} from "@/lib/types/portfolio-universe";
-import {TableColumnSort} from "@/components/TableColumnSort";
+import {Metric} from "@/lib/types/metric";
+import {Security} from "@/lib/types/security";
 
-export function SecuritiesTable({ data, metrics, user }: { data: Security[], metrics: Metric[], user: User }) {
+type SecuritiesTableProps = {
+  data: Security[]
+  metrics: Metric[]
+  user: User
+}
+
+export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
   const [showDetails, setShowDetails] = useState(true)
 
   const metricColumns = (metrics: Metric[], showDetails: boolean): ColumnDef<Security>[] =>

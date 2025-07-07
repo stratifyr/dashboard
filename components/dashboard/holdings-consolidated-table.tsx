@@ -34,7 +34,12 @@ import {useColumnVisibility} from "@/lib/hooks/use-column-visiblity";
 import {PortfolioSecurity} from "@/lib/types/portfolio-security";
 import {Portfolio} from "@/lib/types/portfolio";
 
-export function HoldingsConsolidatedTable({ portfolios, securities }: { portfolios: Portfolio[], securities: PortfolioSecurity[] }) {
+type HoldingsConsolidatedTableProps = {
+  portfolios: Portfolio[]
+  securities: PortfolioSecurity[]
+}
+
+export function HoldingsConsolidatedTable({ portfolios, securities }: HoldingsConsolidatedTableProps) {
   const [showDetails, setShowDetails] = useState(true)
   const columns: ColumnDef<PortfolioSecurity>[] = [
     {

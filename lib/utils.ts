@@ -1,6 +1,6 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-import { differenceInYears, differenceInMonths, differenceInDays } from "date-fns";
+import {clsx, type ClassValue} from "clsx"
+import {twMerge} from "tailwind-merge"
+import {differenceInYears, differenceInMonths, differenceInDays} from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -8,6 +8,10 @@ export function cn(...inputs: ClassValue[]) {
 
 export function asINR(value: number): string {
   return value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+export function capitalize(word: string) {
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
 }
 
 export function formatVolume(value: number): string {

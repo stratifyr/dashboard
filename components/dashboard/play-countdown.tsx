@@ -1,9 +1,14 @@
 'use client'
 
 import {useEffect, useState} from "react";
+
 import {logout} from "@/lib/actions/auth";
 
-export default function Countdown({ createdAt }: { createdAt: string }) {
+type PlayzoneCountDownProps = {
+  createdAt: string
+}
+
+export default function PlayzoneCountDown({ createdAt }: PlayzoneCountDownProps) {
   const target = new Date(createdAt).getTime() + 30 * 60 * 1000;
 
   const calculate = () => Math.max(target - Date.now(), 0);

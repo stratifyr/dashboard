@@ -49,9 +49,7 @@ export function PortfolioForm({ universes, strategies, onSuccess }: PortfolioFor
 
   useEffect(() => {
     if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.()
-      }, 500);
+      setTimeout(() => {onSuccess?.()}, 500);
     }
   }, [formState]);
 

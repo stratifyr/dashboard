@@ -1,5 +1,5 @@
-import {Login, ResetPassword} from "@/lib/types/login"
 import {serverFetch} from "@/lib/api/utils/serverFetch";
+import {Login, ResetPassword} from "@/lib/types/login"
 
 export async function loginWithCredentials(userName: string, password: string): Promise<string> {
   const resp = await fetch(`${process.env.NEXT_PUBLIC_API_HOST}/api/account-service/login`, {

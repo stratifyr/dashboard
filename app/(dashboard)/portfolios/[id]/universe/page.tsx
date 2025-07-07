@@ -1,7 +1,6 @@
-import {getPortfolioByID} from "@/lib/api/portfolio";
-import {HoldingsTable} from "@/components/dashboard/holdings-table";
-import PortfolioCard from "@/components/dashboard/portfolio-card";
 import {notFound} from "next/navigation";
+
+import {getPortfolioByID} from "@/lib/api/portfolio";
 import {getPortfolioUniverse} from "@/lib/api/portfolio-universe";
 import {UniverseTable} from "@/components/dashboard/universe-table";
 import UniverseCard from "@/components/dashboard/universe-card";

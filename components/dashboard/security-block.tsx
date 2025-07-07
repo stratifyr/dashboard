@@ -1,8 +1,8 @@
-import {Badge} from "@/components/ui/badge";
 import {Box, XIcon} from "lucide-react";
-import * as React from "react";
-import {Portfolio} from "@/lib/types/portfolio";
+
+import {Badge} from "@/components/ui/badge";
 import {Label} from "@/components/ui/label";
+import {Portfolio} from "@/lib/types/portfolio";
 
 type SecurityBlockProps = {
   portfolio?: Portfolio

@@ -1,38 +1,21 @@
 "use client"
 
-import {
-  ChevronsUpDown,
-  LogOut,
-} from "lucide-react"
-
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar"
-import {User} from "@/lib/types/user";
-import {logout} from "@/lib/actions/auth"
 import {useState} from "react";
-import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
-import {HoldingsAddUnitsForm} from "@/components/dashboard/holdings-add-units-form";
-import {ResetPasswordForm} from "@/components/dashboard/reset-password-form";
+import {ChevronsUpDown, LogOut} from "lucide-react"
 
-export function NavUser({user}: { user: User }) {
+import {logout} from "@/lib/actions/auth"
+import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
+import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu"
+import {SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar} from "@/components/ui/sidebar"
+import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
+import {ResetPasswordForm} from "@/components/dashboard/reset-password-form";
+import {User} from "@/lib/types/user";
+
+type NavUserProps = {
+  user: User
+}
+
+export function NavUser({user}: NavUserProps) {
   const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
   const { isMobile } = useSidebar()
 

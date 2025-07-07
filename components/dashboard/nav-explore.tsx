@@ -1,6 +1,6 @@
 "use client"
 
-import {Box, Briefcase, Globe, type LucideIcon, Sigma} from "lucide-react"
+import {Box, type LucideIcon, Sigma} from "lucide-react"
 
 import {
   SidebarGroup,

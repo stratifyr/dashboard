@@ -42,7 +42,12 @@ import {PortfolioSecurity} from "@/lib/types/portfolio-security";
 import {PortfolioUniverse} from "@/lib/types/portfolio-universe";
 import {Portfolio} from "@/lib/types/portfolio";
 
-export function HoldingsTable({ portfolio, universe }: { portfolio: Portfolio, universe: PortfolioUniverse }) {
+type HoldingsTableProps = {
+  portfolio: Portfolio
+  universe: PortfolioUniverse
+}
+
+export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
   const [showDetails, setShowDetails] = useState(true)
   const columns: ColumnDef<PortfolioSecurity>[] = [
     {

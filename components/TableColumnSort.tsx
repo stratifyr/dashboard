@@ -1,31 +1,13 @@
 import type { Table } from "@tanstack/react-table";
+import {ArrowDownAz, ArrowUpDown, ArrowUpZA} from "lucide-react";
+
 import {Button} from "@/components/ui/button";
-import {
-  IconChevronDown,
-  IconLayoutColumns,
-} from "@tabler/icons-react"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioItem,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu";
 import {Badge} from "@/components/ui/badge";
-import * as React from "react";
-import {
-  ArrowDown, ArrowDownAz,
-  ArrowDownNarrowWide, ArrowDownToLine,
-  ArrowDownWideNarrow, ArrowUp,
-  ArrowUpDown,
-  ArrowUpNarrowWide, ArrowUpZA,
-  ChevronDownSquare, ChevronsDown, ChevronsUp, ChevronUpSquare
-} from "lucide-react";
+import {Popover, PopoverTrigger, PopoverContent} from "@/components/ui/popover";
 
 type TableColumnSortProps = {
   table: Table<any>;
 };
-
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"; // Adjust the import path as needed
 
 export function TableColumnSort({ table }: TableColumnSortProps): JSX.Element {
   const sorting = table.getState().sorting;

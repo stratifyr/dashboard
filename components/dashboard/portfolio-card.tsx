@@ -1,41 +1,26 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import {Portfolio} from "@/lib/types/portfolio";
-import {Label} from "@/components/ui/label";
-import {
-  Box,
-  Droplet,
-  EllipsisVertical,
-  Gauge,
-  Globe,
-  RotateCw,
-  SquarePen,
-  TrendingUp,
-  TrendingUpDown
-} from "lucide-react";
-import {Badge} from "@/components/ui/badge";
-import * as React from "react";
-import {Button} from "@/components/ui/button";
-import {asINR, formattedDuration} from "@/lib/utils";
-import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from "@/components/ui/accordion";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu";
 import {useState} from "react";
-import {Dialog, DialogContent, DialogTitle} from "@/components/ui/dialog";
-import {DialogHeader} from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
+import {Box, EllipsisVertical, RotateCw, SquarePen} from "lucide-react";
+
+import {asINR} from "@/lib/utils";
+import {Label} from "@/components/ui/label";
+import {Badge} from "@/components/ui/badge";
+import {Button} from "@/components/ui/button";
+import {Card, CardContent} from "@/components/ui/card";
+import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
+import {Dialog, DialogHeader, DialogContent, DialogTitle} from "@/components/ui/dialog";
 import {AddFundsForm} from "@/components/dashboard/portfolio-add-funds-form";
 import {WithdrawFundsForm} from "@/components/dashboard/portfolio-withdraw-funds-form";
 import {DeletePortfolioForm} from "@/components/dashboard/portfolio-delete-form";
-import {UniverseEditForm} from "@/components/dashboard/universe-edit-form";
 import {EditCashBalanceForm} from "@/components/dashboard/portfolio-edit-cash-balance-form";
+import {Portfolio} from "@/lib/types/portfolio";
 
-export default function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {
+type PortfolioCardProps = {
+  portfolio: Portfolio
+}
+
+export default function PortfolioCard({ portfolio }: PortfolioCardProps) {
   const [addFundsDialogOpen, setAddFundsDialogOpen] = useState(false);
   const [withdrawFundsDialogOpen, setWithdrawFundsDialogOpen] = useState(false);
   const [deletePortfolioDialogOpen, setDeletePortfolioDialogOpen] = useState(false);

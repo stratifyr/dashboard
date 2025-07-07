@@ -1,4 +1,3 @@
-
 import {useState} from "react";
 import {Plus} from "lucide-react";
 import {VisuallyHidden} from "@radix-ui/react-visually-hidden";
@@ -12,7 +11,6 @@ import {UniverseAddSecurityForm} from "@/components/dashboard/universe-add-secur
 import {Portfolio} from "@/lib/types/portfolio";
 import {UniverseSecurity} from "@/lib/types/portfolio-universe";
 import {Security} from "@/lib/types/security";
-
 
 type UniverseAddSecurityComboboxProps = {
   portfolio: Portfolio

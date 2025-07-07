@@ -1,9 +1,5 @@
 import {serverFetch} from "@/lib/api/utils/serverFetch";
-import {
-  Portfolio,
-  PortfolioCreate,
-  PortfolioUpdate
-} from "@/lib/types/portfolio";
+import {Portfolio, PortfolioCreate, PortfolioUpdate} from "@/lib/types/portfolio";
 
 export async function getPortfolios(): Promise<Portfolio[] | null> {
   return await serverFetch("/api/portfolio-service/portfolios", {method: "GET"})
