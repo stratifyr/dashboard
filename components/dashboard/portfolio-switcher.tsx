@@ -71,7 +71,7 @@ export function PortfolioSwitcher({
     if (pathName.includes("portfolios") && !portfolioId) {
       setActivePortfolioAction(null);
     }
-  }, [pathName, portfolioId, setActivePortfolioAction]);
+  }, [pathName]);
 
   useEffect(() => {
     const portfolioId = activePortfolio?.id;
@@ -86,7 +86,7 @@ export function PortfolioSwitcher({
         router.push(`${portfolioId}/${segments[2]}`);
       }
     }
-  }, [activePortfolio, pathName, router]);
+  }, [activePortfolio]);
 
   return (
     <div>
