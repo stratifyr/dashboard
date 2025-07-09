@@ -290,11 +290,7 @@ export function PortfolioMetricsTable({
     pageIndex: 0,
     pageSize: portfolio.strategy.metrics.length,
   });
-  const hiddenColumns: VisibilityState = {
-    normalization: false,
-    zNormalization: false,
-    interpretation: false,
-  };
+  const hiddenColumns: VisibilityState = {};
   const [columnVisibility, setColumnVisibility] = useColumnVisibility(
     "strategy-metrics",
     hiddenColumns,
