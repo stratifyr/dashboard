@@ -23,8 +23,8 @@ spec:
           env:
             - name: NODE_ENV
               value: "production"
-            - name: NEXT_PUBLIC_API_HOST
-              value: "http://api-gateway"
+            - name: API_HOST
+              value: "http://api-gateway.stratifyr.svc.cluster.local"
           resources:
             requests:
               cpu: "250m"

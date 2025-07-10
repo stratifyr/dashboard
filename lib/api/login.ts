@@ -6,7 +6,7 @@ export async function loginWithCredentials(
   password: string,
 ): Promise<string> {
   const resp = await fetch(
-    `${process.env.NEXT_PUBLIC_API_HOST}/api/account-service/login`,
+    `${process.env.API_HOST}/api/account-service/login`,
     {
       method: "POST",
       headers: {
@@ -32,7 +32,7 @@ export async function loginWithCredentials(
 
 export async function loginAsPlayUser(): Promise<string> {
   const resp = await fetch(
-    `${process.env.NEXT_PUBLIC_API_HOST}/api/account-service/login`,
+    `${process.env.API_HOST}/api/account-service/login`,
     {
       method: "POST",
       headers: {

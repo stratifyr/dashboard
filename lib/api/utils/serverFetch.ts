@@ -15,7 +15,7 @@ export async function serverFetch<T>(
   const headers = new Headers(options.headers || {});
   headers.set("Authorization", `Bearer ${token}`);
 
-  const resp = await fetch(`${process.env.NEXT_PUBLIC_API_HOST}${path}`, {
+  const resp = await fetch(`${process.env.API_HOST}${path}`, {
     ...options,
     headers,
   });
