@@ -51,7 +51,7 @@ export function HoldingsAddCombobox({
         <PopoverTrigger asChild>
           <Button
             disabled={!shouldBuy}
-            className={cn(shouldBuy && "animate-pulse border bg-black-100")}
+            className={cn(shouldBuy && "animate-pulse border bg-slate-100")}
             variant="outline"
             role="combobox"
             aria-expanded={popoverOpen}
@@ -69,7 +69,7 @@ export function HoldingsAddCombobox({
                   <CommandItem
                     className={cn(
                       "w-full",
-                      index == 0 && "animate-pulse border bg-zinc-100",
+                      index == 0 && "animate-pulse border bg-slate-100",
                     )}
                     key={security.id}
                     value={security.symbol.toString()}

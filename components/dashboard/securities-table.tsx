@@ -52,6 +52,8 @@ import { UniverseForm } from "@/components/dashboard/universe-form";
 import { User } from "@/lib/types/user";
 import { Metric } from "@/lib/types/metric";
 import { Security } from "@/lib/types/security";
+import {Checkbox} from "@/components/ui/checkbox";
+import * as React from "react";
 
 type SecuritiesTableProps = {
   data: Security[];
@@ -173,6 +175,34 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
       enableSorting: true,
     }));
   const allColumns: ColumnDef<Security>[] = [
+    {
+      id: "select",
+      header: ({ table }) => (
+        <div className="flex items-center justify-center">
+          <Checkbox
+            checked={
+              table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate")
+            }
+            onCheckedChange={(value) =>
+              table.toggleAllPageRowsSelected(!!value)
+            }
+            aria-label="Select all"
+          />
+        </div>
+      ),
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center">
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Select row"
+          />
+        </div>
+      ),
+      enableSorting: false,
+      enableHiding: false,
+    },
     {
       accessorKey: "symbol",
       header: () => <span className="pl-15">Name</span>,
@@ -367,7 +397,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
 
   const selectedSecurities = useMemo(
     () => table.getSelectedRowModel().rows.map((row) => row.original),
-    [table],
+    [table, rowSelection],
   );
 
   return (

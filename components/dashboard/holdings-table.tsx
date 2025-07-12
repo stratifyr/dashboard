@@ -513,7 +513,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                     "flex size-8 text-muted-foreground data-[state=open]:bg-muted w-6.5 h-6.5",
                     (hasBuySuggestion ||
                       (hasReplaceSuggestion && mustReplace)) &&
-                      "animate-pulse border bg-black-100",
+                      "animate-pulse border bg-slate-100",
                   )}
                 >
                   <MoreVerticalIcon />
@@ -524,7 +524,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 {canAddUnits && (
                   <DropdownMenuItem
                     className={
-                      hasBuySuggestion ? cn("animate-pulse bg-zinc-100") : ""
+                      hasBuySuggestion ? cn("animate-pulse bg-slate-100") : ""
                     }
                     onSelect={() => {
                       setAddUnitsDialogOpen(true);
@@ -551,7 +551,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                           setSelectedPortfolioSecurity(row.original);
                         }}
                         className={cn(
-                          mustReplace && "animate-pulse bg-zinc-100",
+                          mustReplace && "animate-pulse bg-slate-100",
                         )}
                       >
                         Replace

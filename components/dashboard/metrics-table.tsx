@@ -352,7 +352,7 @@ export function MetricsTable({ data, user }: MetricsTableProps) {
 
   const selectedMetrics = useMemo(
     () => table.getSelectedRowModel().rows.map((row) => row.original),
-    [table],
+    [table, rowSelection],
   );
 
   return (

@@ -98,7 +98,7 @@ export function PortfolioSwitcher({
                 size="lg"
                 className={cn(
                   portfolios.length == 0
-                    ? "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground h-20 flex flex-col items-start animate-pulse border bg-black-100"
+                    ? "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground h-20 flex flex-col items-start animate-pulse border bg-slate-100"
                     : "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground h-20 flex flex-col items-start",
                 )}
               >
@@ -243,7 +243,7 @@ export function PortfolioSwitcher({
                 onClick={() => setCreatePortfolioDialogOpen(true)}
                 className={cn(
                   portfolios.length == 0
-                    ? "animate-pulse border bg-zinc-100 gap-2 p-2"
+                    ? "animate-pulse border bg-slate-100 gap-2 p-2"
                     : "gap-2 p-2",
                 )}
               >
