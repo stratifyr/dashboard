@@ -42,6 +42,7 @@ import { PortfolioForm } from "@/components/dashboard/portfolio-form";
 import { Portfolio } from "@/lib/types/portfolio";
 import { Universe } from "@/lib/types/universe";
 import { Strategy } from "@/lib/types/strategy";
+import { User } from "@/lib/types/user";
 
 interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
   activePortfolio: Portfolio | null;
@@ -49,6 +50,7 @@ interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
   portfolios: Portfolio[];
   universes: Universe[];
   strategies: Strategy[];
+  user: User,
 }
 
 export function PortfolioSwitcher({
@@ -57,6 +59,7 @@ export function PortfolioSwitcher({
   portfolios,
   universes,
   strategies,
+  user,
 }: PortfolioSwitcherProps) {
   const [createPortfolioDialogOpen, setCreatePortfolioDialogOpen] =
     useState<boolean>(false);
@@ -246,6 +249,7 @@ export function PortfolioSwitcher({
                     ? "animate-pulse border bg-slate-100 gap-2 p-2"
                     : "gap-2 p-2",
                 )}
+                disabled={user.id == 1}
               >
                 <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                   <Plus className="size-4" />

@@ -76,9 +76,9 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               className={`
                 rounded-full w-[30px] font-semibold
               ${
-                row.original.zRank < portfolio.noOfHoldings
+                row.original.zRank <= portfolio.noOfHoldings
                   ? "bg-green-50 text-green-700"
-                  : row.original.zRank <
+                  : row.original.zRank <=
                       Math.floor(portfolio.universe.noOfSecurities / 5)
                     ? "bg-yellow-50 text-yellow-700"
                     : "bg-red-50 text-red-700"

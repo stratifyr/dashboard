@@ -63,6 +63,7 @@ export function AppSidebar({
           portfolios={portfolios}
           universes={universes}
           strategies={strategies}
+          user={user}
         />
       </SidebarHeader>
       <SidebarContent>

@@ -39,13 +39,16 @@ export function SecurityBlock({
           {portfolio && zRank && (
             <Badge
               variant="outline"
-              className={
-                zRank <= Math.floor(portfolio.universe.noOfSecurities / 5)
-                  ? zRank <= portfolio.noOfHoldings
-                    ? "rounded-full w-[30px] font-semibold bg-green-50 text-green-700"
-                    : "rounded-full w-[30px] font-semibold bg-yellow-50 text-yellow-700"
-                  : "rounded-full w-[30px] font-semibold bg-red-50 text-red-700"
-              }
+              className={`
+              rounded-full w-[30px] font-semibold
+              ${
+                zRank <= portfolio.noOfHoldings
+                  ? "bg-green-50 text-green-700"
+                  : zRank <=
+                  Math.floor(portfolio.universe.noOfSecurities / 5)
+                    ? "bg-yellow-50 text-yellow-700"
+                    : "bg-red-50 text-red-700"
+              }`}
             >
               {zRank}
             </Badge>
