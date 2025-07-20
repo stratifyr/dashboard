@@ -86,7 +86,7 @@ export const PortfolioUpdateSchema = (cashBalance: number) =>
       .optional(),
     cashBalance: z
       .number()
-      .positive({ message: "Must be valid amount" })
+      .nonnegative({ message: "Must be valid amount" })
       .optional(),
     addFunds: z
       .number()

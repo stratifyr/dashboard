@@ -111,6 +111,7 @@ export async function sellPortfolioSecurity(
   portfolioSecurityId: number,
   prevClose: number,
   quantity: number,
+  exit?: boolean,
 ): Promise<FormState> {
   const parsed = SellPortfolioSecuritySchema(prevClose, quantity).safeParse({
     sellQty: formData.get("sellQty")
@@ -133,6 +134,16 @@ export async function sellPortfolioSecurity(
     return {
       message: error instanceof Error ? error.message : "something went wrong!",
     };
+  }
+
+  if (exit == true) {
+    try {
+      await deletePortfolioSecurity(portfolioSecurityId);
+    } catch (error) {
+      return {
+        message: error instanceof Error ? error.message : "something went wrong!",
+      };
+    }
   }
 
   revalidatePath(`/portfolios`, "layout");

@@ -48,6 +48,7 @@ export function HoldingsExitForm({
         portfolioSecurity.id,
         Number(portfolioSecurity.previousClose),
         portfolioSecurity.quantity,
+        true,
       ),
     [portfolioSecurity],
   );
