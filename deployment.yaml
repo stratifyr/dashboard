@@ -27,8 +27,8 @@ spec:
               value: "http://api-gateway.stratifyr.svc.cluster.local"
           resources:
             requests:
-              cpu: "100m"
-              memory: "768Mi"
+              cpu: "50m"
+              memory: "256Mi"
 ---
 apiVersion: v1
 kind: Service
