@@ -3,7 +3,7 @@ import { Universe, UniverseCreate, UniverseUpdate } from "@/lib/types/universe";
 
 export async function getUniverses(): Promise<Universe[] | null> {
   return await serverFetch(
-    "/api/portfolio-service/universes?includeDefault=true",
+    "/api/portfolio-service/universes/basic?includeDefault=true",
     { method: "GET" },
   );
 }

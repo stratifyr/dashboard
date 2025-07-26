@@ -6,19 +6,7 @@ export type Universe = {
   name: string;
   createdAt: string;
   updatedAt: string;
-
-  universeSecurities: {
-    id: number;
-    securityId: number;
-    status: string;
-    isin: string;
-    symbol: string;
-    industry: string;
-    name: string;
-    image: string;
-    ltp: string;
-  }[];
-};
+}
 
 export type UniverseCreate = {
   name: string;
