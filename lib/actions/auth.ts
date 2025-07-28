@@ -56,7 +56,7 @@ export async function login(
 
     cookieStore.set("token", token, {
       httpOnly: true,
-      secure: false, // consider setting to true in production
+      secure: true,
       maxAge: playUser ? 30 * 60 : 60 * 60 * 24,
       path: "/",
       sameSite: "lax",
