@@ -7,7 +7,6 @@ import {signup} from "@/lib/api/signup";
 import {FormState} from "@/lib/types/form-state";
 import {SignupSchema} from "@/lib/types/signup";
 
-
 export async function signupUser(
   prevState: FormState,
   formData: FormData,
@@ -44,4 +43,6 @@ export async function signupUser(
       message: error instanceof Error ? error.message : "something went wrong!",
     };
   }
+
+  redirect("/explore/securities");
 }

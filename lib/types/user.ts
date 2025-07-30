@@ -3,5 +3,15 @@ export type User = {
   name: string;
   userName: string;
   role: "ADMIN" | "PLAY" | "MEMBER";
+  plan: {
+    name: string;
+    tier: number;
+    details: {
+      maxPortfolios: number;
+      securitiesCount: number;
+      metricsCount: number;
+    };
+    features: string[];
+  };
   createdAt: string;
 };
