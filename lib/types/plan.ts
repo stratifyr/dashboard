@@ -5,4 +5,4 @@ export type Plan = {
   mrp: number;
   price: number;
   features: string[];
-}
+};
