@@ -31,6 +31,7 @@ export function LoginForm() {
   const [otpSent, setOtpSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
+  const [isPlayUser, setIsPlayUser] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(LoginSchema),
@@ -190,10 +191,8 @@ export function LoginForm() {
           </TabsContent>
         </Tabs>
 
-        <input type="hidden" name="playUser" value="false" />
-
         <Button type="submit" disabled={isPending} className="w-full">
-          {isPending ? (
+          {isPending && !isPlayUser ? (
             <div className="flex items-center justify-center gap-2">
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
               Logging in...
@@ -209,9 +208,14 @@ export function LoginForm() {
           </span>
         </div>
 
+        <input type="hidden" name="playUser" value={String(isPlayUser)} />
+
         <PlayButton
           isLoading={isPending}
-          onClick={() => form.setValue("playUser", true)}
+          isPlayUser={isPlayUser}
+          onClick={() => {
+            setIsPlayUser(true)
+          }}
         />
 
         <div className="flex flex-row gap-2 text-sm justify-center">

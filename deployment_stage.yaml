@@ -25,6 +25,8 @@ spec:
               value: "production"
             - name: API_HOST
               value: "http://api-gateway.stratifyr-stage.svc.cluster.local"
+            - name: NEXT_PUBLIC_RAZORPAY_KEY_ID
+              value: rzp_test_VUMyNLWauztnha
           resources:
             requests:
               cpu: "50m"
