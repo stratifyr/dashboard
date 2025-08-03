@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: dashboard
-          image: asia-south1-docker.pkg.dev/stratifyr/stratifyr/dashboard:latest
+          image: asia-south1-docker.pkg.dev/stratifyr/stratifyr/dashboard:git-sha # will be replaced in CI/CD
           ports:
             - containerPort: 3000
           env:
