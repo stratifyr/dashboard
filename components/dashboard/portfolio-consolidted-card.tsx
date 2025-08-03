@@ -109,11 +109,7 @@ function StatBlock({
   );
 }
 
-function InvestmentBlock({
-  portfolios,
-}: {
-  portfolios: Portfolio[];
-}) {
+function InvestmentBlock({ portfolios }: { portfolios: Portfolio[] }) {
   const totalInvestment = portfolios.reduce(
     (sum, p) => sum + Number(p.holdingsInvestedAmount),
     0,

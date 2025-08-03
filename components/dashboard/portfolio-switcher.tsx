@@ -50,7 +50,7 @@ interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
   portfolios: Portfolio[];
   universes: Universe[];
   strategies: Strategy[];
-  user: User,
+  user: User;
 }
 
 export function PortfolioSwitcher({

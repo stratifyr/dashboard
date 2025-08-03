@@ -6,7 +6,7 @@ export type Universe = {
   name: string;
   createdAt: string;
   updatedAt: string;
-}
+};
 
 export type UniverseCreate = {
   name: string;

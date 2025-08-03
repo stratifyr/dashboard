@@ -44,8 +44,7 @@ export function SecurityBlock({
               ${
                 zRank <= portfolio.noOfHoldings
                   ? "bg-green-50 text-green-700"
-                  : zRank <=
-                  Math.floor(portfolio.universe.noOfSecurities / 5)
+                  : zRank <= Math.floor(portfolio.universe.noOfSecurities / 5)
                     ? "bg-yellow-50 text-yellow-700"
                     : "bg-red-50 text-red-700"
               }`}
@@ -87,13 +86,7 @@ export function SecurityBlock({
   );
 }
 
-function LTPBlock({
-  ltp,
-  prevClose,
-}: {
-  ltp: number;
-  prevClose: number;
-}) {
+function LTPBlock({ ltp, prevClose }: { ltp: number; prevClose: number }) {
   const formattedPrice = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",

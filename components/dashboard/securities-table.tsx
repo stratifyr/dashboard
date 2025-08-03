@@ -52,7 +52,7 @@ import { UniverseForm } from "@/components/dashboard/universe-form";
 import { User } from "@/lib/types/user";
 import { Metric } from "@/lib/types/metric";
 import { Security } from "@/lib/types/security";
-import {Checkbox} from "@/components/ui/checkbox";
+import { Checkbox } from "@/components/ui/checkbox";
 import * as React from "react";
 
 type SecuritiesTableProps = {

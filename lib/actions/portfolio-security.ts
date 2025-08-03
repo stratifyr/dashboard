@@ -141,7 +141,8 @@ export async function sellPortfolioSecurity(
       await deletePortfolioSecurity(portfolioSecurityId);
     } catch (error) {
       return {
-        message: error instanceof Error ? error.message : "something went wrong!",
+        message:
+          error instanceof Error ? error.message : "something went wrong!",
       };
     }
   }

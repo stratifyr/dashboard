@@ -14,9 +14,7 @@ type TableColumnSelectProps = {
   table: Table<any>;
 };
 
-export function TableColumnSelect({
-  table,
-}: TableColumnSelectProps) {
+export function TableColumnSelect({ table }: TableColumnSelectProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
