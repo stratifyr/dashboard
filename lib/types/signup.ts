@@ -1,8 +1,8 @@
-import {z} from "zod";
+import { z } from "zod";
 
 export type Signup = {
-  token: string
-}
+  token: string;
+};
 
 export type SignupCreate = {
   name: string;
@@ -13,9 +13,15 @@ export type SignupCreate = {
 };
 
 export const SignupSchema = z.object({
-  name: z.string().min(3, "Must be more than 3 characters"),
-  userName: z.string().min(3, "Must be more than 3 characters"),
-  password: z.string().min(3, "Must be more than 8 characters"),
-  email: z.string().email(""),
-  otp: z.string().length(6, "")
+  name: z
+    .string()
+    .nonempty("Please enter name")
+    .min(3, "Must be more than 3 characters"),
+  userName: z.string().nonempty("Please enter email"),
+  password: z
+    .string()
+    .nonempty("Please enter password")
+    .min(8, "Must be more than 8 characters"),
+  email: z.string().nonempty("Please enter email").email(""),
+  otp: z.string().nonempty("Please enter otp").length(6, ""),
 });

@@ -11,8 +11,9 @@ import {
 import { getPortfolios } from "@/lib/api/portfolio";
 import { Portfolio } from "@/lib/types/portfolio";
 import { LoginSchema, ResetPasswordSchema } from "@/lib/types/login";
+import { FormState } from "@/lib/types/form-state";
 
-export type FormState =
+export type formState =
   | {
       errors?: {
         username?: string[];
@@ -30,16 +31,20 @@ export async function login(
   formData: FormData,
 ): Promise<FormState> {
   const parsed = LoginSchema.safeParse({
-    username: formData.get("username"),
-    password: formData.get("password"),
+    username: formData.get("username")?.toString() || "",
+    password: formData.get("password")?.toString() || "",
+    email: formData.get("email")?.toString() || "",
+    otp: formData.get("otp")?.toString() || "",
     playUser: formData.get("playUser") == "true",
   });
 
   if (!parsed.success) {
-    return { errors: parsed.error.flatten().fieldErrors };
+    return {
+      message: parsed.error.errors[0].message,
+    };
   }
 
-  const { username, password, playUser } = parsed.data;
+  const { username, password, email, otp, playUser } = parsed.data;
 
   let portfolios: Portfolio[] | null = [];
 
@@ -49,7 +54,7 @@ export async function login(
     if (playUser) {
       token = await loginAsPlayUser();
     } else {
-      token = await loginWithCredentials(username || "", password || "");
+      token = await loginWithCredentials(username, password, email, otp);
     }
 
     const cookieStore = await cookies();
@@ -84,9 +89,9 @@ export async function logout() {
 }
 
 export async function resetUserPassword(
-  prevState: FormState,
+  prevState: formState,
   formData: FormData,
-): Promise<FormState> {
+): Promise<formState> {
   const parsed = ResetPasswordSchema.safeParse({
     oldPassword: formData.get("oldPassword"),
     newPassword: formData.get("newPassword"),

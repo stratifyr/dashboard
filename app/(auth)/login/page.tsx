@@ -1,4 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
 import { LoginForm } from "@/components/auth/login-form";
 
 export default function LoginPage() {
@@ -16,10 +19,23 @@ export default function LoginPage() {
         <div className="flex justify-center gap-2 md:justify-start font-semibold lg:hidden">
           Stratifyr
         </div>
+        <div className="hidden lg:block">
+          <Link href={"/signup"} className="flex flex-row justify-end">
+            <Button variant="ghost">Sign Up</Button>
+          </Link>
+        </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-xs">
             <LoginForm />
           </div>
+        </div>
+        <div className="flex flex-row gap-2 text-xs text-muted-foreground justify-end">
+          <span>Contact us: </span>
+          <span>
+            <a href="mailto:info@stratifyr.in" className="underline">
+              info@stratifyr.in
+            </a>
+          </span>
         </div>
       </div>
     </div>

@@ -1,24 +1,41 @@
 "use client";
 
-import {useActionState, useState} from "react";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
+import { useActionState, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import {CircleCheck} from "lucide-react";
+import { toast } from "sonner";
+import Link from "next/link";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 
-import {signupUser} from "@/lib/actions/signup";
+import { signupUser } from "@/lib/actions/signup";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {InputOTP, InputOTPGroup, InputOTPSlot} from "@/components/ui/input-otp";
-import {SignupSchema} from "@/lib/types/signup";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
+import { SignupSchema } from "@/lib/types/signup";
 
 export function SignupForm() {
   const schema = SignupSchema;
-  const [formState, formAction, isPending] = useActionState(signupUser, undefined);
+  const [formState, formAction, isPending] = useActionState(
+    signupUser,
+    undefined,
+  );
   const [otpSent, setOtpSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [otpError, setOtpError] = useState<string | null>(null);
+  const [resendTimer, setResendTimer] = useState(0);
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -32,31 +49,53 @@ export function SignupForm() {
     mode: "onChange",
   });
 
+  useEffect(() => {
+    if (formState?.message && !formState?.success) {
+      toast.error(formState.message);
+    }
+  }, [formState]);
+
+  useEffect(() => {
+    if (resendTimer > 0) {
+      const timer = setTimeout(() => setResendTimer(resendTimer - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendTimer]);
+
   const handleSendOtp = async () => {
     const email = form.getValues("email");
     const emailState = form.getFieldState("email");
-    setIsLoading(true)
+    setIsLoading(true);
 
-    if (!email || emailState.error) return;
+    if (!email || emailState.error) {
+      toast.error("Please enter a valid email.");
+      setIsLoading(false);
+      return;
+    }
 
     try {
       const res = await fetch("/api/email-verification-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ email }),
       });
 
-      setIsLoading(false)
+      setIsLoading(false);
+
       if (!res.ok) {
         const data = await res.json();
-        setOtpError(data.message || "failed to send OTP");
+        toast.error("Failed to send OTP", { description: data.message });
         return;
       }
 
       setOtpSent(true);
-      setOtpError(null);
-    } catch (err) {
-      setOtpError("something went wrong");
+      setResendTimer(30);
+      toast.success("OTP sent!", {
+        description: `Sent to ${email}. You can request a new one in 30 seconds.`,
+      });
+    } catch {
+      setIsLoading(false);
+      toast.error("Something went wrong while sending OTP.");
     }
   };
 
@@ -70,42 +109,7 @@ export function SignupForm() {
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input
-                  type="text"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="userName"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Username</FormLabel>
-              <FormControl>
-                <Input
-                  type="text"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <Input
-                  type="password"
-                  {...field}
-                />
+                <Input type="text" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -121,7 +125,25 @@ export function SignupForm() {
                 <Input
                   type="email"
                   {...field}
+                  onBlur={() => {
+                    const isValid =
+                      !form.getFieldState("email").error && !!field.value;
+                    if (isValid && !otpSent) handleSendOtp();
+                  }}
                 />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Password</FormLabel>
+              <FormControl>
+                <Input type="password" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -142,14 +164,29 @@ export function SignupForm() {
                   <Button
                     type="button"
                     variant="ghost"
-                    disabled={!isEmailValid || isLoading}
+                    disabled={!isEmailValid || isLoading || resendTimer > 0}
                     onClick={handleSendOtp}
                   >
-                    {isLoading ? "sending..." : otpSent ? "Resend" : "Send OTP"}
+                    {isLoading ? (
+                      <span className="flex items-center gap-1">
+                        <div className="w-3 h-3 animate-spin border-2 border-muted-foreground border-t-transparent rounded-full" />
+                        Sending...
+                      </span>
+                    ) : resendTimer > 0 ? (
+                      `Resend in ${resendTimer}s`
+                    ) : otpSent ? (
+                      "Resend"
+                    ) : (
+                      "Send OTP"
+                    )}
                   </Button>
                 </FormLabel>
                 <FormControl>
-                  <InputOTP maxLength={6} {...field}>
+                  <InputOTP
+                    maxLength={6}
+                    {...field}
+                    pattern={REGEXP_ONLY_DIGITS}
+                  >
                     <InputOTPGroup>
                       <InputOTPSlot index={0} />
                       <InputOTPSlot index={1} />
@@ -168,25 +205,32 @@ export function SignupForm() {
             );
           }}
         />
-        {otpError && <p className="text-sm text-red-500">{otpError}</p>}
 
-        {formState?.message && (
-          <p className="text-sm text-red-500">{formState.message}</p>
-        )}
+        <Input name="userName" type="hidden" value={form.getValues("email")} />
 
         <div className="flex flex-row gap-2 items-center">
           <Button
-            disabled={
-              isPending || formState?.success
-            }
+            disabled={isPending || formState?.success}
             type="submit"
             className="w-full"
           >
-            Sign Up
+            {isPending ? (
+              <div className="flex items-center justify-center gap-2">
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                Signing up...
+              </div>
+            ) : (
+              "Sign up"
+            )}
           </Button>
-          {formState?.success && (
-            <CircleCheck size={20} className="text-green-600" />
-          )}
+        </div>
+        <div className="flex flex-row gap-2 text-sm justify-center">
+          <span className="text-muted-foreground">
+            Already have an account?
+          </span>
+          <Link href={"/login"} className="hover:underline">
+            Log in
+          </Link>
         </div>
       </form>
     </Form>

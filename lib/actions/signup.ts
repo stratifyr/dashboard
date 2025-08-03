@@ -1,11 +1,11 @@
-"use server"
+"use server";
 
-import {redirect} from "next/navigation";
-import {cookies} from "next/headers";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
-import {signup} from "@/lib/api/signup";
-import {FormState} from "@/lib/types/form-state";
-import {SignupSchema} from "@/lib/types/signup";
+import { signup } from "@/lib/api/signup";
+import { FormState } from "@/lib/types/form-state";
+import { SignupSchema } from "@/lib/types/signup";
 
 export async function signupUser(
   prevState: FormState,
@@ -37,7 +37,6 @@ export async function signupUser(
       path: "/",
       sameSite: "lax",
     });
-
   } catch (error) {
     return {
       message: error instanceof Error ? error.message : "something went wrong!",

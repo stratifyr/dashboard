@@ -1,15 +1,16 @@
-import {Signup, SignupCreate} from "@/lib/types/signup";
+import { Signup, SignupCreate } from "@/lib/types/signup";
 
-export async function signup(
-  payload: SignupCreate,
-): Promise<string> {
-  const resp = await fetch(`${process.env.API_HOST}/api/account-service/signup`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
+export async function signup(payload: SignupCreate): Promise<string> {
+  const resp = await fetch(
+    `${process.env.API_HOST}/api/account-service/signup`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
     },
-    body: JSON.stringify(payload),
-  });
+  );
 
   if (!resp.ok) {
     const res: { error: { message: string } } = await resp.json();
