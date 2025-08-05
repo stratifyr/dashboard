@@ -54,6 +54,7 @@ import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
 import { PortfolioSecurity } from "@/lib/types/portfolio-security";
 import { PortfolioUniverse } from "@/lib/types/portfolio-universe";
 import { Portfolio } from "@/lib/types/portfolio";
+import {RankBadge} from "@/components/dashboard/rank-badge";
 
 type HoldingsTableProps = {
   portfolio: Portfolio;
@@ -77,11 +78,11 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 rounded-full w-[30px] font-semibold
               ${
                 row.original.zRank <= portfolio.noOfHoldings
-                  ? "bg-green-50 text-green-700"
+                  ? "bg-green-50 text-profit"
                   : row.original.zRank <=
                       Math.floor(portfolio.universe.noOfSecurities / 5)
                     ? "bg-yellow-50 text-yellow-700"
-                    : "bg-red-50 text-red-700"
+                    : "bg-red-50 text-loss"
               }`}
             >
               {row.original.zRank}
@@ -121,21 +122,11 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
             <div className="flex flex-col sm:flex-row gap-1 sm:gap-1 items-start">
               {/* Row with zRank and Symbol */}
               <div className="flex flex-row gap-2 items-center text-left">
-                <Badge
-                  variant="outline"
-                  className={`
-                rounded-full w-[30px] font-semibold
-                ${
-                  row.original.zRank <= portfolio.noOfHoldings
-                    ? "bg-green-50 text-green-700"
-                    : row.original.zRank <=
-                        Math.floor(portfolio.universe.noOfSecurities / 5)
-                      ? "bg-yellow-50 text-yellow-700"
-                      : "bg-red-50 text-red-700"
-                }`}
-                >
-                  {row.original.zRank}
-                </Badge>
+                <RankBadge
+                  rank={row.original.zRank}
+                  noOfHoldings={portfolio.noOfHoldings}
+                  universeLength={portfolio.universe.noOfSecurities}
+                />
                 <Label>{row.original.symbol}</Label>
               </div>
 
@@ -363,8 +354,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 className={
                   plPercent
                     ? plPercent >= 0
-                      ? "text-green-700"
-                      : "text-red-700"
+                      ? "text-profit"
+                      : "text-loss"
                     : ""
                 }
               >
@@ -374,8 +365,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 className={
                   plPercent
                     ? plPercent >= 0
-                      ? "text-green-700 font-semibold"
-                      : "text-red-700 font-semibold"
+                      ? "text-profit font-semibold"
+                      : "text-loss font-semibold"
                     : "font-semibold"
                 }
               >
@@ -391,8 +382,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                     className={
                       ltpPercent
                         ? ltpPercent >= 0
-                          ? "text-green-700"
-                          : "text-red-700"
+                          ? "text-profit"
+                          : "text-loss"
                         : ""
                     }
                   >
@@ -403,8 +394,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                   className={
                     ltpPercent
                       ? ltpPercent >= 0
-                        ? "text-green-700"
-                        : "text-red-700"
+                        ? "text-profit"
+                        : "text-loss"
                       : ""
                   }
                 >
@@ -457,12 +448,12 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         return (
           <div className="flex flex-col gap-2">
             <Label
-              className={percentChange >= 0 ? "text-green-700" : "text-red-700"}
+              className={percentChange >= 0 ? "text-profit" : "text-loss"}
             >
               {formattedPrice}
             </Label>
             <Badge
-              className={percentChange >= 0 ? "text-green-700" : "text-red-700"}
+              className={percentChange >= 0 ? "text-profit" : "text-loss"}
               variant="ghost"
             >
               {formattedChange}
@@ -513,7 +504,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                     "flex size-8 text-muted-foreground data-[state=open]:bg-muted w-6.5 h-6.5",
                     (hasBuySuggestion ||
                       (hasReplaceSuggestion && mustReplace)) &&
-                      "animate-pulse border bg-slate-100",
+                      "animate-pulse border bg-muted",
                   )}
                 >
                   <MoreVerticalIcon />
@@ -524,7 +515,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 {canAddUnits && (
                   <DropdownMenuItem
                     className={
-                      hasBuySuggestion ? cn("animate-pulse bg-slate-100") : ""
+                      hasBuySuggestion ? cn("animate-pulse bg-muted") : ""
                     }
                     onSelect={() => {
                       setAddUnitsDialogOpen(true);
@@ -551,7 +542,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                           setSelectedPortfolioSecurity(row.original);
                         }}
                         className={cn(
-                          mustReplace && "animate-pulse bg-slate-100",
+                          mustReplace && "animate-pulse bg-muted",
                         )}
                       >
                         Replace
@@ -564,7 +555,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                         setSelectedPortfolioSecurity(row.original);
                       }}
                     >
-                      Exit to Cash
+                      Exit
                     </DropdownMenuItem>
                   </>
                 )}

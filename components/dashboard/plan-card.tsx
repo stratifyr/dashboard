@@ -177,7 +177,7 @@ export default function PlanCard({ plans, plan, user }: PlanCardProps) {
           <ul className="space-y-2 text-sm">
             {plan.features.map((feature, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <Check className="w-4 h-4 text-green-600 mt-1" />
+                <Check className="w-4 h-4 text-profit mt-1" />
                 <span>{feature}</span>
               </li>
             ))}
@@ -188,9 +188,9 @@ export default function PlanCard({ plans, plan, user }: PlanCardProps) {
               variant="outline"
               className="mt-6 relative overflow-hidden border border-gray-300"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-white via-neutral-500 to-white opacity-100 animate-silver-shimmer z-0" />
-              <div className="absolute inset-0 bg-white/80 transition-colors duration-500 z-10" />
-              <div className="relative z-20 flex items-center justify-center gap-2 text-neutral-800 transition-colors">
+              <div className="absolute inset-0 z-0 animate-silver-shimmer bg-gradient-to-r from-white via-neutral-300 to-white dark:from-neutral-800 dark:via-neutral-600 dark:to-neutral-800 opacity-100 bg-[length:200%_100%] bg-[position:-100%_0]" />
+              <div className="absolute inset-0 bg-white/80 dark:bg-black/40 transition-colors duration-500 z-10" />
+              <div className="relative z-20 flex items-center justify-center gap-2 text-neutral-800 dark:text-neutral-100 transition-colors">
                 <span>Current Plan</span>
               </div>
             </Button>

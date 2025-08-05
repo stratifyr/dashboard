@@ -125,11 +125,6 @@ export function SignupForm() {
                 <Input
                   type="email"
                   {...field}
-                  onBlur={() => {
-                    const isValid =
-                      !form.getFieldState("email").error && !!field.value;
-                    if (isValid && !otpSent) handleSendOtp();
-                  }}
                 />
               </FormControl>
               <FormMessage />

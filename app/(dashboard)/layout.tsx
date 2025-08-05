@@ -15,6 +15,7 @@ import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import PathLabel from "@/components/dashboard/path-label";
 import PlayzoneCountDown from "@/components/dashboard/play-countdown";
+import { ModeToggle } from "@/components/dashboard/mode-toggle";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -58,6 +59,7 @@ export default async function DashboardLayout({
                   <PlayzoneCountDown createdAt={user.createdAt} />
                 </div>
               )}
+              <ModeToggle/>
             </div>
           </div>
         </header>

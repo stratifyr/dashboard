@@ -304,8 +304,8 @@ export function HoldingsConsolidatedTable({
                 className={
                   plPercent
                     ? plPercent >= 0
-                      ? "text-green-700"
-                      : "text-red-700"
+                      ? "text-profit"
+                      : "text-loss"
                     : ""
                 }
               >
@@ -315,8 +315,8 @@ export function HoldingsConsolidatedTable({
                 className={
                   plPercent
                     ? plPercent >= 0
-                      ? "text-green-700 font-semibold"
-                      : "text-red-700 font-semibold"
+                      ? "text-profit font-semibold"
+                      : "text-loss font-semibold"
                     : "font-semibold"
                 }
               >
@@ -332,8 +332,8 @@ export function HoldingsConsolidatedTable({
                     className={
                       ltpPercent
                         ? ltpPercent >= 0
-                          ? "text-green-700"
-                          : "text-red-700"
+                          ? "text-profit"
+                          : "text-loss"
                         : ""
                     }
                   >
@@ -344,8 +344,8 @@ export function HoldingsConsolidatedTable({
                   className={
                     ltpPercent
                       ? ltpPercent >= 0
-                        ? "text-green-700"
-                        : "text-red-700"
+                        ? "text-profit"
+                        : "text-loss"
                       : ""
                   }
                 >
@@ -398,12 +398,12 @@ export function HoldingsConsolidatedTable({
         return (
           <div className="flex flex-col gap-2">
             <Label
-              className={percentChange >= 0 ? "text-green-700" : "text-red-700"}
+              className={percentChange >= 0 ? "text-profit" : "text-loss"}
             >
               {formattedPrice}
             </Label>
             <Badge
-              className={percentChange >= 0 ? "text-green-700" : "text-red-700"}
+              className={percentChange >= 0 ? "text-profit" : "text-loss"}
               variant="ghost"
             >
               {formattedChange}

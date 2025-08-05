@@ -55,6 +55,7 @@ import {
   UniverseSecurity,
 } from "@/lib/types/portfolio-universe";
 import { Security } from "@/lib/types/security";
+import {RankBadge} from "@/components/dashboard/rank-badge";
 
 type UniverseTableProps = {
   portfolio: Portfolio;
@@ -123,8 +124,8 @@ export function UniverseTable({
         if (type == "SMA" || type == "EMA") {
           colorClass =
             Number(row.original.ltp) > numValue
-              ? "text-green-700"
-              : "text-red-700";
+              ? "text-profit"
+              : "text-loss";
           formattedValue = new Intl.NumberFormat("en-IN", {
             style: "currency",
             currency: "INR",
@@ -132,19 +133,19 @@ export function UniverseTable({
           }).format(numValue);
         } else if (type === "ROC") {
           formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
-          colorClass = numValue > 0 ? "text-green-700" : "text-red-700";
+          colorClass = numValue > 0 ? "text-profit" : "text-loss";
         } else if (type === "RSI") {
           formattedValue = `${numValue.toFixed(2)}`;
-          colorClass = "text-green-700";
+          colorClass = "text-profit";
           if (numValue > 70 || numValue < 30) {
-            colorClass = "text-red-700";
+            colorClass = "text-loss";
           }
         } else if (type === "VMA") {
           formattedValue = formatVolume(numValue);
           colorClass =
             Number(row.original.marketData.volume) > numValue
-              ? "text-green-700"
-              : "text-red-700";
+              ? "text-profit"
+              : "text-loss";
         } else {
           formattedValue = new Intl.NumberFormat("en-IN", {
             style: "currency",
@@ -194,11 +195,11 @@ export function UniverseTable({
                     rounded-full w-[30px] font-semibold
                       ${
                         row.original.zRank <= portfolio.noOfHoldings
-                          ? "bg-green-50 text-green-700"
+                          ? "bg-green-50 text-profit"
                           : row.original.zRank <=
                               Math.floor(portfolio.universe.noOfSecurities / 5)
                             ? "bg-yellow-50 text-yellow-700"
-                            : "bg-red-50 text-red-700"
+                            : "bg-red-50 text-loss"
                       }`}
             >
               {row.original.zRank}
@@ -246,21 +247,11 @@ export function UniverseTable({
               <div className="flex flex-row gap-1 items-start">
                 {/* Row with zRank and Symbol */}
                 <div className="flex flex-row gap-2 items-center text-left">
-                  <Badge
-                    variant="outline"
-                    className={`
-                    rounded-full w-[30px] font-semibold
-                      ${
-                        row.original.zRank <= portfolio.noOfHoldings
-                          ? "bg-green-50 text-green-700"
-                          : row.original.zRank <=
-                              Math.floor(portfolio.universe.noOfSecurities / 5)
-                            ? "bg-yellow-50 text-yellow-700"
-                            : "bg-red-50 text-red-700"
-                      }`}
-                  >
-                    {row.original.zRank}
-                  </Badge>
+                  <RankBadge
+                    rank={row.original.zRank}
+                    noOfHoldings={portfolio.noOfHoldings}
+                    universeLength={portfolio.universe.noOfSecurities}
+                  />
                   <Label>{row.original.symbol}</Label>
                 </div>
 
@@ -379,14 +370,14 @@ export function UniverseTable({
         return (
           <div className="flex flex-col gap-2">
             <Label
-              className={percentChange >= 0 ? "text-green-700" : "text-red-700"}
+              className={percentChange >= 0 ? "text-profit" : "text-loss"}
             >
               {formattedPrice}
             </Label>
             {showDetails && (
               <Badge
                 className={
-                  percentChange >= 0 ? "text-green-700" : "text-red-700"
+                  percentChange >= 0 ? "text-profit" : "text-loss"
                 }
                 variant="ghost"
               >

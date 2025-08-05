@@ -3,6 +3,7 @@ import { Box, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Portfolio } from "@/lib/types/portfolio";
+import {RankBadge} from "@/components/dashboard/rank-badge";
 
 type SecurityBlockProps = {
   portfolio?: Portfolio;
@@ -37,20 +38,11 @@ export function SecurityBlock({
       <div className="flex flex-col gap-1">
         <div className="flex flex-row gap-2 items-center">
           {portfolio && zRank && (
-            <Badge
-              variant="outline"
-              className={`
-              rounded-full w-[30px] font-semibold
-              ${
-                zRank <= portfolio.noOfHoldings
-                  ? "bg-green-50 text-green-700"
-                  : zRank <= Math.floor(portfolio.universe.noOfSecurities / 5)
-                    ? "bg-yellow-50 text-yellow-700"
-                    : "bg-red-50 text-red-700"
-              }`}
-            >
-              {zRank}
-            </Badge>
+            <RankBadge
+              rank={zRank}
+              noOfHoldings={portfolio.noOfHoldings}
+              universeLength={portfolio.universe.noOfSecurities}
+            />
           )}
           <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3">
             <span
@@ -105,12 +97,12 @@ function LTPBlock({ ltp, prevClose }: { ltp: number; prevClose: number }) {
 
   return (
     <div className="flex flex-col gap-2 pt-1 text-right">
-      <Label className={percentChange >= 0 ? "text-green-700" : "text-red-700"}>
+      <Label className={percentChange >= 0 ? "text-profit" : "text-loss"}>
         {formattedPrice}
       </Label>
       <span
         className={
-          percentChange >= 0 ? "text-green-700 text-xs" : "text-red-700 text-xs"
+          percentChange >= 0 ? "text-profit text-xs" : "text-loss text-xs"
         }
       >
         {formattedChange}

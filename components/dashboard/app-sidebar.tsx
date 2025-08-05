@@ -55,7 +55,7 @@ export function AppSidebar({
   );
 
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar collapsible="icon" {...props} variant="floating" >
       <SidebarHeader>
         <PortfolioSwitcher
           activePortfolio={activePortfolio}

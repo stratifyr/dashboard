@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Box,
+  Box, Briefcase,
   ChevronsUpDown,
   Droplet,
   Gauge,
@@ -99,15 +99,11 @@ export function PortfolioSwitcher({
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size="lg"
-                className={cn(
-                  portfolios.length == 0
-                    ? "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground h-20 flex flex-col items-start animate-pulse border bg-slate-100"
-                    : "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground h-20 flex flex-col items-start",
-                )}
+                className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground h-20 flex flex-col items-start"
               >
                 <div className="flex items-center w-full gap-2">
                   <Avatar className="h-8 w-8 rounded-lg p-1">
-                    <AvatarImage src="/briefcase.png" />
+                    <Briefcase />
                   </Avatar>
                   <div className="flex-1 text-left text-sm leading-tight">
                     <div className="truncate font-medium">
@@ -191,17 +187,11 @@ export function PortfolioSwitcher({
                         ? router.push("/portfolios/holdings")
                         : router.push("/portfolios/treemap")
                     }
-                    className="gap-3 p-2"
+                    className="gap-1 p-1"
                   >
                     <div className="flex size-6 items-center justify-center rounded-md">
-                      <Avatar className="h-8 w-8 rounded-lg p-1 opacity-40">
-                        <AvatarImage
-                          src="/briefcase.png"
-                          alt="All Portfolios"
-                        />
-                        <AvatarFallback className="rounded-lg">
-                          All Portfolios
-                        </AvatarFallback>
+                      <Avatar className="p-0 m-0 h-8 w-8 rounded-lg p-1">
+                        <Briefcase />
                       </Avatar>
                     </div>
                     <div className="flex-1 text-left text-sm leading-tight">
@@ -221,16 +211,11 @@ export function PortfolioSwitcher({
                 <DropdownMenuItem
                   key={p.name}
                   onClick={() => setActivePortfolioAction(p)}
-                  className="gap-3 p-2"
+                  className="gap-1 p-1"
                 >
-                  <div className="flex size-6 items-center justify-center rounded-md">
-                    <Avatar className="h-8 w-8 rounded-lg p-1 opacity-40">
-                      <AvatarImage src="/briefcase.png" alt={p?.name} />
-                      <AvatarFallback className="rounded-lg">
-                        {p?.name.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </div>
+                  <Avatar className="p-0 m-0 h-8 w-8 rounded-lg items-center justify-center">
+                    <Briefcase />
+                  </Avatar>
                   <div className="flex-1 text-left text-sm leading-tight">
                     <div className="truncate font-medium">
                       {p ? p.name : "Select Portfolio"}
@@ -246,7 +231,7 @@ export function PortfolioSwitcher({
                 onClick={() => setCreatePortfolioDialogOpen(true)}
                 className={cn(
                   portfolios.length == 0
-                    ? "animate-pulse border bg-slate-100 gap-2 p-2"
+                    ? "animate-pulse border bg-muted gap-2 p-2"
                     : "gap-2 p-2",
                 )}
                 disabled={user.id == 1}

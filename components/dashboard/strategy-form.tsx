@@ -172,7 +172,7 @@ export function StrategyForm({ metrics, onSuccess }: StrategyFormProps) {
             Save Strategy
           </Button>
           {formState?.success && (
-            <CircleCheck size={20} className="text-green-600" />
+            <CircleCheck size={20} className="text-profit" />
           )}
         </div>
       </form>

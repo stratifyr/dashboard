@@ -118,8 +118,8 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
         if (type == "SMA" || type == "EMA") {
           colorClass =
             Number(row.original.ltp) > numValue
-              ? "text-green-700"
-              : "text-red-700";
+              ? "text-profit"
+              : "text-loss";
           formattedValue = new Intl.NumberFormat("en-IN", {
             style: "currency",
             currency: "INR",
@@ -127,19 +127,19 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
           }).format(numValue);
         } else if (type === "ROC") {
           formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
-          colorClass = numValue > 0 ? "text-green-700" : "text-red-700";
+          colorClass = numValue > 0 ? "text-profit" : "text-loss";
         } else if (type === "RSI") {
           formattedValue = `${numValue.toFixed(2)}`;
-          colorClass = "text-green-700";
+          colorClass = "text-profit";
           if (numValue > 70 || numValue < 30) {
-            colorClass = "text-red-700";
+            colorClass = "text-loss";
           }
         } else if (type === "VMA") {
           formattedValue = formatVolume(numValue);
           colorClass =
             Number(row.original.marketData.volume) > numValue
-              ? "text-green-700"
-              : "text-red-700";
+              ? "text-profit"
+              : "text-loss";
         } else {
           formattedValue = new Intl.NumberFormat("en-IN", {
             style: "currency",
@@ -313,14 +313,14 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
         return (
           <div className="flex flex-col gap-2">
             <Label
-              className={percentChange >= 0 ? "text-green-700" : "text-red-700"}
+              className={percentChange >= 0 ? "text-profit" : "text-loss"}
             >
               {formattedPrice}
             </Label>
             {showDetails && (
               <Badge
                 className={
-                  percentChange >= 0 ? "text-green-700" : "text-red-700"
+                  percentChange >= 0 ? "text-profit" : "text-loss"
                 }
                 variant="ghost"
               >
@@ -358,7 +358,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
   ]);
   const [rowSelection, setRowSelection] = useState({});
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 50 });
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: data.length });
   const hiddenColumns: VisibilityState = {
     isin: false,
     ohlc: false,
@@ -450,7 +450,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
             value="outline"
             className="flex flex-col gap-4 h-full min-h-0"
           >
-            <DataTable data={data} table={table} columns={columns} />
+            <DataTable data={data} table={table} columns={columns} skipPagination={true}/>
           </TabsContent>
         </div>
       </Tabs>
