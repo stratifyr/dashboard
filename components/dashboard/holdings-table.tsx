@@ -54,7 +54,7 @@ import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
 import { PortfolioSecurity } from "@/lib/types/portfolio-security";
 import { PortfolioUniverse } from "@/lib/types/portfolio-universe";
 import { Portfolio } from "@/lib/types/portfolio";
-import {RankBadge} from "@/components/dashboard/rank-badge";
+import { RankBadge } from "@/components/dashboard/rank-badge";
 
 type HoldingsTableProps = {
   portfolio: Portfolio;
@@ -447,9 +447,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
 
         return (
           <div className="flex flex-col gap-2">
-            <Label
-              className={percentChange >= 0 ? "text-profit" : "text-loss"}
-            >
+            <Label className={percentChange >= 0 ? "text-profit" : "text-loss"}>
               {formattedPrice}
             </Label>
             <Badge
@@ -541,9 +539,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                           setReplaceHoldingDialogOpen(true);
                           setSelectedPortfolioSecurity(row.original);
                         }}
-                        className={cn(
-                          mustReplace && "animate-pulse bg-muted",
-                        )}
+                        className={cn(mustReplace && "animate-pulse bg-muted")}
                       >
                         Replace
                       </DropdownMenuItem>

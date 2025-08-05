@@ -3,7 +3,7 @@ import { Box, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Portfolio } from "@/lib/types/portfolio";
-import {RankBadge} from "@/components/dashboard/rank-badge";
+import { RankBadge } from "@/components/dashboard/rank-badge";
 
 type SecurityBlockProps = {
   portfolio?: Portfolio;

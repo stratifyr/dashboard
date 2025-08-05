@@ -214,7 +214,7 @@ export function LoginForm() {
           isLoading={isPending}
           isPlayUser={isPlayUser}
           onClick={() => {
-            setIsPlayUser(true)
+            setIsPlayUser(true);
           }}
         />
 

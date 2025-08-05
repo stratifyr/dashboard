@@ -55,7 +55,7 @@ import {
   UniverseSecurity,
 } from "@/lib/types/portfolio-universe";
 import { Security } from "@/lib/types/security";
-import {RankBadge} from "@/components/dashboard/rank-badge";
+import { RankBadge } from "@/components/dashboard/rank-badge";
 
 type UniverseTableProps = {
   portfolio: Portfolio;
@@ -123,9 +123,7 @@ export function UniverseTable({
 
         if (type == "SMA" || type == "EMA") {
           colorClass =
-            Number(row.original.ltp) > numValue
-              ? "text-profit"
-              : "text-loss";
+            Number(row.original.ltp) > numValue ? "text-profit" : "text-loss";
           formattedValue = new Intl.NumberFormat("en-IN", {
             style: "currency",
             currency: "INR",
@@ -369,16 +367,12 @@ export function UniverseTable({
 
         return (
           <div className="flex flex-col gap-2">
-            <Label
-              className={percentChange >= 0 ? "text-profit" : "text-loss"}
-            >
+            <Label className={percentChange >= 0 ? "text-profit" : "text-loss"}>
               {formattedPrice}
             </Label>
             {showDetails && (
               <Badge
-                className={
-                  percentChange >= 0 ? "text-profit" : "text-loss"
-                }
+                className={percentChange >= 0 ? "text-profit" : "text-loss"}
                 variant="ghost"
               >
                 {formattedChange}

@@ -397,9 +397,7 @@ export function HoldingsConsolidatedTable({
 
         return (
           <div className="flex flex-col gap-2">
-            <Label
-              className={percentChange >= 0 ? "text-profit" : "text-loss"}
-            >
+            <Label className={percentChange >= 0 ? "text-profit" : "text-loss"}>
               {formattedPrice}
             </Label>
             <Badge

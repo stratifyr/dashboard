@@ -75,11 +75,7 @@ function StatBlock({
   color?: "green" | "red" | "default";
 }) {
   const colorClass =
-    color === "green"
-      ? "text-profit"
-      : color === "red"
-        ? "text-loss"
-        : "";
+    color === "green" ? "text-profit" : color === "red" ? "text-loss" : "";
 
   return (
     <div className="p-0">

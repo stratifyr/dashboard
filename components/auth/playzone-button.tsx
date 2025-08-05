@@ -8,7 +8,11 @@ type PlayButtonProps = {
   onClick: () => void;
 };
 
-export default function PlayButton({ isLoading, isPlayUser, onClick }: PlayButtonProps) {
+export default function PlayButton({
+  isLoading,
+  isPlayUser,
+  onClick,
+}: PlayButtonProps) {
   return (
     <Button
       variant="outline"
@@ -18,7 +22,7 @@ export default function PlayButton({ isLoading, isPlayUser, onClick }: PlayButto
       <div className="absolute inset-0 z-0 animate-silver-shimmer bg-gradient-to-r from-white via-neutral-300 to-white dark:from-neutral-800 dark:via-neutral-600 dark:to-neutral-800 opacity-100 bg-[length:200%_100%] bg-[position:-100%_0]" />
       <div className="absolute inset-0 bg-white/80 dark:bg-black/40 transition-colors duration-500 z-10" />
       <div className="relative z-20 flex items-center justify-center gap-2 text-neutral-800 dark:text-neutral-100 transition-colors">
-      {isLoading && isPlayUser ? (
+        {isLoading && isPlayUser ? (
           <>
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-muted border-t-foreground" />
             Setting up the arena...

@@ -314,7 +314,10 @@ export function MetricsTable({ data, user }: MetricsTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState({});
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: data.length });
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: data.length,
+  });
   const hiddenColumns: VisibilityState = {
     isin: false,
     ohlc: false,
@@ -396,7 +399,12 @@ export function MetricsTable({ data, user }: MetricsTableProps) {
             value="outline"
             className="flex flex-col gap-4 h-full min-h-0"
           >
-            <DataTable data={data} table={table} columns={columns} skipPagination={true} />
+            <DataTable
+              data={data}
+              table={table}
+              columns={columns}
+              skipPagination={true}
+            />
           </TabsContent>
         </div>
       </Tabs>

@@ -26,7 +26,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ message: "OTP sent successfully" });
   } catch (error) {
-    console.log(error)
+    console.log(error);
     return NextResponse.json(
       { message: "something went wrong" },
       { status: 500 },

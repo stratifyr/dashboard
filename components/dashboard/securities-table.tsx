@@ -117,9 +117,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
 
         if (type == "SMA" || type == "EMA") {
           colorClass =
-            Number(row.original.ltp) > numValue
-              ? "text-profit"
-              : "text-loss";
+            Number(row.original.ltp) > numValue ? "text-profit" : "text-loss";
           formattedValue = new Intl.NumberFormat("en-IN", {
             style: "currency",
             currency: "INR",
@@ -312,16 +310,12 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
 
         return (
           <div className="flex flex-col gap-2">
-            <Label
-              className={percentChange >= 0 ? "text-profit" : "text-loss"}
-            >
+            <Label className={percentChange >= 0 ? "text-profit" : "text-loss"}>
               {formattedPrice}
             </Label>
             {showDetails && (
               <Badge
-                className={
-                  percentChange >= 0 ? "text-profit" : "text-loss"
-                }
+                className={percentChange >= 0 ? "text-profit" : "text-loss"}
                 variant="ghost"
               >
                 {formattedChange}
@@ -358,7 +352,10 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
   ]);
   const [rowSelection, setRowSelection] = useState({});
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: data.length });
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: data.length,
+  });
   const hiddenColumns: VisibilityState = {
     isin: false,
     ohlc: false,
@@ -450,7 +447,12 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
             value="outline"
             className="flex flex-col gap-4 h-full min-h-0"
           >
-            <DataTable data={data} table={table} columns={columns} skipPagination={true}/>
+            <DataTable
+              data={data}
+              table={table}
+              columns={columns}
+              skipPagination={true}
+            />
           </TabsContent>
         </div>
       </Tabs>

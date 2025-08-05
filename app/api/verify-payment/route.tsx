@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     const res = await verifyPayment(payload.paymentId, payload);
     return NextResponse.json(res);
   } catch (error) {
-    console.log(error)
+    console.log(error);
     return NextResponse.json(
       { message: "something went wrong" },
       { status: 500 },

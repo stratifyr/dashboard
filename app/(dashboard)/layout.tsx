@@ -59,7 +59,7 @@ export default async function DashboardLayout({
                   <PlayzoneCountDown createdAt={user.createdAt} />
                 </div>
               )}
-              <ModeToggle/>
+              <ModeToggle />
             </div>
           </div>
         </header>
