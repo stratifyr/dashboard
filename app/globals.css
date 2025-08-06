@@ -158,3 +158,89 @@
   background-size: 200% 100%;
   animation: silver-shimmer 3.5s linear infinite;
 }
+
+.shimmer-brand-text {
+  background: linear-gradient(
+          120deg,
+          #111 0%,
+          #333 40%,
+          #555 60%,
+          #333 80%,
+          #111 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shimmer 10s linear infinite;
+  position: relative;
+  text-align: center;
+}
+
+.dark .shimmer-brand-text {
+  background: linear-gradient(
+          120deg,
+          #bbb 0%,
+          #eee 40%,
+          #999 60%,
+          #eee 80%,
+          #bbb 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shimmer 10s linear infinite;
+  position: relative;
+  text-align: center;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -100% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.bg-tech-grid {
+  position: relative;
+  background-color: #fff;
+  overflow: hidden;
+  z-index: 0;
+  isolation: isolate;
+}
+
+.dark .bg-tech-grid {
+  background-color: #000;
+}
+
+/* Diagonal stripe pattern that fades */
+.bg-tech-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+          45deg,
+          rgba(0, 0, 0, 0.05),
+          rgba(0, 0, 0, 0.05) 1px,
+          transparent 1px,
+          transparent 10px
+  );
+  background-size: 20px 20px;
+  mask-image: linear-gradient(to right, black 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, transparent 70%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.dark .bg-tech-grid::before {
+  background-image: repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(255, 255, 255, 0.1) 1px,
+          transparent 1px,
+          transparent 10px
+  );
+}
