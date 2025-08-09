@@ -136,12 +136,26 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
 
     const area = width * height;
     const normalizedSize = Math.sqrt(area);
-    const avatarSize = normalizedSize * 0.4;
+
+    const padding = 8;
+    const maxAvatarSize = Math.min(width, height) - padding * 2;
+    const avatarSize = Math.min(normalizedSize * 0.4, maxAvatarSize);
+
     const isRow = width / height > 1.4;
+
     const plFontSize = normalizedSize * 0.15;
-    const symbolFontSize = symbol
-      ? getDynamicFontSize(symbol, width, height)
-      : 12;
+
+    const remainingWidth = isRow ? width - avatarSize - padding * 3 : width - padding * 2;
+    const remainingHeight = isRow ? height - padding * 2 : height - avatarSize - padding * 3;
+
+    const canShowSymbol =
+      isRow
+        ? remainingWidth > 30 && height > 20
+        : remainingHeight > 20 && width > 30;
+
+    const symbolFontSize = canShowSymbol
+      ? Math.min(getDynamicFontSize(symbol, remainingWidth, remainingHeight), 14)
+      : 0;
 
     return (
       <g>
@@ -151,8 +165,8 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
           width={width}
           height={height}
           fill={fillColor}
-          className="stroke-border"
-          strokeWidth={1}
+          stroke={theme === "dark" ? "black": "white"}
+          strokeWidth={0.5}
         />
         {symbol && (
           <foreignObject
@@ -185,16 +199,16 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
                 className={`leading-tight text-neutral-100 ${
                   isRow ? "text-left" : "text-center"
                 }`}
+                style={{ fontSize: symbolFontSize || 12, minWidth: 0 }}
               >
-                {width > 20 && height > 15 && (
-                  <span
-                    className="font-bold"
-                    style={{ fontSize: symbolFontSize }}
-                  >
-                    {symbol}
-                  </span>
+
+                {canShowSymbol && width > 20 && height > 15 && (
+                  <span className="font-bold" style={{ fontSize: symbolFontSize }}>
+                  {symbol}
+                </span>
                 )}
-                <div style={{ fontSize: plFontSize }}>
+
+                <div style={{ fontSize: plFontSize, whiteSpace: "nowrap" }}>
                   {colorMetric === "ltpPercent" ? ltpPercent : plPercentage}
                 </div>
               </div>
@@ -301,11 +315,11 @@ const getDynamicFontSize = (text: string, width: number, height: number) => {
 
 const themeColors = {
   light: {
-    neutral: "#808080",
-    posLight: "#b6f2c0",
-    posDark: "#2b8a3e",
-    negLight: "#f2b6b6",
-    negDark: "#8a2b2b",
+    neutral: "#a0a0a0",
+    posLight: "#7ddc91",
+    posDark: "#1f6f31",
+    negLight: "#e28080",
+    negDark: "#5a1a1a",
   },
   dark: {
     neutral: "#a0a0a0",
