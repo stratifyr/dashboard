@@ -90,6 +90,8 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
   }, [securities, selectedIndustry]);
 
   const CustomContent = memo((props: any) => {
+    CustomContent.displayName = "CustomContent";
+
     const {
       x,
       y,

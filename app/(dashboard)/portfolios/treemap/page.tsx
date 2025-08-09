@@ -16,7 +16,7 @@ export default async function Page() {
   const aggregatedSecurities = portfolios.flatMap((p) => p.portfolioSecurities);
 
   return (
-    <div className="h-full p-4 pt-0 lg:px-6 flex flex-col gap-2">
+    <div className="h-full px-4 flex flex-col gap-2 pb-4 md:pb-2">
       <PortfoliosConsolidatedCard portfolios={portfolios} />
       <HoldingsTreeMap securities={aggregatedSecurities} />
     </div>

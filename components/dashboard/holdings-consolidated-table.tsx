@@ -473,7 +473,7 @@ export function HoldingsConsolidatedTable({
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-[calc(100vh-200px)] lg:h-[calc(100vh-140px)]">
+        <div className="flex flex-col h-[calc(100vh-137px)]">
           <div className="flex items-center justify-between pb-2 gap-1">
             <Input
               placeholder="Search"

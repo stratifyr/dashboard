@@ -21,7 +21,7 @@ export default async function Page({
   }
 
   return (
-    <div className="h-full px-4 lg:px-6 flex flex-col gap-2 h-full">
+    <div className="h-full px-4 flex flex-col gap-2 h-full">
       <PortfolioCard portfolio={portfolio} />
       <HoldingsTable portfolio={portfolio} universe={portfolioUniverse} />
     </div>

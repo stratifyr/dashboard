@@ -20,7 +20,7 @@ export default async function Page({
   }
 
   return (
-    <div className="h-full px-4 lg:px-6 flex flex-col gap-2 pb-4 md:pb-2">
+    <div className="h-full px-4 flex flex-col gap-2 pb-4 md:pb-2">
       <PortfolioCard portfolio={portfolio} />
       <HoldingsTreeMap securities={portfolio.portfolioSecurities} />
     </div>
