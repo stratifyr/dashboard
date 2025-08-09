@@ -22,6 +22,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import PlayButton from "@/components/auth/playzone-button";
 import { LoginSchema } from "@/lib/types/login";
@@ -156,7 +157,11 @@ export function LoginForm() {
                   <FormLabel>One-Time Password</FormLabel>
                   <FormControl>
                     <div className="flex items-center gap-2">
-                      <InputOTP maxLength={6} {...field}>
+                      <InputOTP
+                        maxLength={6}
+                        {...field}
+                        pattern={REGEXP_ONLY_DIGITS}
+                      >
                         <InputOTPGroup>
                           {[...Array(6)].map((_, i) => (
                             <InputOTPSlot key={i} index={i} />

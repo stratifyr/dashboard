@@ -28,10 +28,15 @@ export type PlanCardProps = {
   plans: Plan[];
   plan: Plan;
   user: User;
+  razorpayKey: string;
 };
 
-export default function PlanCard({ plans, plan, user }: PlanCardProps) {
-  const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!;
+export default function PlanCard({
+  plans,
+  plan,
+  user,
+  razorpayKey,
+}: PlanCardProps) {
   const userPlan = plans.find((p) => p.tier === user.plan.tier) || plan;
   const canUpgrade = userPlan.tier < plan.tier;
 

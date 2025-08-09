@@ -91,7 +91,7 @@ export function SignupForm() {
       setOtpSent(true);
       setResendTimer(30);
       toast.success("OTP sent!", {
-        description: `Sent to ${email}. You can request a new one in 30 seconds.`,
+        description: `Sent to ${email}.`,
       });
     } catch {
       setIsLoading(false);

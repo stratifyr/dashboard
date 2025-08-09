@@ -110,9 +110,11 @@ export function DataTable<TData extends BaseEntity>({
       </div>
 
       {/* Pagination */}
-      <div className="sticky bottom-0 pb-2">
-        {!skipPagination && <TablePagination table={table} />}
-      </div>
+      {!skipPagination && (
+        <div className="sticky bottom-0 pb-2">
+          <TablePagination table={table} />
+        </div>
+      )}
     </>
   );
 }

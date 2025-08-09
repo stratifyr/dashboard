@@ -446,11 +446,8 @@ export function UniverseTable({
 
   return (
     <>
-      <Tabs
-        defaultValue="outline"
-        className="w-full flex-col justify-start gap-6"
-      >
-        <div className="flex flex-col h-[calc(100vh-108px)]">
+      <Tabs defaultValue="outline" className="w-full h-full flex-col">
+        <div className="flex flex-col h-[calc(100vh-109px)]">
           <div className="flex justify-between pb-2 gap-1">
             <Input
               placeholder="Search"

@@ -51,8 +51,8 @@ export function PortfolioForm({
     resolver: zodResolver(PortfolioCreateSchema),
     defaultValues: {
       name: "",
-      universeId: 1,
-      strategyId: 1,
+      universeId: universes[0].id,
+      strategyId: strategies[0].id,
       rebalanceInterval: 5,
       noOfHoldings: 20,
       initialInvestment: 500000,
@@ -77,7 +77,7 @@ export function PortfolioForm({
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder="N50 STAR20 R5" {...field} />
+                <Input placeholder="Largecap Stars" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

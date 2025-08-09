@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, memo } from "react";
+import React, { useState, memo, useMemo } from "react";
+import { useTheme } from "next-themes";
 import { ResponsiveContainer, Treemap } from "recharts";
 
 import { Button } from "@/components/ui/button";
@@ -19,118 +20,76 @@ interface TreeMapNode {
   image?: string;
   symbol?: string;
   size?: number;
-  pl?: number;
   plPercentage?: string;
   ltpPercent?: string;
   children?: TreeMapNode[];
 }
 
-const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({
-  securities,
-}) => {
+type HoldingsTreeMapProps = {
+  securities: PortfolioSecurity[];
+};
+
+export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
+  const { theme } = useTheme();
+  const colors = theme === "dark" ? themeColors.dark : themeColors.light;
   const [selectedIndustry, setSelectedIndustry] =
     useState<string>("All Sectors");
   const [colorMetric, setColorMetric] = useState<"ltpPercent" | "plPercentage">(
     "ltpPercent",
   );
 
-  const maxLTPPercent = Math.max(
-    ...securities.map((s) => {
-      const prevClose = Number(s.previousClose);
+  const { data, allIndustries, maxValues, minValues } = useMemo(() => {
+    const industryMap = new Map<string, TreeMapNode>();
+    let maxLTP = -Infinity,
+      minLTP = Infinity;
+    let maxPL = -Infinity,
+      minPL = Infinity;
 
-      if (prevClose == 0) {
-        return 0;
+    securities.forEach((s) => {
+      const ltpPercent = calculateLtpPercent(s.ltp, s.previousClose);
+      const plPercent = calculatePlPercent(s.profitLoss || 0, s.invested || 1);
+
+      maxLTP = Math.max(maxLTP, ltpPercent);
+      minLTP = Math.min(minLTP, ltpPercent);
+      maxPL = Math.max(maxPL, plPercent);
+      minPL = Math.min(minPL, plPercent);
+
+      const industry = s.industry || "Unknown Industry";
+      if (!industryMap.has(industry)) {
+        industryMap.set(industry, { name: industry, children: [] });
       }
-
-      return ((Number(s.ltp) - prevClose) * 100) / prevClose;
-    }),
-  );
-
-  const minLTPPercent = Math.min(
-    ...securities.map((s) => {
-      const prevClose = Number(s.previousClose);
-
-      if (prevClose == 0) {
-        return 0;
-      }
-
-      return ((Number(s.ltp) - prevClose) * 100) / prevClose;
-    }),
-  );
-
-  const maxPLPercent = Math.max(
-    ...securities.map((s) =>
-      parseFloat(
-        (
-          (parseFloat(s.profitLoss || "0") / Number(s.invested || 1)) *
-          100
-        ).toFixed(2),
-      ),
-    ),
-  );
-  const minPLPercent = Math.min(
-    ...securities.map((s) =>
-      parseFloat(
-        (
-          (parseFloat(s.profitLoss || "0") / Number(s.invested || 1)) *
-          100
-        ).toFixed(2),
-      ),
-    ),
-  );
-
-  const industryMap = new Map<string, TreeMapNode>();
-  securities.forEach((s) => {
-    const prevClose = Number(s.previousClose);
-    let ltpPercent = "0.00";
-
-    if (prevClose > 0) {
-      ltpPercent = (((Number(s.ltp) - prevClose) * 100) / prevClose).toFixed(2);
-    }
-
-    const plPercentage = (
-      (parseFloat(s.profitLoss || "0") / Number(s.invested || 1)) *
-      100
-    ).toFixed(2);
-
-    const industry = s.industry || "Unknown Industry";
-
-    if (!industryMap.has(industry)) {
-      industryMap.set(industry, { name: industry, children: [] });
-    }
-    industryMap.get(industry)?.children?.push({
-      name: s.name,
-      image: s.image,
-      symbol: s.symbol,
-      size: Number(s.currentAllocation || 0),
-      plPercentage:
-        Number(plPercentage) >= 0 ? `+${plPercentage}%` : `${plPercentage}%`,
-      ltpPercent:
-        Number(ltpPercent) >= 0 ? `+${ltpPercent}%` : `${ltpPercent}%`,
+      industryMap.get(industry)?.children?.push({
+        name: s.name,
+        image: s.image,
+        symbol: s.symbol,
+        size: Number(s.currentAllocation || 0),
+        plPercentage: `${plPercent >= 0 ? "+" : ""}${plPercent.toFixed(2)}%`,
+        ltpPercent: `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%`,
+      });
     });
-  });
 
-  const industryArray = Array.from(industryMap.entries()).map(
-    ([industry, node]) => {
-      const total =
-        node.children?.reduce((sum, child) => sum + (child.size ?? 0), 0) ?? 0;
-      return { industry, node, total };
-    },
-  );
+    const industryArray = Array.from(industryMap.entries())
+      .map(([industry, node]) => ({
+        industry,
+        node,
+        total: node.children?.reduce((sum, c) => sum + (c.size ?? 0), 0) ?? 0,
+      }))
+      .sort((a, b) => b.total - a.total);
 
-  industryArray.sort((a, b) => b.total - a.total);
+    return {
+      data:
+        selectedIndustry === "All Sectors"
+          ? industryArray.map((entry) => entry.node)
+          : industryMap.has(selectedIndustry)
+            ? [industryMap.get(selectedIndustry)!]
+            : [],
+      allIndustries: industryArray.map((e) => e.industry),
+      maxValues: { ltp: maxLTP, pl: maxPL },
+      minValues: { ltp: minLTP, pl: minPL },
+    };
+  }, [securities, selectedIndustry]);
 
-  const allIndustries = industryArray.map((entry) => entry.industry);
-  const sortedNodes = industryArray.map((entry) => entry.node);
-
-  const data =
-    selectedIndustry === "All Sectors"
-      ? sortedNodes
-      : industryMap.has(selectedIndustry)
-        ? [industryMap.get(selectedIndustry)!]
-        : [];
-
-  const CustomContent = memo(function CustomContent(props: any) {
+  const CustomContent = memo((props: any) => {
     const {
       x,
       y,
@@ -142,15 +101,16 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({
       ltpPercent,
       symbol,
     } = props;
-    const isIndustryGroup = depth === 1;
+    const isIndustry = depth === 1;
 
-    if (isIndustryGroup) {
+    if (isIndustry) {
       return (
         <g>
           <text
             x={x + 10}
             y={y + 20}
-            fill="#000"
+            fill="currentColor"
+            className="text-foreground"
             fontSize="16"
             fontWeight="bold"
           >
@@ -164,17 +124,22 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({
       colorMetric === "ltpPercent"
         ? parseFloat(ltpPercent)
         : parseFloat(plPercentage);
+
     const fillColor = getColorShade(
       value,
-      colorMetric === "ltpPercent" ? maxLTPPercent : maxPLPercent,
-      colorMetric === "ltpPercent" ? minLTPPercent : minPLPercent,
+      colorMetric === "ltpPercent" ? maxValues.ltp : maxValues.pl,
+      colorMetric === "ltpPercent" ? minValues.ltp : minValues.pl,
+      colors,
     );
-    const aspectRatio = width / height;
-    const isRow = aspectRatio > 1.4;
+
     const area = width * height;
     const normalizedSize = Math.sqrt(area);
     const avatarSize = normalizedSize * 0.4;
-    const fontSize = normalizedSize * 0.15;
+    const isRow = width / height > 1.4;
+    const plFontSize = normalizedSize * 0.15;
+    const symbolFontSize = symbol
+      ? getDynamicFontSize(symbol, width, height)
+      : 12;
 
     return (
       <g>
@@ -184,7 +149,8 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({
           width={width}
           height={height}
           fill={fillColor}
-          stroke="#fff"
+          className="stroke-border"
+          strokeWidth={1}
         />
         {symbol && (
           <foreignObject
@@ -199,31 +165,34 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({
                 flexDirection: isRow ? "row" : "column",
                 alignItems: "center",
                 justifyContent: "center",
-                width: "100%",
-                height: "100%",
                 gap: 4,
                 padding: 2,
                 cursor: "pointer",
+                height: "100%",
               }}
-              title={`${name} • ${colorMetric === "ltpPercent" ? ltpPercent : plPercentage}`}
+              title={`${name} • ${
+                colorMetric === "ltpPercent" ? ltpPercent : plPercentage
+              }`}
             >
               <Avatar style={{ width: avatarSize, height: avatarSize }}>
                 <AvatarImage src={`/securities/${symbol}.svg`} alt={symbol} />
                 <AvatarFallback>{symbol.slice(0, 2)}</AvatarFallback>
               </Avatar>
+
               <div
-                style={{
-                  textAlign: isRow ? "left" : "center",
-                  color: "#fff",
-                  lineHeight: 1.1,
-                }}
+                className={`leading-tight text-neutral-100 ${
+                  isRow ? "text-left" : "text-center"
+                }`}
               >
-                {width > fontSize * 5 && fontSize > 12 && (
-                  <span style={{ fontSize: fontSize - 6 }}>
-                    <strong>{symbol}</strong>
+                {width > 20 && height > 15 && (
+                  <span
+                    className="font-bold"
+                    style={{ fontSize: symbolFontSize }}
+                  >
+                    {symbol}
                   </span>
                 )}
-                <div style={{ fontSize: fontSize }}>
+                <div style={{ fontSize: plFontSize }}>
                   {colorMetric === "ltpPercent" ? ltpPercent : plPercentage}
                 </div>
               </div>
@@ -266,18 +235,12 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({
           type="single"
           variant="outline"
           value={colorMetric}
-          onValueChange={(value) =>
-            setColorMetric(value as "ltpPercent" | "plPercentage")
+          onValueChange={(v) =>
+            v && setColorMetric(v as "ltpPercent" | "plPercentage")
           }
         >
-          <ToggleGroupItem value="plPercentage">
-            <span className="sm:hidden">Total</span>
-            <span className="hidden sm:flex">Total P&L</span>
-          </ToggleGroupItem>
-          <ToggleGroupItem value="ltpPercent">
-            <span className="sm:hidden">Today</span>
-            <span className="hidden sm:flex">LTP P&L</span>
-          </ToggleGroupItem>
+          <ToggleGroupItem value="plPercentage">Total</ToggleGroupItem>
+          <ToggleGroupItem value="ltpPercent">Today</ToggleGroupItem>
         </ToggleGroup>
       </div>
       <div className="rounded-md overflow-hidden h-full w-full">
@@ -293,41 +256,101 @@ const HoldingsTreeMap: React.FC<{ securities: PortfolioSecurity[] }> = ({
       </div>
     </div>
   );
+}
+
+const calculateLtpPercent = (
+  ltp: string | number,
+  prevClose: string | number,
+) => {
+  const prev = Number(prevClose);
+  return prev > 0 ? ((Number(ltp) - prev) * 100) / prev : 0;
 };
 
-const getColorShade = (value: number, max: number, min: number): string => {
+const calculatePlPercent = (pl: string | number, invested: string | number) => {
+  const inv = Number(invested) || 1;
+  return (Number(pl) / inv) * 100;
+};
+
+const getDynamicFontSize = (text: string, width: number, height: number) => {
+  const padding = 4; // space around text
+  const maxPossible = Math.min(width, height) * 0.4; // scale factor
+  const minFont = 10; // prevent unreadable size
+  const maxFont = 28; // prevent oversized text
+
+  // Create temporary canvas context to measure text
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return minFont;
+
+  let fontSize = maxPossible;
+  ctx.font = `${fontSize}px sans-serif`;
+
+  // Reduce font until it fits width
+  while (
+    ctx.measureText(text).width > width - padding * 2 &&
+    fontSize > minFont
+  ) {
+    fontSize -= 1;
+    ctx.font = `${fontSize}px sans-serif`;
+  }
+
+  return Math.min(Math.max(fontSize, minFont), maxFont);
+};
+
+const themeColors = {
+  light: {
+    neutral: "#808080",
+    posLight: "#b6f2c0",
+    posDark: "#2b8a3e",
+    negLight: "#f2b6b6",
+    negDark: "#8a2b2b",
+  },
+  dark: {
+    neutral: "#a0a0a0",
+    posLight: "#7ddc91",
+    posDark: "#1f6f31",
+    negLight: "#e28080",
+    negDark: "#5a1a1a",
+  },
+};
+
+const getColorShade = (
+  value: number,
+  max: number,
+  min: number,
+  colors: typeof themeColors.light,
+): string => {
+  const { neutral, posLight, posDark, negLight, negDark } = colors;
   const maxAbs = Math.max(Math.abs(max), Math.abs(min));
   const neutralThreshold = 0.05 * maxAbs;
 
-  if (Math.abs(value) <= neutralThreshold) return "#cccccc";
+  if (Math.abs(value) <= neutralThreshold) return neutral;
+
+  const parseColor = (c: string) => {
+    if (c.startsWith("#")) {
+      const bigint = parseInt(c.slice(1), 16);
+      return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+    }
+
+    const rgb = c.match(/\d+/g)?.map(Number);
+    if (rgb && rgb.length >= 3) return rgb;
+    return [0, 0, 0];
+  };
+
+  const interpolateColor = (start: string, end: string, t: number): string => {
+    const [r1, g1, b1] = parseColor(start);
+    const [r2, g2, b2] = parseColor(end);
+    return `rgb(${Math.round(r1 + (r2 - r1) * t)},${Math.round(
+      g1 + (g2 - g1) * t,
+    )},${Math.round(b1 + (b2 - b1) * t)})`;
+  };
+
   if (value > 0) {
     const t = (value - neutralThreshold) / (max - neutralThreshold);
-    return interpolateColor("#d0f0d0", "#006400", Math.min(Math.max(t, 0), 1));
+    return interpolateColor(posLight, posDark, Math.min(Math.max(t, 0), 1));
   } else {
     const t =
       (Math.abs(value) - neutralThreshold) / (Math.abs(min) - neutralThreshold);
-    return interpolateColor("#f8d0d0", "#8B0000", Math.min(Math.max(t, 0), 1));
+    return interpolateColor(negLight, negDark, Math.min(Math.max(t, 0), 1));
   }
 };
-
-const interpolateColor = (start: string, end: string, t: number): string => {
-  const hexToRgb = (hex: string) => {
-    const parsed = hex.replace("#", "");
-    const bigint = parseInt(parsed, 16);
-    return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
-  };
-
-  const rgbToHex = (r: number, g: number, b: number) =>
-    `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
-
-  const [r1, g1, b1] = hexToRgb(start);
-  const [r2, g2, b2] = hexToRgb(end);
-
-  const r = Math.round(r1 + (r2 - r1) * t);
-  const g = Math.round(g1 + (g2 - g1) * t);
-  const b = Math.round(b1 + (b2 - b1) * t);
-
-  return rgbToHex(r, g, b);
-};
-
-export default HoldingsTreeMap;

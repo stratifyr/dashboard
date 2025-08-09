@@ -324,7 +324,7 @@ export function PortfolioMetricsTable({
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-[calc(100vh-110px)]">
+        <div className="flex flex-col h-[calc(100vh-109px)]">
           <div className="flex items-center justify-between pb-2 gap-1">
             <Input
               placeholder="Search"

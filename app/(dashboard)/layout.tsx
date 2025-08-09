@@ -42,13 +42,13 @@ export default async function DashboardLayout({
         strategies={strategies ? strategies : []}
       />
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <div className="flex w-full items-center justify-between gap-2 px-4 pr-6">
+        <header className="flex h-12 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+          <div className="flex w-full items-center justify-between gap-2 pl-4 pr-1 md:pl-1">
             <div className="flex flex-row items-center">
               <SidebarTrigger className="-ml-1" />
               <Separator
                 orientation="vertical"
-                className="mr-2 data-[orientation=vertical]:h-4"
+                className="mr-1 data-[orientation=vertical]:h-4"
               />
               <PathLabel />
             </div>

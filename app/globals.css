@@ -123,15 +123,15 @@
 
 @layer utilities {
   .badge-in-range {
-    @apply bg-green-50 text-green-700 dark:bg-green-900 dark:text-green-200 border;
+    @apply bg-green-50 text-green-700 dark:bg-green-400 dark:text-green-900 border;
   }
 
   .badge-buffer-zone {
-    @apply bg-yellow-50 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200;
+    @apply bg-yellow-50 text-yellow-700 dark:bg-yellow-400 dark:text-yellow-900;
   }
 
   .badge-out-of-range {
-    @apply bg-red-50 text-red-700 dark:bg-red-900 dark:text-red-200;
+    @apply bg-red-50 text-red-700 dark:bg-red-400 dark:text-red-900;
   }
 }
 
@@ -161,12 +161,12 @@
 
 .shimmer-brand-text {
   background: linear-gradient(
-          120deg,
-          #111 0%,
-          #333 40%,
-          #555 60%,
-          #333 80%,
-          #111 100%
+    120deg,
+    #111 0%,
+    #333 40%,
+    #555 60%,
+    #333 80%,
+    #111 100%
   );
   background-size: 200% auto;
   background-clip: text;
@@ -179,12 +179,12 @@
 
 .dark .shimmer-brand-text {
   background: linear-gradient(
-          120deg,
-          #bbb 0%,
-          #eee 40%,
-          #999 60%,
-          #eee 80%,
-          #bbb 100%
+    120deg,
+    #bbb 0%,
+    #eee 40%,
+    #999 60%,
+    #eee 80%,
+    #bbb 100%
   );
   background-size: 200% auto;
   background-clip: text;
@@ -222,11 +222,11 @@
   position: absolute;
   inset: 0;
   background-image: repeating-linear-gradient(
-          45deg,
-          rgba(0, 0, 0, 0.05),
-          rgba(0, 0, 0, 0.05) 1px,
-          transparent 1px,
-          transparent 10px
+    45deg,
+    rgba(0, 0, 0, 0.05),
+    rgba(0, 0, 0, 0.05) 1px,
+    transparent 1px,
+    transparent 10px
   );
   background-size: 20px 20px;
   mask-image: linear-gradient(to right, black 0%, transparent 70%);
@@ -237,10 +237,49 @@
 
 .dark .bg-tech-grid::before {
   background-image: repeating-linear-gradient(
-          45deg,
-          rgba(255, 255, 255, 0.1),
-          rgba(255, 255, 255, 0.1) 1px,
-          transparent 1px,
-          transparent 10px
+    45deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.1) 1px,
+    transparent 1px,
+    transparent 10px
   );
+}
+
+.shimmer-border {
+  position: relative;
+  border-bottom-width: 1px;
+}
+
+.shimmer-border::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(225, 225, 225, 0.6) 0%,
+    rgba(75, 75, 75, 0.6) 50%,
+    rgba(225, 225, 225, 0.6) 100%
+  );
+}
+
+/* Dark mode override */
+.dark .shimmer-border::before {
+  background: linear-gradient(
+    90deg,
+    rgba(100, 100, 100, 0.15) 0%,
+    rgba(180, 180, 180, 0.6) 50%,
+    rgba(100, 100, 100, 0.15) 100%
+  );
+}
+
+@keyframes shimmer-border {
+  0% {
+    background-position: -100% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
