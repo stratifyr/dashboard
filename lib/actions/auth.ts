@@ -74,8 +74,12 @@ export async function login(
     };
   }
 
-  if (portfolios && portfolios.length > 0) {
-    redirect(`/portfolios/treemap`);
+  if (portfolios) {
+    if (portfolios.length == 1) {
+      redirect(`/portfolios/${portfolios[0].id}/treemap`);
+    } else {
+      redirect(`/portfolios/treemap`);
+    }
   }
 
   redirect("/explore/securities");
