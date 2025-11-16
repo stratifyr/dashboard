@@ -52,5 +52,5 @@ jobs:
               --name ${{ matrix.name }} \
               --network stratifyr-net \
               --env-file /root/envs/${{ matrix.name }}.env \
-              -p ${{ matrix.port }}:3000 \
+              -p 127.0.0.1:${{ matrix.port }}:3000 \
               $IMAGE
