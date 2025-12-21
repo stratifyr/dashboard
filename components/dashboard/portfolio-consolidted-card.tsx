@@ -35,10 +35,6 @@ export default function PortfoliosConsolidatedCard({
 
 function InfoBlock({ portfolios }: { portfolios: Portfolio[] }) {
   const totalHoldings = portfolios.reduce((sum, p) => sum + p.noOfHoldings, 0);
-  const totalCashBalance = portfolios.reduce(
-    (sum, p) => sum + Number(p.cashBalance),
-    0,
-  );
 
   return (
     <>
@@ -54,7 +50,7 @@ function InfoBlock({ portfolios }: { portfolios: Portfolio[] }) {
         <div className="text-xs text-muted-foreground flex flex-row gap-5">
           <div className="flex items-center gap-1">
             <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
-              Consolidated Holdings | Cash Balance: ₹{asINR(totalCashBalance)}
+              Consolidated Holdings
             </Label>
           </div>
         </div>

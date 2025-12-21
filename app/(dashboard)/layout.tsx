@@ -16,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import PathLabel from "@/components/dashboard/path-label";
 import PlayzoneCountDown from "@/components/dashboard/play-countdown";
 import { ModeToggle } from "@/components/dashboard/mode-toggle";
+import { BrokerBadge } from "@/components/dashboard/broker-badge";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -52,7 +53,13 @@ export default async function DashboardLayout({
               />
               <PathLabel />
             </div>
-            <div className="flex">
+            <div className="flex flex-row gap-2 items-center">
+              <div className="flex gap-2">
+                {user.userBrokers &&
+                  user.userBrokers.map((b) => (
+                    <BrokerBadge key={b.id} userBroker={b} />
+                  ))}
+              </div>
               {user?.role == "PLAY" && (
                 <div className="flex flex-row items-center gap-2 text-muted-foreground">
                   <Gamepad2 />

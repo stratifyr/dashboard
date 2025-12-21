@@ -23,8 +23,20 @@ export default function AuthLayout({
       <div className="min-h-screen bg-tech-grid grid grid-cols-1 lg:grid-cols-2">
         <div className="hidden lg:flex lg:flex-col px-6 pt-4">
           <Link href="/">
-            <Image className="hidden dark:flex" src="/logodark.png" alt="Stratifyr" width={100} height={25} />
-            <Image className="flex dark:hidden" src="/logolight.png" alt="Stratifyr" width={100} height={25} />
+            <Image
+              className="hidden dark:flex"
+              src="/logodark.png"
+              alt="Stratifyr"
+              width={100}
+              height={25}
+            />
+            <Image
+              className="flex dark:hidden"
+              src="/logolight.png"
+              alt="Stratifyr"
+              width={100}
+              height={25}
+            />
           </Link>
           <div className="hidden lg:flex justify-center items-center p-8 h-[calc(100%-150px)]">
             <div className="flex flex-col items-center">

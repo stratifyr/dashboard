@@ -1,3 +1,5 @@
+import { UserBroker } from "@/lib/types/user-broker";
+
 export type User = {
   id: number;
   name: string;
@@ -14,5 +16,6 @@ export type User = {
     };
     features: string[];
   };
+  userBrokers: UserBroker[] | null;
   createdAt: string;
 };

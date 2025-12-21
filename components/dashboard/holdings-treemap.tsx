@@ -145,16 +145,22 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
 
     const plFontSize = normalizedSize * 0.15;
 
-    const remainingWidth = isRow ? width - avatarSize - padding * 3 : width - padding * 2;
-    const remainingHeight = isRow ? height - padding * 2 : height - avatarSize - padding * 3;
+    const remainingWidth = isRow
+      ? width - avatarSize - padding * 3
+      : width - padding * 2;
+    const remainingHeight = isRow
+      ? height - padding * 2
+      : height - avatarSize - padding * 3;
 
-    const canShowSymbol =
-      isRow
-        ? remainingWidth > 30 && height > 20
-        : remainingHeight > 20 && width > 30;
+    const canShowSymbol = isRow
+      ? remainingWidth > 30 && height > 20
+      : remainingHeight > 20 && width > 30;
 
     const symbolFontSize = canShowSymbol
-      ? Math.min(getDynamicFontSize(symbol, remainingWidth, remainingHeight), 14)
+      ? Math.min(
+          getDynamicFontSize(symbol, remainingWidth, remainingHeight),
+          14,
+        )
       : 0;
 
     return (
@@ -165,7 +171,7 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
           width={width}
           height={height}
           fill={fillColor}
-          stroke={theme === "dark" ? "black": "white"}
+          stroke={theme === "dark" ? "black" : "white"}
           strokeWidth={0.5}
         />
         {symbol && (
@@ -201,11 +207,13 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
                 }`}
                 style={{ fontSize: symbolFontSize || 12, minWidth: 0 }}
               >
-
                 {canShowSymbol && width > 20 && height > 15 && (
-                  <span className="font-bold" style={{ fontSize: symbolFontSize }}>
-                  {symbol}
-                </span>
+                  <span
+                    className="font-bold"
+                    style={{ fontSize: symbolFontSize }}
+                  >
+                    {symbol}
+                  </span>
                 )}
 
                 <div style={{ fontSize: plFontSize, whiteSpace: "nowrap" }}>

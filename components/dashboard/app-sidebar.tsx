@@ -18,6 +18,7 @@ import { Portfolio } from "@/lib/types/portfolio";
 import { User } from "@/lib/types/user";
 import { Universe } from "@/lib/types/universe";
 import { Strategy } from "@/lib/types/strategy";
+import { NavConnect } from "@/components/dashboard/nav-connect";
 
 type AppSidebarProps = {
   user: User;
@@ -72,6 +73,7 @@ export function AppSidebar({
           activePortfolio={activePortfolio}
         />
         <NavExplore />
+        <NavConnect user={user} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />
