@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Layers, Sigma, type LucideIcon } from "lucide-react";
+import { Box, Sigma, type LucideIcon } from "lucide-react";
 
 import {
   SidebarGroup,
@@ -26,11 +26,11 @@ const navItems: {
     icon: Sigma,
     path: "/explore/metrics",
   },
-  {
-    name: "Plans",
-    icon: Layers,
-    path: "/explore/plans",
-  },
+  // {
+  //   name: "Plans",
+  //   icon: Layers,
+  //   path: "/explore/plans",
+  // },
 ];
 
 export function NavExplore() {
