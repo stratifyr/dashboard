@@ -41,7 +41,7 @@ export type PortfolioCreate = {
 export const PortfolioCreateSchema = z.object({
   name: z.string().min(3, { message: "Name must be at least 3 characters." }),
   universeId: z.number().min(1, { message: "Please select a universe." }),
-  strategyId: z.number().min(1, { message: "Please select a strategy." }),
+  strategyId: z.number().min(0, { message: "Please select a strategy." }),
   rebalanceInterval: z
     .number()
     .min(2, { message: "Must be greater than 1 (T+1 settlement)." })

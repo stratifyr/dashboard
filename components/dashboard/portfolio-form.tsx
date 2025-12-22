@@ -28,7 +28,6 @@ import {
 import * as React from "react";
 import { Strategy } from "@/lib/types/strategy";
 import { PortfolioCreate, PortfolioCreateSchema } from "@/lib/types/portfolio";
-import { CurrencyInput } from "@/components/ui/currency-input";
 import { CircleCheck } from "lucide-react";
 
 type PortfolioFormProps = {
@@ -37,11 +36,7 @@ type PortfolioFormProps = {
   onSuccess?: () => void;
 };
 
-export function PortfolioForm({
-  universes,
-  strategies,
-  onSuccess,
-}: PortfolioFormProps) {
+export function PortfolioForm({ universes, onSuccess }: PortfolioFormProps) {
   const [formState, formAction, isPending] = useActionState(
     createPortfolio,
     undefined,
@@ -52,7 +47,7 @@ export function PortfolioForm({
     defaultValues: {
       name: "",
       universeId: universes[0].id,
-      strategyId: strategies[0].id,
+      strategyId: 0,
       rebalanceInterval: 5,
       noOfHoldings: 20,
       initialInvestment: 500000,
@@ -98,37 +93,6 @@ export function PortfolioForm({
         />
         <FormField
           control={form.control}
-          name="strategyId"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Strategy</FormLabel>
-              <FormControl>
-                <StrategySelect strategies={strategies} field={field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="rebalanceInterval"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Rebalance Interval (Days)</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  placeholder="5"
-                  {...field}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
           name="noOfHoldings"
           render={({ field }) => (
             <FormItem>
@@ -147,12 +111,53 @@ export function PortfolioForm({
         />
         <FormField
           control={form.control}
+          name="strategyId"
+          render={({ field }) => (
+            <FormItem className="p-0 m-0">
+              {/*<FormLabel>Strategy</FormLabel>*/}
+              <FormControl>
+                <Input
+                  type="hidden"
+                  placeholder="0"
+                  {...field}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="rebalanceInterval"
+          render={({ field }) => (
+            <FormItem className="p-0 m-0">
+              {/*<FormLabel>Rebalance Interval (Days)</FormLabel>*/}
+              <FormControl>
+                <Input
+                  type="hidden"
+                  placeholder="5"
+                  {...field}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name="initialInvestment"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Investment (₹)</FormLabel>
+            <FormItem className="p-0 m-0">
+              {/*<FormLabel>Investment (₹)</FormLabel>*/}
               <FormControl>
-                <CurrencyInput placeholder="5,00,000" field={field} />
+                <Input
+                  type="hidden"
+                  placeholder="500000"
+                  {...field}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -168,7 +173,7 @@ export function PortfolioForm({
             }
             type="submit"
           >
-            Save
+            Proceed
           </Button>
           {formState?.success && (
             <CircleCheck size={20} className="text-profit" />
@@ -219,53 +224,6 @@ const UniverseSelect = ({
       <Input
         type="hidden"
         name="universeId"
-        value={field.value ?? ""}
-        readOnly
-      />
-    </>
-  );
-};
-
-const StrategySelect = ({
-  strategies,
-  field,
-}: {
-  strategies: Strategy[];
-  field: ControllerRenderProps<PortfolioCreate, "strategyId">;
-}) => {
-  const stratifyrStrategies = strategies.filter((s) => s.userId === 1);
-  const userStrategies = strategies.filter((s) => s.userId !== 1);
-
-  return (
-    <>
-      <Select
-        value={field.value?.toString()}
-        onValueChange={(value) => field.onChange(Number(value))} // Convert string to number for form
-      >
-        <SelectTrigger className="w-[280px]">
-          <SelectValue placeholder="Choose Strategy" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            {userStrategies.map((s) => (
-              <SelectItem key={s.id.toString()} value={s.id.toString()}>
-                {s.name}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-          <SelectGroup>
-            <SelectLabel>By Stratifyr</SelectLabel>
-            {stratifyrStrategies.map((s) => (
-              <SelectItem key={s.id.toString()} value={s.id.toString()}>
-                {s.name}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-      <Input
-        type="hidden"
-        name="strategyId"
         value={field.value ?? ""}
         readOnly
       />

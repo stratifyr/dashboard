@@ -10,7 +10,6 @@ import {
   Gauge,
   Globe,
   Plus,
-  RotateCw,
   TrendingUp,
   TrendingUpDown,
 } from "lucide-react";
@@ -147,12 +146,6 @@ export function PortfolioSwitcher({
                     )
                   )}
                   {activePortfolio && (
-                    <Badge variant="outline" className="px-1 py-0 text-xs">
-                      <RotateCw size={6} />{" "}
-                      {activePortfolio ? activePortfolio.rebalanceInterval : 0}
-                    </Badge>
-                  )}
-                  {activePortfolio && (
                     <Badge
                       variant="outline"
                       className="px-1 py-0 text-xs gap-2"
@@ -258,8 +251,8 @@ export function PortfolioSwitcher({
             <DialogTitle>Create Portfolio</DialogTitle>
           </DialogHeader>
           <span className="text-muted-foreground">
-            Pick the universe and strategy to follow, set how often to
-            rebalance, and number of holdings.
+            Choose the universe and number of holdings for your portfolio. Don’t
+            forget to set your strategy next.
           </span>
           <PortfolioForm
             universes={universes}

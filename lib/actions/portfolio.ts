@@ -45,7 +45,7 @@ export async function createPortfolio(
   }
 
   revalidatePath("/");
-  redirect(`/portfolios/${portfolio?.id}/holdings`);
+  redirect(`/portfolios/${portfolio?.id}/universe`);
 }
 
 export async function updatePortfolio(

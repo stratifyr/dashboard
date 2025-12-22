@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Box, EllipsisVertical, RotateCw, SquarePen } from "lucide-react";
+import { Box, EllipsisVertical, SquarePen } from "lucide-react";
 
 import { asINR } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
@@ -134,9 +134,6 @@ function InfoBlock({ portfolio }: { portfolio: Portfolio }) {
           </h2>
           <Badge variant="outline" className="text-xs flex items-center gap-1">
             <Box size={12} /> {portfolio.noOfHoldings} Stocks
-          </Badge>
-          <Badge variant="outline" className="text-xs flex items-center gap-1">
-            <RotateCw size={12} /> {portfolio.rebalanceInterval}
           </Badge>
         </div>
         <div className="text-xs text-muted-foreground flex flex-row gap-5">

@@ -41,6 +41,7 @@ import { UpdateStrategyForm } from "@/components/dashboard/strategy-update-form"
 import { Metric } from "@/lib/types/metric";
 import { Portfolio } from "@/lib/types/portfolio";
 import { StrategyMetric } from "@/lib/types/strategy";
+import { cn } from "@/lib/utils";
 
 type PortfolioMetricsTableProps = {
   portfolio: Portfolio;
@@ -335,7 +336,13 @@ export function PortfolioMetricsTable({
             <div className="flex flex-row gap-1">
               <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline">
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      portfolio.strategy.name == "Random Strategy" &&
+                        "animate-pulse border text-loss",
+                    )}
+                  >
                     <Pencil />
                     Edit Strategy
                   </Button>
