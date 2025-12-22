@@ -173,7 +173,7 @@ export function PortfolioForm({ universes, onSuccess }: PortfolioFormProps) {
             }
             type="submit"
           >
-            Proceed
+            Save
           </Button>
           {formState?.success && (
             <CircleCheck size={20} className="text-profit" />
