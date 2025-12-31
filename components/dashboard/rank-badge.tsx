@@ -9,13 +9,12 @@ type RankBadgeProps = {
 export function RankBadge({
   rank,
   noOfHoldings,
-  universeLength,
 }: RankBadgeProps) {
   const badgeClass =
     "rounded-full w-[30px] font-semibold " +
     (rank <= noOfHoldings
       ? "badge-in-range"
-      : rank <= Math.floor(universeLength / 5)
+      : rank <= Math.floor(noOfHoldings * 2)
         ? "badge-buffer-zone"
         : "badge-out-of-range");
 

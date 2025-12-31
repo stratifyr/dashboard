@@ -490,7 +490,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
           row.original.suggestions.some((s) => s.type === "REPLACE");
         const mustReplace =
           row.original.zRank >
-          Math.floor(portfolio.universe.noOfSecurities / 5);
+          Math.floor(portfolio.noOfHoldings * 2);
 
         return (
           <div>
