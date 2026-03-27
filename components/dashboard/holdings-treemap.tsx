@@ -35,7 +35,7 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
   const [selectedIndustry, setSelectedIndustry] =
     useState<string>("All Sectors");
   const [colorMetric, setColorMetric] = useState<"ltpPercent" | "plPercentage">(
-    "ltpPercent",
+    "plPercentage",
   );
 
   const { data, allIndustries, maxValues, minValues } = useMemo(() => {

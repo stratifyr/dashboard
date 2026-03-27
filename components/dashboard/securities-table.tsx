@@ -310,12 +310,12 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
 
         return (
           <div className="flex flex-col gap-2">
-            <Label className={percentChange >= 0 ? "text-profit" : "text-loss"}>
+            <Label className={percentChange ? (percentChange >= 0 ? "text-profit" : "text-loss") : ""}>
               {formattedPrice}
             </Label>
             {showDetails && (
               <Badge
-                className={percentChange >= 0 ? "text-profit" : "text-loss"}
+                className={percentChange ? (percentChange >= 0 ? "text-profit" : "text-loss") : ""}
                 variant="ghost"
               >
                 {formattedChange}
