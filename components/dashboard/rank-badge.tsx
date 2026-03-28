@@ -6,10 +6,7 @@ type RankBadgeProps = {
   universeLength: number;
 };
 
-export function RankBadge({
-  rank,
-  noOfHoldings,
-}: RankBadgeProps) {
+export function RankBadge({ rank, noOfHoldings }: RankBadgeProps) {
   const badgeClass =
     "rounded-full w-[30px] font-semibold " +
     (rank <= noOfHoldings

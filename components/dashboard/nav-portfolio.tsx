@@ -7,6 +7,7 @@ import {
   Globe,
   type LucideIcon,
   PanelsLeftBottom,
+  PieChartIcon,
 } from "lucide-react";
 
 import {
@@ -29,6 +30,12 @@ const navItems: {
     icon: PanelsLeftBottom,
     consolidatedPath: "/portfolios/treemap",
     path: "/portfolios/[id]/treemap",
+  },
+  {
+    name: "Allocation",
+    icon: PieChartIcon,
+    consolidatedPath: "/portfolios/allocation",
+    path: "/portfolios/[id]/allocation",
   },
   {
     name: "Holdings",

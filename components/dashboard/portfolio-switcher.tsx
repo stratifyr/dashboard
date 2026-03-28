@@ -179,7 +179,9 @@ export function PortfolioSwitcher({
                     onClick={() =>
                       pathName.endsWith("holdings")
                         ? router.push("/portfolios/holdings")
-                        : router.push("/portfolios/treemap")
+                        : pathName.endsWith("allocation")
+                          ? router.push("/portfolios/allocation")
+                          : router.push("/portfolios/treemap")
                     }
                     className="gap-1 p-1"
                   >

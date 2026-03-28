@@ -23,6 +23,8 @@ interface TreeMapNode {
   plPercentage?: string;
   ltpPercent?: string;
   children?: TreeMapNode[];
+
+  [key: string]: unknown;
 }
 
 type HoldingsTreeMapProps = {

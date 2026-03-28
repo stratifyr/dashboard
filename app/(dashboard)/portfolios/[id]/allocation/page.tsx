@@ -1,0 +1,39 @@
+import { notFound } from "next/navigation";
+
+import { getPortfolioByID } from "@/lib/api/portfolio";
+
+import PortfolioCard from "@/components/dashboard/portfolio-card";
+import HoldingsAllocation from "@/components/dashboard/holdings-industry-allocation";
+import HoldingsIndustryAllocation from "@/components/dashboard/holdings-allocation";
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  const portfolio = await getPortfolioByID(Number(id));
+
+  if (portfolio == null) {
+    notFound();
+
+    return;
+  }
+
+  return (
+    <div className="px-4 flex flex-col gap-2 h-full">
+      <PortfolioCard portfolio={portfolio} />
+      <div className="flex flex-row h-[calc(100vh-137px)] gap-2">
+        <HoldingsAllocation
+          className="w-1/2"
+          securities={portfolio.portfolioSecurities}
+        />
+        <HoldingsIndustryAllocation
+          className="w-1/2"
+          securities={portfolio.portfolioSecurities}
+        />
+      </div>
+    </div>
+  );
+}

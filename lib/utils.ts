@@ -6,6 +6,8 @@ import {
   differenceInDays,
 } from "date-fns";
 
+import { PortfolioSecurity } from "@/lib/types/portfolio-security";
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -45,4 +47,28 @@ export function formattedDuration(startDate: string) {
     parts.push(`${days} ${days === 1 ? "day" : "days"}`);
 
   return parts.join(", ");
+}
+
+export function normalizeIndustryKey(name: string) {
+  return name
+    .replace(/&/g, "And")
+    .replace(/[^a-zA-Z0-9]/g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join("");
+}
+
+export function groupByIndustry(
+  data: PortfolioSecurity[],
+): { name: string; allocation: number }[] {
+  const map = new Map<string, number>();
+  for (const s of data) {
+    const allocation = parseFloat(s.marketValue || "0");
+    const key = s.industry || "Unknown";
+    map.set(key, (map.get(key) || 0) + allocation);
+  }
+  return Array.from(map.entries())
+    .map(([name, allocation]) => ({ name, allocation }))
+    .sort((a, b) => b.allocation - a.allocation);
 }
