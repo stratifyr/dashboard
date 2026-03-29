@@ -26,7 +26,7 @@ export const LoginSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["username"],
-          message: "Please enter your username or email",
+          message: "Please enter your email",
         });
       }
 
@@ -34,7 +34,7 @@ export const LoginSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["password"],
-          message: "Please enter your password or OTP",
+          message: "Please enter your password",
         });
       }
 

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import {
   loginAsPlayUser,
+  loginUsingAuthProvider,
   loginWithCredentials,
   resetPassword,
 } from "@/lib/api/login";
@@ -83,6 +84,53 @@ export async function login(
   }
 
   redirect("/explore/securities");
+}
+
+export async function loginWithAuthProvider(
+  prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const provider = formData.get("provider") as string;
+
+  const params: Record<string, string> = {};
+
+  for (const [key, value] of formData.entries()) {
+    if (key.startsWith("params.") && typeof value === "string") {
+      params[key.replace("params.", "")] = value;
+    }
+  }
+
+  let portfolios: Portfolio[] | null = [];
+
+  try {
+    const token = await loginUsingAuthProvider(provider, params);
+
+    const cookieStore = await cookies();
+
+    cookieStore.set("token", token, {
+      httpOnly: true,
+      secure: true,
+      maxAge: 60 * 60 * 24,
+      path: "/",
+      sameSite: "lax",
+    });
+
+    portfolios = await getPortfolios();
+  } catch (error) {
+    return {
+      message: error instanceof Error ? error.message : "Something went wrong",
+    };
+  }
+
+  if (portfolios) {
+    if (portfolios.length == 1) {
+      return { redirect: `/portfolios/${portfolios[0].id}/treemap` };
+    } else {
+      return { redirect: `/portfolios/treemap` };
+    }
+  }
+
+  return { redirect: "/explore/securities" };
 }
 
 export async function logout() {

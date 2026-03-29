@@ -34,6 +34,35 @@ export async function loginWithCredentials(
   return res.data.token;
 }
 
+export async function loginUsingAuthProvider(
+  provider: string,
+  providerParams: Record<string, string>,
+): Promise<string> {
+  const resp = await fetch(
+    `${process.env.API_HOST}/api/account-service/login`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        authProvider: provider.toUpperCase(),
+        authProviderParams: providerParams,
+      }),
+    },
+  );
+
+  if (!resp.ok) {
+    const res: { error: { message: string } } = await resp.json();
+
+    throw new Error(res.error.message);
+  }
+
+  const res: { data: Login } = await resp.json();
+
+  return res.data.token;
+}
+
 export async function loginAsPlayUser(): Promise<string> {
   const resp = await fetch(
     `${process.env.API_HOST}/api/account-service/login`,

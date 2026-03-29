@@ -30,7 +30,7 @@ export default function PlayButton({
         ) : (
           <>
             <Gamepad2 className="w-5 h-5" />
-            <span>Playzone</span>
+            <span>Explore Playzone</span>
           </>
         )}
       </div>
