@@ -42,7 +42,7 @@ export function AuthProviderForm({ provider, params }: AuthProviderFormProps) {
         if (formState.redirect != null) {
           window.location.href = formState.redirect;
         }
-      }, 1000);
+      }, 100);
 
       return () => clearTimeout(timer);
     }
@@ -55,7 +55,7 @@ export function AuthProviderForm({ provider, params }: AuthProviderFormProps) {
 
     const timer = setTimeout(() => {
       redirect("/login");
-    }, 10000);
+    }, 1000);
 
     return () => clearTimeout(timer);
   }, [formState]);
@@ -71,18 +71,11 @@ export function AuthProviderForm({ provider, params }: AuthProviderFormProps) {
         Signing you in with {provider.toUpperCase()}
       </EmptyTitle>
       <EmptyDescription>
-        {formState?.redirect ? (
-          <div className="flex flex-row gap-2 items-center">
-            <Spinner />
-            Logging in...
-          </div>
-        ) : (
           <>
             {" "}
             We’re securely connecting your account. Please don’t refresh the
             page.{" "}
           </>
-        )}
       </EmptyDescription>
       <form action={formAction} id="authProviderLoginForm">
         <button type="submit" />
