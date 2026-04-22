@@ -64,7 +64,7 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
         name: s.name,
         image: s.image,
         symbol: s.symbol,
-        size: Number(s.currentAllocation || 0),
+        size: Number(s.marketValue || 0),
         plPercentage: `${plPercent >= 0 ? "+" : ""}${plPercent.toFixed(2)}%`,
         ltpPercent: `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%`,
       });
