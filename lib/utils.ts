@@ -72,3 +72,33 @@ export function groupByIndustry(
     .map(([name, allocation]) => ({ name, allocation }))
     .sort((a, b) => b.allocation - a.allocation);
 }
+
+export function formatDate(date: Date): string {
+  return date.toISOString().split("T")[0];
+}
+
+export function parseYYYYMMDD(dateStr: string) {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+export function asPL(pl: number): string {
+  const sign = pl > 0 ? "+" : pl < 0 ? "-" : "";
+  const value = Math.abs(pl).toFixed(2);
+  return `${sign}${value} %`;
+}
+
+export function formatLongDate(value: string | number) {
+  return new Date(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+export function formatShortDate(value: string | number) {
+  return new Date(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}

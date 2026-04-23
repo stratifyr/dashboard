@@ -5,6 +5,7 @@ import {
   Box,
   Brain,
   Globe,
+  HistoryIcon,
   type LucideIcon,
   PanelsLeftBottom,
   PieChartIcon,
@@ -53,11 +54,11 @@ const navItems: {
     icon: Brain,
     path: "/portfolios/[id]/strategy",
   },
-  // {
-  //   name: "Back Tests",
-  //   icon: HistoryIcon,
-  //   path: "/portfolios/[id]/back-tests"
-  // }
+  {
+    name: "Backtest",
+    icon: HistoryIcon,
+    path: "/portfolios/[id]/backtest",
+  },
 ];
 
 type NavPortfolioProps = {

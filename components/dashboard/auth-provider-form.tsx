@@ -71,11 +71,11 @@ export function AuthProviderForm({ provider, params }: AuthProviderFormProps) {
         Signing you in with {provider.toUpperCase()}
       </EmptyTitle>
       <EmptyDescription>
-          <>
-            {" "}
-            We’re securely connecting your account. Please don’t refresh the
-            page.{" "}
-          </>
+        <>
+          {" "}
+          We’re securely connecting your account. Please don’t refresh the
+          page.{" "}
+        </>
       </EmptyDescription>
       <form action={formAction} id="authProviderLoginForm">
         <button type="submit" />
