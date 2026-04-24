@@ -1,11 +1,13 @@
 "use client";
 
-import { asINR, asPL, cn } from "@/lib/utils";
+import { asINR, asPL, cn, getDurationLabel, parseYYYYMMDD } from "@/lib/utils";
 import { Portfolio } from "@/lib/types/portfolio";
 import { BackTest } from "@/lib/types/backtest";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
+import { Badge } from "@/components/ui/badge";
+import { Timer } from "lucide-react";
 
 type PortfolioBackTestCardProps = {
   portfolio: Portfolio;
@@ -23,9 +25,21 @@ export default function PortfolioBackTestCard({
           <CardContent className="p-0 flex flex-col items-center justify-between gap-1">
             <div className="space-y-2 w-full">
               <div className="flex justify-between items-center px-5">
-                <h2 className="text-base md:text-lg font-semibold truncate">
-                  Backtest {portfolio.name}
-                </h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base md:text-lg font-semibold truncate">
+                    Backtest {portfolio.name}
+                  </h2>
+                  <Badge
+                    variant="outline"
+                    className="text-xs flex items-center gap-1"
+                  >
+                    <Timer size={12} /> Last{" "}
+                    {getDurationLabel(
+                      parseYYYYMMDD(backTest.startDate),
+                      parseYYYYMMDD(backTest.endDate),
+                    )}
+                  </Badge>
+                </div>
                 <DatePickerWithRange
                   startDate={backTest.startDate}
                   endDate={backTest.endDate}
@@ -58,7 +72,7 @@ export default function PortfolioBackTestCard({
                     </span>
                   </div>
                 </div>
-                <div className="flex flex-col justify-center items-center w-1/4">
+                <div className="flex flex-col gap-1 justify-center items-center w-1/4">
                   <span className="text-sm text-muted-foreground">
                     Strategy Return
                   </span>

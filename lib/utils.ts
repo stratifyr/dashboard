@@ -110,3 +110,18 @@ export function formatShortDate(value: string | number) {
 export function startOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
+
+export function getDurationLabel(start: Date, end: Date) {
+  const years = differenceInYears(end, start);
+  const months = differenceInMonths(end, start) % 12;
+
+  if (years > 0 && months > 0) {
+    return `${years} Year${years > 1 ? "s" : ""} ${months} Month${months > 1 ? "s" : ""}`;
+  }
+
+  if (years > 0) {
+    return `${years} Year${years > 1 ? "s" : ""}`;
+  }
+
+  return `${months} Month${months !== 1 ? "s" : ""}`;
+}

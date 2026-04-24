@@ -75,115 +75,117 @@ export function DatePickerWithRange({
   };
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" className="px-2.5 font-normal">
-          <DateRangeDisplay startDate={startDate} endDate={endDate} />
-        </Button>
-      </PopoverTrigger>
+    <div className="w-60">
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" className="px-2.5 font-normal">
+            <DateRangeDisplay startDate={startDate} endDate={endDate} />
+          </Button>
+        </PopoverTrigger>
 
-      <PopoverContent className="w-auto p-0" side="left" align="start">
-        <Card className="w-full p-0 border-0 shadow-none gap-2">
-          <div className="flex gap-4 p-2">
-            {/* LEFT → FROM */}
-            <Calendar
-              mode="single"
-              selected={date?.from}
-              onSelect={(selected) => {
-                if (!selected) return;
+        <PopoverContent className="w-auto p-0" side="left" align="start">
+          <Card className="w-full p-0 border-0 shadow-none gap-2">
+            <div className="flex gap-4 p-2">
+              {/* LEFT → FROM */}
+              <Calendar
+                mode="single"
+                selected={date?.from}
+                onSelect={(selected) => {
+                  if (!selected) return;
 
-                const newFrom = selected;
-                let newTo = date?.to;
+                  const newFrom = selected;
+                  let newTo = date?.to;
 
-                if (newTo && newFrom > newTo) {
-                  newTo = undefined;
-                }
+                  if (newTo && newFrom > newTo) {
+                    newTo = undefined;
+                  }
 
-                setDate({ from: newFrom, to: newTo });
+                  setDate({ from: newFrom, to: newTo });
 
-                if (newFrom && newTo) {
-                  applyDates(newFrom, newTo);
-                }
-              }}
-              month={fromMonth}
-              onMonthChange={setFromMonth}
-              fromDate={oneYearAgo}
-              toDate={today}
-              fromYear={oneYearAgo.getFullYear()}
-              toYear={today.getFullYear()}
-              disabled={[{ before: oneYearAgo }, { after: today }]}
-              captionLayout="dropdown"
-            />
+                  if (newFrom && newTo) {
+                    applyDates(newFrom, newTo);
+                  }
+                }}
+                month={fromMonth}
+                onMonthChange={setFromMonth}
+                fromDate={oneYearAgo}
+                toDate={today}
+                fromYear={oneYearAgo.getFullYear()}
+                toYear={today.getFullYear()}
+                disabled={[{ before: oneYearAgo }, { after: today }]}
+                captionLayout="dropdown"
+              />
 
-            {/* RIGHT → TO */}
-            <Calendar
-              mode="single"
-              selected={date?.to}
-              onSelect={(selected) => {
-                if (!selected || !date?.from) return;
+              {/* RIGHT → TO */}
+              <Calendar
+                mode="single"
+                selected={date?.to}
+                onSelect={(selected) => {
+                  if (!selected || !date?.from) return;
 
-                const newFrom = date.from;
-                const newTo = selected;
+                  const newFrom = date.from;
+                  const newTo = selected;
 
-                if (newTo < newFrom) return;
+                  if (newTo < newFrom) return;
 
-                if (!isValidRange(newFrom, newTo)) {
-                  toast.error("Minimum range is 1 month");
-                  return;
-                }
-
-                setDate({ from: newFrom, to: newTo });
-                applyDates(newFrom, newTo);
-              }}
-              month={toMonth}
-              onMonthChange={setToMonth}
-              fromDate={oneYearAgo}
-              toDate={today}
-              fromYear={oneYearAgo.getFullYear()}
-              toYear={today.getFullYear()}
-              disabled={[
-                { before: oneYearAgo },
-                { after: today },
-                ...(date?.from ? [{ before: date.from }] : []),
-              ]}
-              captionLayout="dropdown"
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-2 border-t py-4 px-6">
-            {[
-              { label: "1 Year", months: 12 },
-              { label: "9 Months", months: 9 },
-              { label: "6 Months", months: 6 },
-              { label: "3 Months", months: 3 },
-            ].map((preset) => (
-              <Button
-                key={preset.label}
-                variant="outline"
-                size="sm"
-                className="flex-1"
-                onClick={() => {
-                  const to = today;
-                  const from = subMonths(to, preset.months);
-
-                  const boundedFrom = from < oneYearAgo ? oneYearAgo : from;
-
-                  setDate({ from: boundedFrom, to });
-
-                  if (!isValidRange(boundedFrom, to)) {
-                    toast.error("Date range must be at least 1 month");
+                  if (!isValidRange(newFrom, newTo)) {
+                    toast.error("Minimum range is 1 month");
                     return;
                   }
 
-                  applyDates(boundedFrom, to);
+                  setDate({ from: newFrom, to: newTo });
+                  applyDates(newFrom, newTo);
                 }}
-              >
-                {preset.label}
-              </Button>
-            ))}
-          </div>
-        </Card>
-      </PopoverContent>
-    </Popover>
+                month={toMonth}
+                onMonthChange={setToMonth}
+                fromDate={oneYearAgo}
+                toDate={today}
+                fromYear={oneYearAgo.getFullYear()}
+                toYear={today.getFullYear()}
+                disabled={[
+                  { before: oneYearAgo },
+                  { after: today },
+                  ...(date?.from ? [{ before: date.from }] : []),
+                ]}
+                captionLayout="dropdown"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2 border-t py-4 px-6">
+              {[
+                { label: "1 Year", months: 12 },
+                { label: "9 Months", months: 9 },
+                { label: "6 Months", months: 6 },
+                { label: "3 Months", months: 3 },
+              ].map((preset) => (
+                <Button
+                  key={preset.label}
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    const to = today;
+                    const from = subMonths(to, preset.months);
+
+                    const boundedFrom = from < oneYearAgo ? oneYearAgo : from;
+
+                    setDate({ from: boundedFrom, to });
+
+                    if (!isValidRange(boundedFrom, to)) {
+                      toast.error("Date range must be at least 1 month");
+                      return;
+                    }
+
+                    applyDates(boundedFrom, to);
+                  }}
+                >
+                  {preset.label}
+                </Button>
+              ))}
+            </div>
+          </Card>
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }

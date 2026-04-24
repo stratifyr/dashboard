@@ -20,7 +20,7 @@ export function DateRangeDisplay({
     <div className="flex flex-row items-center gap-2 text-sm font-semibold">
       <CalendarIcon size={20} className="text-muted-foreground" />
       <>
-        {format(start, "MMMM dd, y")} - {format(end, "MMMM dd, y")}
+        {format(start, "MMM dd, y")} - {format(end, "MMM dd, y")}
       </>
     </div>
   );
