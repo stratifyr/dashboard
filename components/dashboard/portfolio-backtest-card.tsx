@@ -1,6 +1,6 @@
 "use client";
 
-import { asINR, asPL, cn, formatDate } from "@/lib/utils";
+import { asINR, asPL, cn } from "@/lib/utils";
 import { Portfolio } from "@/lib/types/portfolio";
 import { BackTest } from "@/lib/types/backtest";
 
