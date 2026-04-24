@@ -194,13 +194,17 @@ export function PortfolioSwitcher({
               {portfolios.length >= 2 && (
                 <>
                   <DropdownMenuItem
-                    onClick={() =>
-                      pathName.endsWith("holdings")
-                        ? router.push("/portfolios/holdings")
-                        : pathName.endsWith("allocation")
-                          ? router.push("/portfolios/allocation")
-                          : router.push("/portfolios/treemap")
-                    }
+                    onClick={() => {
+                      setActivePortfolioAction(null);
+
+                      if (pathName.endsWith("holdings")) {
+                        router.push("/portfolios/holdings");
+                      } else if (pathName.endsWith("allocation")) {
+                        router.push("/portfolios/allocation");
+                      } else {
+                        router.push("/portfolios/treemap");
+                      }
+                    }}
                     className="gap-1 p-1"
                   >
                     <div className="flex size-6 items-center justify-center rounded-md">
