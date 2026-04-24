@@ -74,7 +74,11 @@ export function groupByIndustry(
 }
 
 export function formatDate(date: Date): string {
-  return date.toISOString().split("T")[0];
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 }
 
 export function parseYYYYMMDD(dateStr: string) {
@@ -101,4 +105,8 @@ export function formatShortDate(value: string | number) {
     month: "short",
     day: "numeric",
   });
+}
+
+export function startOfDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }

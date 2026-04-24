@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Box,
   Briefcase,
@@ -66,30 +66,48 @@ export function PortfolioSwitcher({
   const { isMobile } = useSidebar();
   const router = useRouter();
   const pathName = usePathname();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
 
   const portfolioIdMatch = pathName.match(/\/portfolios\/(\d+)/);
   const portfolioId = portfolioIdMatch ? portfolioIdMatch[1] : null;
 
+  // Reset active portfolio if URL has no portfolio id
   useEffect(() => {
     if (pathName.includes("portfolios") && !portfolioId) {
       setActivePortfolioAction(null);
     }
-  }, [pathName]);
+  }, [pathName, portfolioId]);
 
+  // Sync URL with activePortfolio
   useEffect(() => {
     const portfolioId = activePortfolio?.id;
+    if (!portfolioId) return;
 
-    if (portfolioId) {
-      const segments = pathName.split("/");
-      if (segments.length == 4) {
-        segments[2] = activePortfolio.id.toString();
-        router.push(segments.join("/"));
-      }
-      if (segments.length == 3 && segments[1] == "portfolios") {
-        router.push(`${portfolioId}/${segments[2]}`);
+    const segments = pathName.split("/");
+
+    // Case: /portfolios/:id/:page
+    if (segments.length === 4) {
+      if (segments[2] !== portfolioId.toString()) {
+        segments[2] = portfolioId.toString();
+
+        const next = `${segments.join("/")}${search ? `?${search}` : ""}`;
+
+        router.push(next);
       }
     }
-  }, [activePortfolio]);
+
+    // Case: /portfolios/:page  → inject id
+    if (segments.length === 3 && segments[1] === "portfolios") {
+      const target = `/portfolios/${portfolioId}/${segments[2]}`;
+      const current = `${pathName}${search ? `?${search}` : ""}`;
+      const next = `${target}${search ? `?${search}` : ""}`;
+
+      if (current !== next) {
+        router.push(next);
+      }
+    }
+  }, [activePortfolio, pathName, search, router]);
 
   return (
     <div>

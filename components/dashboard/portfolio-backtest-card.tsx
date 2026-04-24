@@ -1,11 +1,11 @@
 "use client";
 
-import { asINR, asPL, cn } from "@/lib/utils";
+import { asINR, asPL, cn, formatDate } from "@/lib/utils";
 import { Portfolio } from "@/lib/types/portfolio";
 import { BackTest } from "@/lib/types/backtest";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { DateRangeDisplay } from "@/components/ui/date-range";
+import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 
 type PortfolioBackTestCardProps = {
   portfolio: Portfolio;
@@ -26,7 +26,7 @@ export default function PortfolioBackTestCard({
                 <h2 className="text-base md:text-lg font-semibold truncate">
                   Backtest {portfolio.name}
                 </h2>
-                <DateRangeDisplay
+                <DatePickerWithRange
                   startDate={backTest.startDate}
                   endDate={backTest.endDate}
                 />
