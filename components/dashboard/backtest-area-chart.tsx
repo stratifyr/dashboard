@@ -39,24 +39,26 @@ function buildNavData(
 ): ChartPoint[] {
   if (!snapshots.length) return [];
 
-  const base = Number(snapshots[0].value);
+  const base = initialInvestment;
 
   return snapshots.map((s, i) => {
     const isFirst = i === 0;
 
-    const portfolio = isFirst ? 100 : (Number(s.value) / base) * 100;
+    const portfolio = isFirst
+      ? 100
+      : Number(((Number(s.value) / base) * 100).toFixed(2));
 
     const benchmarks: Record<string, number> = {};
 
     s.benchMarks.forEach((b) => {
-      const value = (Number(b.value) / base) * 100;
-
-      benchmarks[b.symbol] = isFirst ? 100 : Number(value.toFixed(1));
+      benchmarks[b.symbol] = isFirst
+        ? 100
+        : Number(((Number(b.value) / base) * 100).toFixed(2));
     });
 
     return {
       date: s.date,
-      portfolio: isFirst ? 100 : Number(portfolio.toFixed(1)),
+      portfolio: portfolio,
       benchmarks,
     };
   });
@@ -101,7 +103,7 @@ function CustomTooltip({ active, payload, label }: any) {
                       isUp ? "text-profit" : "text-loss"
                     }`}
                   >
-                    {Math.abs(plPct).toFixed(1)}% {isUp ? " ▲" : " ▼"}
+                    {Math.abs(plPct).toFixed(2)}% {isUp ? " ▲" : " ▼"}
                   </span>
                 </div>
               </div>

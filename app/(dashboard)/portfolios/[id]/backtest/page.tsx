@@ -51,7 +51,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     strategyId: portfolio?.strategyId,
     rebalanceInterval: portfolio?.rebalanceInterval,
     noOfHoldings: portfolio?.noOfHoldings,
-    buffer: portfolio?.rebalanceInterval > 5 ? 0 : 2 * portfolio?.noOfHoldings,
+    buffer: portfolio?.rebalanceInterval > 5 ? 0 : portfolio?.noOfHoldings,
     startDate: formatDate(startDate),
     endDate: formatDate(endDate),
   };
