@@ -7,7 +7,8 @@ import { BackTest } from "@/lib/types/backtest";
 import { Card, CardContent } from "@/components/ui/card";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { Badge } from "@/components/ui/badge";
-import { Timer } from "lucide-react";
+import { Download, Timer } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 type PortfolioBackTestCardProps = {
   portfolio: Portfolio;
@@ -39,6 +40,16 @@ export default function PortfolioBackTestCard({
                       parseYYYYMMDD(backTest.endDate),
                     )}
                   </Badge>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      const url = `/api${window.location.pathname}${window.location.search}`;
+                      window.open(url, "_blank", "noopener,noreferrer");
+                    }}
+                    className="w-4 h-4 text-muted-foreground"
+                  >
+                    <Download />
+                  </Button>
                 </div>
                 <DatePickerWithRange
                   startDate={backTest.startDate}

@@ -17,18 +17,13 @@ type PageProps = {
 export default async function Page({ params, searchParams }: PageProps) {
   const { id } = await params;
   const { start, end } = await searchParams;
-  const portfolio = await getPortfolioByID(Number(id));
-
-  if (portfolio == null) {
-    notFound();
-  }
 
   const today = startOfDay(new Date());
   const oneYearAgo = startOfDay(new Date());
   oneYearAgo.setFullYear(today.getFullYear() - 1);
 
-  const startDate = start ? parseYYYYMMDD(start) : oneYearAgo;
-  const endDate = end ? parseYYYYMMDD(end) : today;
+  const startDate = start && parseYYYYMMDD(start);
+  const endDate = end && parseYYYYMMDD(end);
 
   const isInvalid =
     !startDate ||
@@ -43,6 +38,12 @@ export default async function Page({ params, searchParams }: PageProps) {
     redirect(
       `/portfolios/${id}/backtest?start=${formatDate(oneYearAgo)}&end=${formatDate(today)}`,
     );
+  }
+
+  const portfolio = await getPortfolioByID(Number(id));
+
+  if (portfolio == null) {
+    notFound();
   }
 
   const payload: BackTestCreate = {

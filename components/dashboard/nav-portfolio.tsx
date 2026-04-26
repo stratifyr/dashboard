@@ -1,6 +1,8 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { startOfDay } from "date-fns";
+import { formatDate } from "@/lib/utils";
 import {
   Box,
   Brain,
@@ -73,6 +75,7 @@ export function NavPortfolio({
   const router = useRouter();
   const pathName = usePathname();
   const portfolioId = activePortfolio?.id.toString();
+  const searchParams = useSearchParams();
 
   return (
     <SidebarGroup>
@@ -95,7 +98,32 @@ export function NavPortfolio({
             <SidebarMenuItem
               key={item.name}
               onClick={() => {
-                router.push(target ? target : "/explore/securities");
+                if (!target) {
+                  router.push("/explore/securities");
+                  return;
+                }
+
+                if (item.name === "Backtest") {
+                  const currentStart = searchParams.get("start");
+                  const currentEnd = searchParams.get("end");
+
+                  let start = currentStart;
+                  let end = currentEnd;
+
+                  if (!start || !end) {
+                    const today = startOfDay(new Date());
+                    const oneYearAgo = startOfDay(new Date());
+                    oneYearAgo.setFullYear(today.getFullYear() - 1);
+
+                    start = formatDate(oneYearAgo);
+                    end = formatDate(today);
+                  }
+
+                  router.push(`${target}?start=${start}&end=${end}`);
+                  return;
+                }
+
+                router.push(target);
               }}
             >
               <SidebarMenuButton
