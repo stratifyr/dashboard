@@ -34,8 +34,8 @@ export function DatePickerWithRange({
   const searchParams = useSearchParams();
 
   const today = new Date();
-  const oneYearAgo = new Date();
-  oneYearAgo.setFullYear(today.getFullYear() - 1);
+  const threeYearsAgo = new Date();
+  threeYearsAgo.setFullYear(today.getFullYear() - 3);
 
   const start = parseYYYYMMDD(startDate);
   const end = parseYYYYMMDD(endDate);
@@ -108,11 +108,11 @@ export function DatePickerWithRange({
                 }}
                 month={fromMonth}
                 onMonthChange={setFromMonth}
-                fromDate={oneYearAgo}
+                fromDate={threeYearsAgo}
                 toDate={today}
-                fromYear={oneYearAgo.getFullYear()}
+                fromYear={threeYearsAgo.getFullYear()}
                 toYear={today.getFullYear()}
-                disabled={[{ before: oneYearAgo }, { after: today }]}
+                disabled={[{ before: threeYearsAgo }, { after: today }]}
                 captionLayout="dropdown"
               />
 
@@ -138,12 +138,12 @@ export function DatePickerWithRange({
                 }}
                 month={toMonth}
                 onMonthChange={setToMonth}
-                fromDate={oneYearAgo}
+                fromDate={threeYearsAgo}
                 toDate={today}
-                fromYear={oneYearAgo.getFullYear()}
+                fromYear={threeYearsAgo.getFullYear()}
                 toYear={today.getFullYear()}
                 disabled={[
-                  { before: oneYearAgo },
+                  { before: threeYearsAgo },
                   { after: today },
                   ...(date?.from ? [{ before: date.from }] : []),
                 ]}
@@ -153,6 +153,8 @@ export function DatePickerWithRange({
 
             <div className="flex flex-wrap gap-2 border-t py-4 px-6">
               {[
+                { label: "3 Years", months: 36 },
+                { label: "2 Years", months: 24 },
                 { label: "1 Year", months: 12 },
                 { label: "9 Months", months: 9 },
                 { label: "6 Months", months: 6 },
@@ -167,7 +169,8 @@ export function DatePickerWithRange({
                     const to = today;
                     const from = subMonths(to, preset.months);
 
-                    const boundedFrom = from < oneYearAgo ? oneYearAgo : from;
+                    const boundedFrom =
+                      from < threeYearsAgo ? threeYearsAgo : from;
 
                     setDate({ from: boundedFrom, to });
 

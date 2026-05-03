@@ -21,6 +21,8 @@ export default async function Page({ params, searchParams }: PageProps) {
   const today = startOfDay(new Date());
   const oneYearAgo = startOfDay(new Date());
   oneYearAgo.setFullYear(today.getFullYear() - 1);
+  const threeYearsAgo = startOfDay(new Date());
+  threeYearsAgo.setFullYear(today.getFullYear() - 3);
 
   const startDate = start && parseYYYYMMDD(start);
   const endDate = end && parseYYYYMMDD(end);
@@ -30,7 +32,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     !endDate ||
     isNaN(startDate.getTime()) ||
     isNaN(endDate.getTime()) ||
-    startDate < oneYearAgo ||
+    startDate < threeYearsAgo ||
     endDate > today ||
     startDate > endDate;
 

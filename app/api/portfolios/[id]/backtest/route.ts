@@ -23,18 +23,20 @@ export async function GET(
     }
 
     const today = startOfDay(new Date());
-    const oneYearAgo = startOfDay(new Date());
-    oneYearAgo.setFullYear(today.getFullYear() - 1);
+    const threeYearsAgo = startOfDay(new Date());
+    threeYearsAgo.setFullYear(today.getFullYear() - 3);
 
-    const startDateRaw = start ? parseYYYYMMDD(start) : oneYearAgo;
-    const endDateRaw = end ? parseYYYYMMDD(end) : today;
+    const startDate = start && parseYYYYMMDD(start);
+    const endDate = end && parseYYYYMMDD(end);
 
     const isInvalid =
-      !startDateRaw ||
-      !endDateRaw ||
-      isNaN(startDateRaw.getTime()) ||
-      isNaN(endDateRaw.getTime()) ||
-      startDateRaw > endDateRaw;
+      !startDate ||
+      !endDate ||
+      isNaN(startDate.getTime()) ||
+      isNaN(endDate.getTime()) ||
+      startDate < threeYearsAgo ||
+      endDate > today ||
+      startDate > endDate;
 
     if (isInvalid) {
       return NextResponse.json({ message: "invalid params" }, { status: 400 });
@@ -46,8 +48,8 @@ export async function GET(
       rebalanceInterval: portfolio.rebalanceInterval,
       noOfHoldings: portfolio.noOfHoldings,
       buffer: portfolio.rebalanceInterval > 5 ? 0 : portfolio.noOfHoldings,
-      startDate: formatDate(startDateRaw),
-      endDate: formatDate(endDateRaw),
+      startDate: formatDate(startDate),
+      endDate: formatDate(endDate),
     };
 
     const pdf = await postBackTestPDF(payload);

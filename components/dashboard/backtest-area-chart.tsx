@@ -46,7 +46,7 @@ function buildNavData(
 
     const portfolio = isFirst
       ? 100
-      : Number(((Number(s.value) / base) * 100).toFixed(2));
+      : Number((((Number(s.value)  + Number(s.cashBalance)) / base) * 100).toFixed(2));
 
     const benchmarks: Record<string, number> = {};
 
