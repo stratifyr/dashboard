@@ -98,8 +98,15 @@ export function AllocationPieChart({
               labelLine={false}
               shape={renderPieShape}
               onMouseEnter={(_, index) => setActive(data[index].name)}
-              label={({ payload, ...props }) =>
-                !isMobile && payload.name !== active?.name ? (
+              label={({ payload, ...props }) => {
+                const percent = (payload.allocation / totalAllocation) * 100;
+
+                // Hide labels for small slices OR active slice
+                if (isMobile || payload.name === active?.name || percent < 2) {
+                  return null;
+                }
+
+                return (
                   <text
                     cx={props.cx}
                     cy={props.cy}
@@ -109,11 +116,10 @@ export function AllocationPieChart({
                     dominantBaseline={props.dominantBaseline}
                     fill="var(--foreground)"
                   >
-                    {((payload.allocation / totalAllocation) * 100).toFixed(2)}{" "}
-                    %
+                    {percent.toFixed(2)} %
                   </text>
-                ) : null
-              }
+                );
+              }}
             >
               {data.map((entry) => {
                 const key = entry.industry

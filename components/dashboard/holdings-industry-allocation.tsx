@@ -18,12 +18,11 @@ export default function HoldingsIndustryAllocation({
 }: HoldingsIndustryAllocationProps) {
   const industries = groupByIndustry(securities);
 
-  const topN = [...industries]
-    .sort((a, b) => b.allocation - a.allocation)
-    .slice(0, 5);
-  const bottomN = [...industries]
-    .sort((a, b) => a.allocation - b.allocation)
-    .slice(0, 5);
+  const sortedIndustries = [...industries].sort(
+    (a, b) => b.allocation - a.allocation,
+  );
+  const topN = sortedIndustries.slice(0, 5);
+  const bottomN = sortedIndustries.slice(-5);
 
   const [activeIndustry, setActiveIndustry] = React.useState(
     industries[0]?.name || "",
