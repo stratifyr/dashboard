@@ -329,14 +329,14 @@ const themeColors = {
     posLight: "#7ddc91",
     posDark: "#1f6f31",
     negLight: "#e28080",
-    negDark: "#5a1a1a",
+    negDark: "#991B1B",
   },
   dark: {
     neutral: "#a0a0a0",
     posLight: "#7ddc91",
     posDark: "#1f6f31",
     negLight: "#e28080",
-    negDark: "#5a1a1a",
+    negDark: "#991B1B",
   },
 };
 
@@ -348,7 +348,7 @@ const getColorShade = (
 ): string => {
   const { neutral, posLight, posDark, negLight, negDark } = colors;
   const maxAbs = Math.max(Math.abs(max), Math.abs(min));
-  const neutralThreshold = 0.05 * maxAbs;
+  const neutralThreshold = 0.04 * maxAbs;
 
   if (Math.abs(value) <= neutralThreshold) return neutral;
 
@@ -376,7 +376,7 @@ const getColorShade = (
     return interpolateColor(posLight, posDark, Math.min(Math.max(t, 0), 1));
   } else {
     const t =
-      (Math.abs(value) - neutralThreshold) / (Math.abs(min) - neutralThreshold);
+      (Math.abs(value) - neutralThreshold) / (Math.abs(max) - neutralThreshold);
     return interpolateColor(negLight, negDark, Math.min(Math.max(t, 0), 1));
   }
 };
