@@ -372,11 +372,11 @@ const getColorShade = (
   };
 
   if (value > 0) {
-    const t = (value - neutralThreshold) / (max - neutralThreshold);
+    const t = (value - neutralThreshold) / (maxAbs - neutralThreshold);
     return interpolateColor(posLight, posDark, Math.min(Math.max(t, 0), 1));
   } else {
     const t =
-      (Math.abs(value) - neutralThreshold) / (Math.abs(max) - neutralThreshold);
+      (Math.abs(value) - neutralThreshold) / (maxAbs - neutralThreshold);
     return interpolateColor(negLight, negDark, Math.min(Math.max(t, 0), 1));
   }
 };
