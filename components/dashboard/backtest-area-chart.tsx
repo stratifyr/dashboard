@@ -119,7 +119,7 @@ function CustomTooltip({ active, payload, label }: any) {
 export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
   const chartData = useMemo(
     () => buildNavData(Number(backtest.investment), backtest.snapshots),
-    [backtest.snapshots],
+    [backtest.investment, backtest.snapshots],
   );
 
   const nameMap: NameMap = useMemo(() => {

@@ -77,7 +77,7 @@ export function PortfolioSwitcher({
     if (pathName.includes("portfolios") && !portfolioId) {
       setActivePortfolioAction(null);
     }
-  }, [pathName, portfolioId]);
+  }, [pathName, portfolioId, setActivePortfolioAction]);
 
   // Sync URL with activePortfolio
   useEffect(() => {

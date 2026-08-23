@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { subMonths } from "date-fns";
 import { type DateRange } from "react-day-picker";
 import { toast } from "sonner";
@@ -37,8 +37,8 @@ export function DatePickerWithRange({
   const threeYearsAgo = new Date();
   threeYearsAgo.setFullYear(today.getFullYear() - 3);
 
-  const start = parseYYYYMMDD(startDate);
-  const end = parseYYYYMMDD(endDate);
+  const start = useMemo(() => parseYYYYMMDD(startDate), [startDate]);
+  const end = useMemo(() => parseYYYYMMDD(endDate), [endDate]);
 
   const [fromMonth, setFromMonth] = useState(start);
   const [toMonth, setToMonth] = useState(end);
@@ -52,7 +52,7 @@ export function DatePickerWithRange({
     setDate({ from: start, to: end });
     setFromMonth(start);
     setToMonth(end);
-  }, [startDate, endDate]);
+  }, [start, end]);
 
   const isValidRange = (from: Date, to: Date) => {
     const diff = (to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24);

@@ -28,7 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Droplet, Gauge, Plus, TrendingUp, TrendingUpDown } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Metric } from "@/lib/types/metric";
 import { TableColumnSelect } from "@/components/TableColumnSelect";
 import { DataTable } from "@/components/DataTable";
@@ -353,10 +353,9 @@ export function MetricsTable({ data, user }: MetricsTableProps) {
     getFacetedUniqueValues: getFacetedUniqueValues(),
   });
 
-  const selectedMetrics = useMemo(
-    () => table.getSelectedRowModel().rows.map((row) => row.original),
-    [table, rowSelection],
-  );
+  const selectedMetrics = table
+    .getSelectedRowModel()
+    .rows.map((row) => row.original);
 
   return (
     <>

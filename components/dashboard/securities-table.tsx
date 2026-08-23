@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { IconChevronDown } from "@tabler/icons-react";
 import {
   Droplet,
@@ -406,10 +406,9 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
     getFacetedUniqueValues: getFacetedUniqueValues(),
   });
 
-  const selectedSecurities = useMemo(
-    () => table.getSelectedRowModel().rows.map((row) => row.original),
-    [table, rowSelection],
-  );
+  const selectedSecurities = table
+    .getSelectedRowModel()
+    .rows.map((row) => row.original);
 
   return (
     <>
