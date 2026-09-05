@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Sigma, type LucideIcon } from "lucide-react";
+import { Box, Sigma, type LucideIcon, DatabaseArrowUp } from "lucide-react";
 
 import {
   SidebarGroup,
@@ -10,21 +10,31 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { usePathname, useRouter } from "next/navigation";
+import { User } from "@/lib/types/user";
 
 const navItems: {
   name: string;
   icon: LucideIcon;
   path: string;
+  role: string | null;
 }[] = [
   {
     name: "Securities",
     icon: Box,
     path: "/explore/securities",
+    role: null,
   },
   {
     name: "Metrics",
     icon: Sigma,
     path: "/explore/metrics",
+    role: null,
+  },
+  {
+    name: "Data Jobs",
+    icon: DatabaseArrowUp,
+    path: "/explore/data-jobs",
+    role: "ADMIN",
   },
   // {
   //   name: "Plans",
@@ -33,7 +43,11 @@ const navItems: {
   // },
 ];
 
-export function NavExplore() {
+type NavExploreProps = {
+  user: User;
+};
+
+export function NavExplore({ user }: NavExploreProps) {
   const router = useRouter();
   const pathName = usePathname();
 
@@ -42,21 +56,25 @@ export function NavExplore() {
       <SidebarGroupLabel>Explore</SidebarGroupLabel>
       <SidebarMenu>
         {navItems.map((item) => {
+          const enabled = item.role ? item.role == user.role : true;
+
           return (
-            <SidebarMenuItem
-              key={item.name}
-              onClick={() => {
-                router.push(item.path);
-              }}
-            >
-              <SidebarMenuButton
-                isActive={pathName == item.path}
-                tooltip={`Explore ${item.name}`}
+            enabled && (
+              <SidebarMenuItem
+                key={item.name}
+                onClick={() => {
+                  router.push(item.path);
+                }}
               >
-                {item.icon && <item.icon />}
-                <span>{item.name}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={pathName == item.path}
+                  tooltip={`Explore ${item.name}`}
+                >
+                  {item.icon && <item.icon />}
+                  <span>{item.name}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
           );
         })}
       </SidebarMenu>

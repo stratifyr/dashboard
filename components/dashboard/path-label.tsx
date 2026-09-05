@@ -14,7 +14,8 @@ export default function PathLabel() {
     .map(
       (segment) =>
         segment
-          .replace(/[^a-zA-Z]/g, "")
+          .replace(/-/g, " ")
+          .replace(/[^a-zA-Z ]/g, "")
           .match(/[a-zA-Z]+/g)
           ?.map(capitalize)
           .join(" ") ?? "",

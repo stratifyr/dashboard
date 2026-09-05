@@ -72,7 +72,7 @@ export function AppSidebar({
           portfolios={portfolios}
           activePortfolio={activePortfolio}
         />
-        <NavExplore />
+        <NavExplore user={user} />
         <NavConnect user={user} />
       </SidebarContent>
       <SidebarFooter>
