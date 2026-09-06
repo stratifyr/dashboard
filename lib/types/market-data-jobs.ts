@@ -1,6 +1,6 @@
 export type MarketDataJob = {
   id: number;
-  type: "LOAD_LTP" | "LOAD_SECURITY_STATS" | "BACKFILL_SECURITY_STATS";
+  type: "LOAD_LTP" | "LOAD_SECURITY_STATS" | "BACKFILL_SECURITY_STATS" | "LOAD_INDICES";
   status: "CREATED" | "COMPLETED" | "FAILED";
   logs: MarketDataJobLogs | null;
   createdAt: string;
