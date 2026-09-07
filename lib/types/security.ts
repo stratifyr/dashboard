@@ -6,6 +6,8 @@ export type Security = {
   name: string;
   image: string;
   ltp: string;
+  volume: number;
+  freeFloatShares: number;
   previousClose: string;
   createdAt: string;
   updatedAt: string;

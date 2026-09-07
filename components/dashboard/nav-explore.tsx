@@ -1,6 +1,12 @@
 "use client";
 
-import { Box, Sigma, type LucideIcon, DatabaseArrowUp } from "lucide-react";
+import {
+  Box,
+  Sigma,
+  type LucideIcon,
+  DatabaseArrowUp,
+  PanelsTopLeft,
+} from "lucide-react";
 
 import {
   SidebarGroup,
@@ -18,6 +24,12 @@ const navItems: {
   path: string;
   role: string | null;
 }[] = [
+  {
+    name: "Nifty Indices",
+    icon: PanelsTopLeft,
+    path: "/explore/nifty-indices",
+    role: null,
+  },
   {
     name: "Securities",
     icon: Box,
