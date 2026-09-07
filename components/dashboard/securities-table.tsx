@@ -358,7 +358,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
   ];
 
   const columns =
-    user.role == "ADMIN"
+    user.role == "SUPER_ADMIN"
       ? allColumns
       : allColumns.filter((c) => c.id != "select");
   const [sorting, setSorting] = useState<SortingState>([

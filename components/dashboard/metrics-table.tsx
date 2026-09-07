@@ -308,7 +308,7 @@ export function MetricsTable({ data, user }: MetricsTableProps) {
     },
   ];
   const columns =
-    user.role == "ADMIN"
+    user.role == "SUPER_ADMIN"
       ? allColumns
       : allColumns.filter((c) => c.id != "select");
   const [sorting, setSorting] = useState<SortingState>([]);

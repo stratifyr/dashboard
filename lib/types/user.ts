@@ -5,7 +5,7 @@ export type User = {
   name: string;
   userName: string;
   email?: string;
-  role: "ADMIN" | "PLAY" | "MEMBER";
+  role: "SUPER_ADMIN" | "ADMIN" | "PLAY" | "MEMBER";
   plan: {
     name: string;
     tier: number;
