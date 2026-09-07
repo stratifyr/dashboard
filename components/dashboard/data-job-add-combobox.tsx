@@ -20,7 +20,13 @@ import {
 import { DataJobAddForm } from "@/components/dashboard/data-job-add-form";
 
 export function DataJobAddCombobox() {
-  const jobs = ["LOAD_LTP", "LOAD_SECURITY_STATS", "BACKFILL_SECURITY_STATS", "LOAD_INDICES", "LOAD_VOLUME"];
+  const jobs = [
+    "LOAD_LTP",
+    "LOAD_SECURITY_STATS",
+    "BACKFILL_SECURITY_STATS",
+    "LOAD_INDICES",
+    "LOAD_VOLUME",
+  ];
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [addJobDialogOpen, setAddJobDialogOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState(jobs[0]);

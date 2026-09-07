@@ -413,7 +413,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-[calc(100vh-55px)] px-4 lg:px-6">
+        <div className="flex flex-col h-[calc(100vh-55px)] px-4">
           <div className="flex items-center justify-between pb-4">
             <Input
               placeholder="Search"
