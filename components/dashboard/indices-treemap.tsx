@@ -40,7 +40,7 @@ export default function IndicesTreeMap({ indices }: IndicesTreeMapProps) {
     indices[0],
   );
 
-  const [sizeMetric, setSizeMetric] = useState<SizeMetric>("turnover");
+  const [sizeMetric, setSizeMetric] = useState<SizeMetric>("marketCap");
 
   const { data, maxLTP, minLTP } = useMemo(() => {
     if (!selectedIndex) {
@@ -310,9 +310,8 @@ export default function IndicesTreeMap({ indices }: IndicesTreeMapProps) {
             }
           }}
         >
-          <ToggleGroupItem value="turnover">Turnover</ToggleGroupItem>
-
           <ToggleGroupItem value="marketCap">Market Cap</ToggleGroupItem>
+          <ToggleGroupItem value="turnover">Turnover</ToggleGroupItem>
         </ToggleGroup>
       </div>
 
