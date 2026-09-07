@@ -25,7 +25,7 @@ const navItems: {
   role: string | null;
 }[] = [
   {
-    name: "Nifty Indices",
+    name: "Indices",
     icon: PanelsTopLeft,
     path: "/explore/nifty-indices",
     role: null,
@@ -43,7 +43,7 @@ const navItems: {
     role: null,
   },
   {
-    name: "Data Jobs",
+    name: "Ingestion",
     icon: DatabaseArrowUp,
     path: "/explore/data-jobs",
     role: "ADMIN",
