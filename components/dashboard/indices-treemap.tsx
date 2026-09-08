@@ -15,6 +15,8 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import { Index } from "@/lib/types";
+import { Box } from "lucide-react";
+import { Portfolio } from "@/lib/types/portfolio";
 
 interface TreeMapNode {
   name: string;
@@ -22,6 +24,7 @@ interface TreeMapNode {
   symbol?: string;
   size: number;
   ltpPercent: number;
+  isPortfolioHolding: boolean;
   [key: string]: unknown;
 }
 
@@ -29,9 +32,13 @@ type SizeMetric = "turnover" | "marketCap";
 
 type IndicesTreeMapProps = {
   indices: Index[];
+  portfolios: Portfolio[] | null;
 };
 
-export default function IndicesTreeMap({ indices }: IndicesTreeMapProps) {
+export default function IndicesTreeMap({
+  indices,
+  portfolios,
+}: IndicesTreeMapProps) {
   const { theme } = useTheme();
 
   const colors = theme === "dark" ? themeColors.dark : themeColors.light;
@@ -41,6 +48,18 @@ export default function IndicesTreeMap({ indices }: IndicesTreeMapProps) {
   );
 
   const [sizeMetric, setSizeMetric] = useState<SizeMetric>("marketCap");
+
+  const portfolioHoldingSymbols = useMemo(() => {
+    if (!portfolios?.length) {
+      return new Set<string>();
+    }
+
+    return new Set(
+      portfolios.flatMap((portfolio) =>
+        portfolio.portfolioSecurities.map((security) => security.symbol),
+      ),
+    );
+  }, [portfolios]);
 
   const { data, maxLTP, minLTP } = useMemo(() => {
     if (!selectedIndex) {
@@ -76,6 +95,7 @@ export default function IndicesTreeMap({ indices }: IndicesTreeMapProps) {
           symbol: s.symbol,
           size: sizeMetric === "turnover" ? turnover : marketCap,
           ltpPercent,
+          isPortfolioHolding: portfolioHoldingSymbols.has(s.symbol),
         };
       })
       .sort((a, b) => b.size - a.size);
@@ -90,7 +110,16 @@ export default function IndicesTreeMap({ indices }: IndicesTreeMapProps) {
   const CustomContent = memo((props: any) => {
     CustomContent.displayName = "CustomContent";
 
-    const { x, y, width, height, name, symbol, ltpPercent } = props;
+    const {
+      x,
+      y,
+      width,
+      height,
+      name,
+      symbol,
+      ltpPercent,
+      isPortfolioHolding,
+    } = props;
 
     const value = Number(ltpPercent) || 0;
 
@@ -143,6 +172,28 @@ export default function IndicesTreeMap({ indices }: IndicesTreeMapProps) {
           strokeWidth={0.5}
           rx={2}
         />
+
+        {isPortfolioHolding &&
+          (() => {
+            const tileSize = Math.min(width, height);
+            const iconSize = Math.min(Math.max(tileSize * 0.2, 1), 20);
+
+            return (
+              <foreignObject
+                x={x + width - iconSize - 4}
+                y={y + 4}
+                width={iconSize}
+                height={iconSize}
+                pointerEvents="none"
+              >
+                <Box
+                  className="text-white/80"
+                  size={iconSize}
+                  strokeWidth={2}
+                />
+              </foreignObject>
+            );
+          })()}
 
         {symbol && showImageAndPL ? (
           // Image + P/L
