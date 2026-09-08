@@ -5,7 +5,8 @@ export type MarketDataJob = {
     | "LOAD_SECURITY_STATS"
     | "BACKFILL_SECURITY_STATS"
     | "LOAD_INDICES"
-    | "LOAD_VOLUME";
+    | "LOAD_VOLUME"
+    | "LOAD_FREE_FLOAT_SHARES";
   status: "CREATED" | "COMPLETED" | "FAILED";
   logs: MarketDataJobLogs | null;
   createdAt: string;

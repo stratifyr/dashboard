@@ -26,6 +26,7 @@ export function DataJobAddCombobox() {
     "BACKFILL_SECURITY_STATS",
     "LOAD_INDICES",
     "LOAD_VOLUME",
+    "LOAD_FREE_FLOAT_SHARES"
   ];
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [addJobDialogOpen, setAddJobDialogOpen] = useState(false);
