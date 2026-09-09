@@ -19,15 +19,11 @@ import {
 } from "@/components/ui/command";
 import { DataJobAddForm } from "@/components/dashboard/data-job-add-form";
 
-export function DataJobAddCombobox() {
-  const jobs = [
-    "LOAD_LTP",
-    "LOAD_SECURITY_STATS",
-    "BACKFILL_SECURITY_STATS",
-    "LOAD_INDICES",
-    "LOAD_VOLUME",
-    "LOAD_FREE_FLOAT_SHARES",
-  ];
+type DataJobAddComboboxProps = {
+  jobs: string[];
+};
+
+export function DataJobAddCombobox({ jobs }: DataJobAddComboboxProps) {
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [addJobDialogOpen, setAddJobDialogOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState(jobs[0]);
@@ -61,7 +57,12 @@ export function DataJobAddCombobox() {
                       setAddJobDialogOpen(true);
                     }}
                   >
-                    <span>{job}</span>
+                    <span>
+                      {job
+                        .toLowerCase()
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (char) => char.toUpperCase())}
+                    </span>
                   </CommandItem>
                 ))}
               </CommandGroup>

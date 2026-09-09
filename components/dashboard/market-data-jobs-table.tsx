@@ -37,10 +37,11 @@ import { DataJobDeleteForm } from "@/components/dashboard/data-job-delete-form";
 import { MarketDataJob } from "@/lib/types/market-data-jobs";
 
 type MarketDataJobsTableProps = {
+  jobs: string[];
   data: MarketDataJob[];
 };
 
-export function MarketDataJobsTable({ data }: MarketDataJobsTableProps) {
+export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
   const columns: ColumnDef<MarketDataJob>[] = [
     {
       accessorKey: "created_at",
@@ -59,7 +60,7 @@ export function MarketDataJobsTable({ data }: MarketDataJobsTableProps) {
               </Badge>
               <div className="flex flex-col gap-1">
                 <Badge variant="ghost" className="px-0">
-                  {row.original.type}
+                  {row.original.type.toUpperCase().replace(/_/g, " ")}
                 </Badge>
                 <div className="text-muted-foreground flex flex-row gap-1 whitespace-nowrap items-center justify-start">
                   <span>{format(date, "dd-MM-yyyy")}</span>
@@ -237,7 +238,7 @@ export function MarketDataJobsTable({ data }: MarketDataJobsTableProps) {
               onChange={(event) => table.setGlobalFilter(event.target.value)}
               className="max-w-[300px]"
             />
-            <DataJobAddCombobox />
+            <DataJobAddCombobox jobs={jobs} />
           </div>
           <TabsContent
             value="outline"

@@ -4,6 +4,7 @@ import { getUser } from "@/lib/api/me";
 import { getMarketDataJobs } from "@/lib/api/market-data-jobs";
 
 import { MarketDataJobsTable } from "@/components/dashboard/market-data-jobs-table";
+import { getMarketDataJobTypes } from "@/lib/api/market-data-job-types";
 
 export default async function Page() {
   const user = await getUser();
@@ -12,9 +13,11 @@ export default async function Page() {
   }
 
   const marketDataJobs = await getMarketDataJobs();
-  if (!marketDataJobs) {
+  const jobTypes = await getMarketDataJobTypes();
+
+  if (!marketDataJobs || !jobTypes) {
     notFound();
   }
 
-  return <MarketDataJobsTable data={marketDataJobs} />;
+  return <MarketDataJobsTable jobs={jobTypes} data={marketDataJobs} />;
 }
