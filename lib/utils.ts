@@ -125,3 +125,7 @@ export function getDurationLabel(start: Date, end: Date) {
 
   return `${months} Month${months !== 1 ? "s" : ""}`;
 }
+
+export function getPctChange(ltp: number, prevClose: number) {
+  return ((ltp - prevClose) / prevClose) * 100;
+}

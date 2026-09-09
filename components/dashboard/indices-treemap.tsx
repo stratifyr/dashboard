@@ -15,8 +15,9 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import { Index } from "@/lib/types";
-import { Box } from "lucide-react";
+import { Box, ChevronDown, MoveDown, MoveUp } from "lucide-react";
 import { Portfolio } from "@/lib/types/portfolio";
+import { asINR, asPL, getPctChange } from "@/lib/utils";
 
 interface TreeMapNode {
   name: string;
@@ -105,7 +106,7 @@ export default function IndicesTreeMap({
       maxLTP: maxLTP === -Infinity ? 0 : maxLTP,
       minLTP: minLTP === Infinity ? 0 : minLTP,
     };
-  }, [selectedIndex, sizeMetric]);
+  }, [portfolioHoldingSymbols, selectedIndex, sizeMetric]);
 
   const CustomContent = memo((props: any) => {
     CustomContent.displayName = "CustomContent";
@@ -321,49 +322,112 @@ export default function IndicesTreeMap({
   }
 
   return (
-    <div className="flex flex-col h-full w-full flex-col gap-4 pb-1.5">
-      <div className="flex items-center justify-between gap-2">
-        {/* Index selector */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              className="justify-start min-w-[245px] sm:min-w-[300px]"
-              variant="outline"
-            >
-              {selectedIndex?.name ?? "Select Index"}
-            </Button>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent
-            align="start"
-            className="min-w-[245px] sm:min-w-[300px]"
-          >
-            {indices.map((index) => (
-              <DropdownMenuItem
-                key={index.id}
-                onClick={() => setSelectedIndex(index)}
+    <div className="flex flex-col h-full w-full flex-col gap-4 pb-2">
+      <div className="grid grid-cols-3 items-center">
+        <div className="justify-self-start">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                className="min-w-[245px] justify-start text-2xl font-bold sm:min-w-[300px]"
+                variant="ghost"
               >
-                {index.name}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+                {selectedIndex?.name ?? "Select Index"}
+                <ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
 
-        {/* Size metric */}
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          className="min-w-[200px]"
-          value={sizeMetric}
-          onValueChange={(value) => {
-            if (value) {
-              setSizeMetric(value as SizeMetric);
-            }
-          }}
-        >
-          <ToggleGroupItem value="marketCap">Market Cap</ToggleGroupItem>
-          <ToggleGroupItem value="turnover">Turnover</ToggleGroupItem>
-        </ToggleGroup>
+            <DropdownMenuContent align="start">
+              {indices.map((index) => {
+                const change = getPctChange(index.value, index.previousClose);
+
+                return (
+                  <DropdownMenuItem
+                    key={index.id}
+                    onClick={() => setSelectedIndex(index)}
+                  >
+                    <div className="flex w-full flex-row items-center justify-between">
+                      <span className="text-l pr-5 py-0.5">{index.name}</span>
+
+                      <div className="flex flex-row items-center justify-between w-[80px] font-bold">
+                        {change > 0 ? (
+                          <MoveUp
+                            size={15}
+                            strokeWidth={2.5}
+                            className="text-profit"
+                          />
+                        ) : change < 0 ? (
+                          <MoveDown
+                            size={15}
+                            strokeWidth={2.5}
+                            className="text-loss"
+                          />
+                        ) : null}
+                        <span
+                          className={
+                            change > 0
+                              ? "text-profit"
+                              : change < 0
+                                ? "text-loss"
+                                : ""
+                          }
+                        >
+                          {asPL(change)}
+                        </span>
+                      </div>
+                    </div>
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="pl-15 flex items-baseline justify-self-center gap-2">
+          <div className="text-2xl font-bold">
+            {asINR(selectedIndex?.value || 0)}
+          </div>
+
+          {(() => {
+            const change = getPctChange(
+              selectedIndex?.value || 0,
+              selectedIndex?.previousClose || 0,
+            );
+
+            return (
+              <div
+                className={`text-lg font-bold ${
+                  change > 0 ? "text-profit" : change < 0 ? "text-loss" : ""
+                }`}
+              >
+                <div className="flex flex-row items-center">
+                  {change > 0 ? (
+                    <MoveUp size={15} strokeWidth={5} />
+                  ) : change < 0 ? (
+                    <MoveDown size={15} strokeWidth={4} />
+                  ) : null}
+                  <span>{asPL(change)}</span>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+
+        <div className="justify-self-end">
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            className="min-w-[200px]"
+            value={sizeMetric}
+            onValueChange={(value) => {
+              if (value) {
+                setSizeMetric(value as SizeMetric);
+              }
+            }}
+          >
+            <ToggleGroupItem value="marketCap">Market Cap</ToggleGroupItem>
+            <ToggleGroupItem value="turnover">Turnover</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
       </div>
 
       <div className="h-full w-full overflow-hidden rounded-md">

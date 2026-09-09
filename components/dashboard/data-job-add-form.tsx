@@ -33,7 +33,12 @@ export function DataJobAddForm({ job, onSuccess }: DataJobAddFormProps) {
 
   return (
     <form action={formAction} className="space-y-4">
-      <Label>{job}</Label>
+      <Label>
+        {job
+          .toLowerCase()
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (char) => char.toUpperCase())}
+      </Label>
       <p className="text-sm text-gray-600">
         You are manually adding a data job. The job will be queued, and the
         system will start the execution during the next run.
