@@ -289,6 +289,69 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
       enableSorting: false,
     },
     {
+      accessorKey: "marketCap",
+      header: "Market Cap (₹ Cr)",
+      cell: ({ row }) => {
+        const ltp = Number(row.original.ltp) || 0;
+        const freeFloatShares = Number(row.original.freeFloatShares) || 0;
+        const volume = Number(row.original.volume) || 0;
+
+        const marketCap = ltp * freeFloatShares;
+        const marketCapCrores = marketCap / 1e7;
+
+        const turnover = ltp * volume;
+        const turnoverCrores = turnover / 1e7;
+
+        const formattedMarketCap = new Intl.NumberFormat("en-IN", {
+          maximumFractionDigits: 0,
+        }).format(marketCapCrores);
+
+        const formattedTurnover = new Intl.NumberFormat("en-IN", {
+          maximumFractionDigits: 2,
+        }).format(turnoverCrores);
+
+        return (
+          <div className="flex gap-2 pl-3 items-center">
+            <div>
+              <div className="flex flex-col items-center gap-2">
+                {marketCap > 0 ? (
+                  <Label>₹{formattedMarketCap}</Label>
+                ) : (
+                  <Label>N/A</Label>
+                )}
+
+                {showDetails && (
+                  <Badge variant="ghost" className="pl-2 text-muted-foreground">
+                    Turnover:{" "}
+                    {turnover > 0 ? (
+                      <Label>₹{formattedTurnover}</Label>
+                    ) : (
+                      <Label>N/A</Label>
+                    )}
+                  </Badge>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      },
+
+      sortingFn: (rowA, rowB) => {
+        const marketCapA =
+          (Number(rowA.original.ltp) || 0) *
+          (Number(rowA.original.freeFloatShares) || 0);
+
+        const marketCapB =
+          (Number(rowB.original.ltp) || 0) *
+          (Number(rowB.original.freeFloatShares) || 0);
+
+        return marketCapA - marketCapB;
+      },
+
+      enableSorting: true,
+      enableHiding: false,
+    },
+    {
       accessorKey: "LTP",
       header: "LTP",
       cell: ({ row }) => {

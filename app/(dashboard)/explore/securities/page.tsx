@@ -4,6 +4,7 @@ import { getSecurities } from "@/lib/api/security";
 import { getMetrics } from "@/lib/api/metric";
 import { getUser } from "@/lib/api/me";
 import { SecuritiesTable } from "@/components/dashboard/securities-table";
+import { getIndices } from "@/lib/api";
 
 export default async function Page() {
   const user = await getUser();
@@ -14,5 +15,19 @@ export default async function Page() {
     notFound();
   }
 
-  return <SecuritiesTable data={securities} metrics={metrics} user={user} />;
+  const indices = await getIndices();
+
+  const nifty500 = indices?.find((i) => i.name === "NIFTY 500");
+
+  const filteredSecurities = nifty500
+    ? securities.filter((security) =>
+        nifty500.constituents.some(
+          (constituent) => constituent.securityId === security.id,
+        ),
+      )
+    : securities;
+
+  return (
+    <SecuritiesTable data={filteredSecurities} metrics={metrics} user={user} />
+  );
 }
