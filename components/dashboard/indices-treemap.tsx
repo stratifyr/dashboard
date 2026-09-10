@@ -346,22 +346,14 @@ export default function IndicesTreeMap({
                     onClick={() => setSelectedIndex(index)}
                   >
                     <div className="flex w-full flex-row items-center justify-between">
-                      <span className="text-l pr-5 py-0.5">{index.name}</span>
+                      <span className="text-l pr-5 py-0.5 text-muted-foreground">
+                        {index.name
+                          .toLowerCase()
+                          .replace(/_/g, " ")
+                          .replace(/\b\w/g, (char) => char.toUpperCase())}
+                      </span>
 
-                      <div className="flex flex-row items-center justify-between w-[80px] font-bold">
-                        {change > 0 ? (
-                          <MoveUp
-                            size={15}
-                            strokeWidth={2.5}
-                            className="text-profit"
-                          />
-                        ) : change < 0 ? (
-                          <MoveDown
-                            size={15}
-                            strokeWidth={2.5}
-                            className="text-loss"
-                          />
-                        ) : null}
+                      <div className="flex flex-row items-center justify-between">
                         <span
                           className={
                             change > 0
@@ -400,12 +392,13 @@ export default function IndicesTreeMap({
                 }`}
               >
                 <div className="flex flex-row items-center">
+                  (
                   {change > 0 ? (
-                    <MoveUp size={15} strokeWidth={5} />
+                    <MoveUp size={15} strokeWidth={4} />
                   ) : change < 0 ? (
                     <MoveDown size={15} strokeWidth={4} />
                   ) : null}
-                  <span>{asPL(change)}</span>
+                  <span>{asPL(change)}</span>)
                 </div>
               </div>
             );

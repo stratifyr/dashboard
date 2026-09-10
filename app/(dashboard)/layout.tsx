@@ -16,7 +16,8 @@ import { Separator } from "@/components/ui/separator";
 import PathLabel from "@/components/dashboard/path-label";
 import PlayzoneCountDown from "@/components/dashboard/play-countdown";
 import { ModeToggle } from "@/components/dashboard/mode-toggle";
-import { BrokerBadge } from "@/components/dashboard/broker-badge";
+import { getIndices } from "@/lib/api";
+import IndexLabel from "@/components/dashboard/index-label";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -29,6 +30,7 @@ export default async function DashboardLayout({
   const portfolios = await getPortfolios();
   const universes = await getUniverses();
   const strategies = await getStrategies();
+  const indices = await getIndices();
 
   if (!user) {
     notFound();
@@ -54,12 +56,7 @@ export default async function DashboardLayout({
               <PathLabel />
             </div>
             <div className="flex flex-row gap-2 items-center">
-              <div className="flex gap-2">
-                {user.userBrokers &&
-                  user.userBrokers.map((b) => (
-                    <BrokerBadge key={b.id} userBroker={b} />
-                  ))}
-              </div>
+              <IndexLabel indices={indices} />
               {user?.role == "PLAY" && (
                 <div className="flex flex-row items-center gap-2 text-muted-foreground">
                   <Gamepad2 />
