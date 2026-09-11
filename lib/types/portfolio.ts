@@ -31,8 +31,7 @@ export type Portfolio = {
 
 export type PortfolioCreate = {
   name: string;
-  universeId: number;
-  strategyId: number;
+  indexId: number;
   rebalanceInterval: number;
   noOfHoldings: number;
   initialInvestment: number;
@@ -40,8 +39,7 @@ export type PortfolioCreate = {
 
 export const PortfolioCreateSchema = z.object({
   name: z.string().min(3, { message: "Name must be at least 3 characters." }),
-  universeId: z.number().min(1, { message: "Please select a universe." }),
-  strategyId: z.number().min(0, { message: "Please select a strategy." }),
+  indexId: z.number().min(1, { message: "Please select a universe." }),
   rebalanceInterval: z
     .number()
     .min(2, { message: "Must be greater than 1 (T+1 settlement)." })
@@ -57,8 +55,6 @@ export const PortfolioCreateSchema = z.object({
 
 export type PortfolioUpdate = {
   name?: string;
-  universeId?: number;
-  strategyId?: number;
   rebalanceInterval?: number;
   cashBalance?: number;
   addFunds?: number;
@@ -70,14 +66,6 @@ export const PortfolioUpdateSchema = (cashBalance: number) =>
     name: z
       .string()
       .min(3, { message: "Name must be at least 3 characters." })
-      .optional(),
-    universeId: z
-      .number()
-      .min(1, { message: "Please select a valid universe." })
-      .optional(),
-    strategyId: z
-      .number()
-      .min(1, { message: "Please select a valid strategy." })
       .optional(),
     rebalanceInterval: z
       .number()

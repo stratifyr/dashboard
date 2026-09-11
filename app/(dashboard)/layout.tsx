@@ -4,8 +4,6 @@ import { Gamepad2 } from "lucide-react";
 
 import { getUser } from "@/lib/api/me";
 import { getPortfolios } from "@/lib/api/portfolio";
-import { getUniverses } from "@/lib/api/universe";
-import { getStrategies } from "@/lib/api/strategy";
 import {
   SidebarInset,
   SidebarProvider,
@@ -28,8 +26,6 @@ export default async function DashboardLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getUser();
   const portfolios = await getPortfolios();
-  const universes = await getUniverses();
-  const strategies = await getStrategies();
   const indices = await getIndices();
 
   if (!user) {
@@ -41,8 +37,7 @@ export default async function DashboardLayout({
       <AppSidebar
         user={user}
         portfolios={portfolios ? portfolios : []}
-        universes={universes ? universes : []}
-        strategies={strategies ? strategies : []}
+        indices={indices ? indices: []}
       />
       <SidebarInset>
         <header className="flex h-12 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">

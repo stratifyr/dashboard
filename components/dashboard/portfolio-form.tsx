@@ -5,7 +5,6 @@ import { useActionState, useEffect } from "react";
 import { createPortfolio } from "@/lib/actions/portfolio";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Universe } from "@/lib/types/universe";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ControllerRenderProps, useForm } from "react-hook-form";
 import {
@@ -21,22 +20,20 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import * as React from "react";
-import { Strategy } from "@/lib/types/strategy";
 import { PortfolioCreate, PortfolioCreateSchema } from "@/lib/types/portfolio";
 import { CircleCheck } from "lucide-react";
+import {Index} from "@/lib/types";
 
 type PortfolioFormProps = {
-  universes: Universe[];
-  strategies: Strategy[];
+  indices: Index[];
   onSuccess?: () => void;
 };
 
-export function PortfolioForm({ universes, onSuccess }: PortfolioFormProps) {
+export function PortfolioForm({ indices, onSuccess }: PortfolioFormProps) {
   const [formState, formAction, isPending] = useActionState(
     createPortfolio,
     undefined,
@@ -46,8 +43,7 @@ export function PortfolioForm({ universes, onSuccess }: PortfolioFormProps) {
     resolver: zodResolver(PortfolioCreateSchema),
     defaultValues: {
       name: "",
-      universeId: universes[0].id,
-      strategyId: 0,
+      indexId: indices[0].id,
       rebalanceInterval: 5,
       noOfHoldings: 20,
       initialInvestment: 500000,
@@ -80,12 +76,12 @@ export function PortfolioForm({ universes, onSuccess }: PortfolioFormProps) {
         />
         <FormField
           control={form.control}
-          name="universeId"
+          name="indexId"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Universe</FormLabel>
               <FormControl>
-                <UniverseSelect universes={universes} field={field} />
+                <UniverseSelect universes={indices} field={field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -101,24 +97,6 @@ export function PortfolioForm({ universes, onSuccess }: PortfolioFormProps) {
                 <Input
                   type="number"
                   placeholder="20"
-                  {...field}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="strategyId"
-          render={({ field }) => (
-            <FormItem className="p-0 m-0">
-              {/*<FormLabel>Strategy</FormLabel>*/}
-              <FormControl>
-                <Input
-                  type="hidden"
-                  placeholder="0"
                   {...field}
                   onChange={(e) => field.onChange(e.target.valueAsNumber)}
                 />
@@ -188,12 +166,9 @@ const UniverseSelect = ({
   universes,
   field,
 }: {
-  universes: Universe[];
-  field: ControllerRenderProps<PortfolioCreate, "universeId">;
+  universes: Index[];
+  field: ControllerRenderProps<PortfolioCreate, "indexId">;
 }) => {
-  const stratifyrUniverses = universes.filter((u) => u.userId === 1);
-  const userUniverses = universes.filter((u) => u.userId !== 1);
-
   return (
     <>
       <Select
@@ -205,15 +180,7 @@ const UniverseSelect = ({
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            {userUniverses.map((u) => (
-              <SelectItem key={u.id.toString()} value={u.id.toString()}>
-                {u.name}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-          <SelectGroup>
-            <SelectLabel>By Stratifyr</SelectLabel>
-            {stratifyrUniverses.map((u) => (
+            {universes.map((u) => (
               <SelectItem key={u.id.toString()} value={u.id.toString()}>
                 {u.name}
               </SelectItem>
@@ -223,7 +190,7 @@ const UniverseSelect = ({
       </Select>
       <Input
         type="hidden"
-        name="universeId"
+        name="indexId"
         value={field.value ?? ""}
         readOnly
       />
