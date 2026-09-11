@@ -128,7 +128,7 @@ export function PortfolioSwitcher({
                           ? activePortfolio?.name
                           : "All Portfolios"}
                     </div>
-                    <div className="truncate text-xs text-muted-foreground">
+                    <div className="truncate text-xs text-muted-foreground pt-0.5">
                       {portfolios.length == 0
                         ? "Select Universe"
                         : activePortfolio
@@ -211,7 +211,7 @@ export function PortfolioSwitcher({
                     </div>
                     <div className="flex-1 text-left text-sm leading-tight">
                       <div className="truncate font-medium">All Portfolios</div>
-                      <div className="truncate text-xs text-muted-foreground">
+                      <div className="truncate text-xs text-muted-foreground pt-0.5">
                         Consolidated Holdings
                       </div>
                     </div>
@@ -235,7 +235,7 @@ export function PortfolioSwitcher({
                     <div className="truncate font-medium">
                       {p ? p.name : "Select Portfolio"}
                     </div>
-                    <div className="truncate text-xs text-muted-foreground">
+                    <div className="truncate text-xs text-muted-foreground pt-0.5">
                       {p ? p.universe.name : "Select Universe"}
                     </div>
                   </div>
