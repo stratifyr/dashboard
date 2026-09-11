@@ -21,8 +21,7 @@ export async function createPortfolio(
 ): Promise<FormState> {
   const parsed = PortfolioCreateSchema.safeParse({
     name: formData.get("name"),
-    universeId: Number(formData.get("universeId")),
-    strategyId: Number(formData.get("strategyId")),
+    indexId: Number(formData.get("indexId")),
     rebalanceInterval: Number(formData.get("rebalanceInterval")),
     noOfHoldings: Number(formData.get("noOfHoldings")),
     initialInvestment: Number(formData.get("initialInvestment")),
@@ -56,12 +55,6 @@ export async function updatePortfolio(
 ): Promise<FormState> {
   const parsed = PortfolioUpdateSchema(cashBalance).safeParse({
     name: formData.get("name") ? formData.get("name") : undefined,
-    universeId: formData.get("universeId")
-      ? Number(formData.get("universeId"))
-      : undefined,
-    strategyId: formData.get("strategyId")
-      ? Number(formData.get("strategyId"))
-      : undefined,
     rebalanceInterval: formData.get("rebalanceInterval")
       ? Number(formData.get("rebalanceInterval"))
       : undefined,

@@ -16,22 +16,19 @@ import { PortfolioSwitcher } from "@/components/dashboard/portfolio-switcher";
 import { NavExplore } from "@/components/dashboard/nav-explore";
 import { Portfolio } from "@/lib/types/portfolio";
 import { User } from "@/lib/types/user";
-import { Universe } from "@/lib/types/universe";
-import { Strategy } from "@/lib/types/strategy";
 import { NavConnect } from "@/components/dashboard/nav-connect";
+import { Index } from "@/lib/types";
 
 type AppSidebarProps = {
   user: User;
   portfolios: Portfolio[];
-  universes: Universe[];
-  strategies: Strategy[];
+  indices: Index[];
 };
 
 export function AppSidebar({
   user,
   portfolios,
-  universes,
-  strategies,
+  indices,
   ...props
 }: AppSidebarProps) {
   const pathName = usePathname();
@@ -62,8 +59,7 @@ export function AppSidebar({
           activePortfolio={activePortfolio}
           setActivePortfolioAction={setActivePortfolio}
           portfolios={portfolios}
-          universes={universes}
-          strategies={strategies}
+          indices={indices}
           user={user}
         />
       </SidebarHeader>

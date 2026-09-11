@@ -40,16 +40,14 @@ import {
 } from "@/components/ui/sidebar";
 import { PortfolioForm } from "@/components/dashboard/portfolio-form";
 import { Portfolio } from "@/lib/types/portfolio";
-import { Universe } from "@/lib/types/universe";
-import { Strategy } from "@/lib/types/strategy";
 import { User } from "@/lib/types/user";
+import { Index } from "@/lib/types";
 
 interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
   activePortfolio: Portfolio | null;
   setActivePortfolioAction: React.Dispatch<Portfolio | null>;
   portfolios: Portfolio[];
-  universes: Universe[];
-  strategies: Strategy[];
+  indices: Index[];
   user: User;
 }
 
@@ -57,8 +55,7 @@ export function PortfolioSwitcher({
   activePortfolio,
   setActivePortfolioAction,
   portfolios,
-  universes,
-  strategies,
+  indices,
   user,
 }: PortfolioSwitcherProps) {
   const [createPortfolioDialogOpen, setCreatePortfolioDialogOpen] =
@@ -131,7 +128,7 @@ export function PortfolioSwitcher({
                           ? activePortfolio?.name
                           : "All Portfolios"}
                     </div>
-                    <div className="truncate text-xs text-muted-foreground">
+                    <div className="truncate text-xs text-muted-foreground pt-0.5">
                       {portfolios.length == 0
                         ? "Select Universe"
                         : activePortfolio
@@ -214,7 +211,7 @@ export function PortfolioSwitcher({
                     </div>
                     <div className="flex-1 text-left text-sm leading-tight">
                       <div className="truncate font-medium">All Portfolios</div>
-                      <div className="truncate text-xs text-muted-foreground">
+                      <div className="truncate text-xs text-muted-foreground pt-0.5">
                         Consolidated Holdings
                       </div>
                     </div>
@@ -238,7 +235,7 @@ export function PortfolioSwitcher({
                     <div className="truncate font-medium">
                       {p ? p.name : "Select Portfolio"}
                     </div>
-                    <div className="truncate text-xs text-muted-foreground">
+                    <div className="truncate text-xs text-muted-foreground pt-0.5">
                       {p ? p.universe.name : "Select Universe"}
                     </div>
                   </div>
@@ -279,8 +276,7 @@ export function PortfolioSwitcher({
             forget to set your strategy next.
           </span>
           <PortfolioForm
-            universes={universes}
-            strategies={strategies}
+            indices={indices}
             onSuccess={() => setCreatePortfolioDialogOpen(false)}
           />
         </DialogContent>
