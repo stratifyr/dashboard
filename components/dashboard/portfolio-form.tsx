@@ -26,7 +26,7 @@ import {
 import * as React from "react";
 import { PortfolioCreate, PortfolioCreateSchema } from "@/lib/types/portfolio";
 import { CircleCheck } from "lucide-react";
-import {Index} from "@/lib/types";
+import { Index } from "@/lib/types";
 
 type PortfolioFormProps = {
   indices: Index[];
@@ -188,12 +188,7 @@ const UniverseSelect = ({
           </SelectGroup>
         </SelectContent>
       </Select>
-      <Input
-        type="hidden"
-        name="indexId"
-        value={field.value ?? ""}
-        readOnly
-      />
+      <Input type="hidden" name="indexId" value={field.value ?? ""} readOnly />
     </>
   );
 };

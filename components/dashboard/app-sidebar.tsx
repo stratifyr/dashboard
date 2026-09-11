@@ -17,7 +17,7 @@ import { NavExplore } from "@/components/dashboard/nav-explore";
 import { Portfolio } from "@/lib/types/portfolio";
 import { User } from "@/lib/types/user";
 import { NavConnect } from "@/components/dashboard/nav-connect";
-import {Index} from "@/lib/types";
+import { Index } from "@/lib/types";
 
 type AppSidebarProps = {
   user: User;

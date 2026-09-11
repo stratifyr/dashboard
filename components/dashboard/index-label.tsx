@@ -1,73 +1,66 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 
-import {asINR, asPL, getPctChange} from "@/lib/utils";
-import {Index} from "@/lib/types";
+import { asINR, asPL, getPctChange } from "@/lib/utils";
+import { Index } from "@/lib/types";
 
 type IndexLabelProps = {
-    indices: Index[] | null;
+  indices: Index[] | null;
 };
 
 export default function IndexLabel({ indices }: IndexLabelProps) {
-    const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(0);
 
-    useEffect(() => {
-        if (!indices?.length || indices.length <= 1) {
-            return;
-        }
-
-        const interval = setInterval(() => {
-            setIndex((current) => (current + 1) % indices.length);
-        }, 5000);
-
-        return () => clearInterval(interval);
-    }, [indices]);
-
-    const selectedIndex = indices?.[index];
-
-    if (!selectedIndex) {
-        return null;
+  useEffect(() => {
+    if (!indices?.length || indices.length <= 1) {
+      return;
     }
 
-    const change = getPctChange(
-        selectedIndex.value,
-        selectedIndex.previousClose,
-    );
+    const interval = setInterval(() => {
+      setIndex((current) => (current + 1) % indices.length);
+    }, 5000);
 
-    const name = selectedIndex.name
-        .toLowerCase()
-        .replace(/_/g, " ")
-        .replace(/\b\w/g, (char) => char.toUpperCase());
+    return () => clearInterval(interval);
+  }, [indices]);
 
-    return (
-        <div className="relative flex h-6 items-center justify-end overflow-hidden">
-            <div
-                key={selectedIndex.id}
-                className="flex items-center gap-2 whitespace-nowrap animate-in fade-in duration-500"
-            >
-        <span className="text-sm text-muted-foreground">
-          {name}
-        </span>
+  const selectedIndex = indices?.[index];
 
-                <span className="text-sm">
-          {asINR(selectedIndex.value)}
-        </span>
+  if (!selectedIndex) {
+    return null;
+  }
 
-                {selectedIndex.previousClose > 0 && (<div
-                    className={`text-xs ${
-                        change > 0
-                            ? "text-profit"
-                            : change < 0
-                                ? "text-loss"
-                                : "text-muted-foreground"
-                    }`}
-                >
-                    <span>({asPL(change)})</span>
-                </div>)}
+  const change = getPctChange(selectedIndex.value, selectedIndex.previousClose);
 
+  const name = selectedIndex.name
+    .toLowerCase()
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
 
-            </div>
-        </div>
-    );
+  return (
+    <div className="relative flex h-6 items-center justify-end overflow-hidden">
+      <div
+        key={selectedIndex.id}
+        className="flex items-center gap-2 whitespace-nowrap animate-in fade-in duration-500"
+      >
+        <span className="text-sm text-muted-foreground">{name}</span>
+
+        <span className="text-sm">{asINR(selectedIndex.value)}</span>
+
+        {selectedIndex.previousClose > 0 && (
+          <div
+            className={`text-xs ${
+              change > 0
+                ? "text-profit"
+                : change < 0
+                  ? "text-loss"
+                  : "text-muted-foreground"
+            }`}
+          >
+            <span>({asPL(change)})</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }

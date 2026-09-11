@@ -41,7 +41,7 @@ import {
 import { PortfolioForm } from "@/components/dashboard/portfolio-form";
 import { Portfolio } from "@/lib/types/portfolio";
 import { User } from "@/lib/types/user";
-import {Index} from "@/lib/types";
+import { Index } from "@/lib/types";
 
 interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
   activePortfolio: Portfolio | null;
