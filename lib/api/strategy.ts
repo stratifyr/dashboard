@@ -1,17 +1,5 @@
 import { serverFetch } from "@/lib/api/utils/serverFetch";
-import { Strategy, StrategyCreate, StrategyUpdate } from "@/lib/types/strategy";
-
-export async function postStrategy(
-  payload: StrategyCreate,
-): Promise<Strategy | null> {
-  return await serverFetch("/api/portfolio-service/strategies", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-}
+import { Strategy, StrategyUpdate } from "@/lib/types/strategy";
 
 export async function patchStrategy(
   id: number,

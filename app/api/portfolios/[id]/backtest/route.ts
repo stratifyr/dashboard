@@ -43,8 +43,7 @@ export async function GET(
     }
 
     const payload = {
-      universeId: portfolio.universeId,
-      strategyId: portfolio.strategyId,
+      portfolioId: portfolio.id,
       rebalanceInterval: portfolio.rebalanceInterval,
       noOfHoldings: portfolio.noOfHoldings,
       buffer: portfolio.rebalanceInterval > 5 ? 0 : portfolio.noOfHoldings,

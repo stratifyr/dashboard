@@ -1,17 +1,5 @@
 import { serverFetch } from "@/lib/api/utils/serverFetch";
-import { Universe, UniverseCreate, UniverseUpdate } from "@/lib/types/universe";
-
-export async function postUniverse(
-  payload: UniverseCreate,
-): Promise<Universe | null> {
-  return await serverFetch("/api/portfolio-service/universes", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-}
+import { Universe, UniverseUpdate } from "@/lib/types/universe";
 
 export async function patchUniverse(
   id: number,

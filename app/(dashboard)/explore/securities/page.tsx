@@ -27,7 +27,5 @@ export default async function Page() {
       )
     : securities;
 
-  return (
-    <SecuritiesTable data={filteredSecurities} metrics={metrics} user={user} />
-  );
+  return <SecuritiesTable data={filteredSecurities} metrics={metrics} />;
 }

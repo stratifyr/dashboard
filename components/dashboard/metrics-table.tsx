@@ -17,7 +17,6 @@ import {
 } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -27,57 +26,20 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { Droplet, Gauge, Plus, TrendingUp, TrendingUpDown } from "lucide-react";
+import { Droplet, Gauge, TrendingUp, TrendingUpDown } from "lucide-react";
 import { useState } from "react";
 import { Metric } from "@/lib/types/metric";
 import { TableColumnSelect } from "@/components/TableColumnSelect";
 import { DataTable } from "@/components/DataTable";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+
 import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
-import { StrategyForm } from "@/components/dashboard/strategy-form";
-import { User } from "@/lib/types/user";
 
 type MetricsTableProps = {
   data: Metric[];
-  user: User;
 };
 
-export function MetricsTable({ data, user }: MetricsTableProps) {
+export function MetricsTable({ data }: MetricsTableProps) {
   const allColumns: ColumnDef<Metric>[] = [
-    {
-      id: "select",
-      header: ({ table }) => (
-        <div className="flex items-center justify-center">
-          <Checkbox
-            checked={
-              table.getIsAllPageRowsSelected() ||
-              (table.getIsSomePageRowsSelected() && "indeterminate")
-            }
-            onCheckedChange={(value) =>
-              table.toggleAllPageRowsSelected(!!value)
-            }
-            aria-label="Select all"
-          />
-        </div>
-      ),
-      cell: ({ row }) => (
-        <div className="flex items-center justify-center">
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
-          />
-        </div>
-      ),
-      enableSorting: false,
-      enableHiding: false,
-    },
     {
       accessorKey: "name",
       header: "Name",
@@ -307,10 +269,7 @@ export function MetricsTable({ data, user }: MetricsTableProps) {
       },
     },
   ];
-  const columns =
-    user.role == "SUPER_ADMIN"
-      ? allColumns
-      : allColumns.filter((c) => c.id != "select");
+  const columns = allColumns;
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState({});
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -327,7 +286,6 @@ export function MetricsTable({ data, user }: MetricsTableProps) {
     "metrics",
     hiddenColumns,
   );
-  const [sheetOpen, setSheetOpen] = useState(false);
   const table = useReactTable({
     data,
     columns,
@@ -353,10 +311,6 @@ export function MetricsTable({ data, user }: MetricsTableProps) {
     getFacetedUniqueValues: getFacetedUniqueValues(),
   });
 
-  const selectedMetrics = table
-    .getSelectedRowModel()
-    .rows.map((row) => row.original);
-
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
@@ -368,31 +322,7 @@ export function MetricsTable({ data, user }: MetricsTableProps) {
               onChange={(event) => table.setGlobalFilter(event.target.value)}
               className="max-w-[300px]"
             />
-            {selectedMetrics.length > 0 ? (
-              <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-                <SheetTrigger asChild>
-                  <Button>
-                    <Plus />
-                    New Strategy
-                  </Button>
-                </SheetTrigger>
-                <SheetContent>
-                  <SheetHeader className="pb-0">
-                    <SheetTitle>Create Strategy</SheetTitle>
-                  </SheetHeader>
-                  <div className="px-4 py-0">
-                    <StrategyForm
-                      metrics={selectedMetrics}
-                      onSuccess={() => {
-                        setSheetOpen(false);
-                      }}
-                    />
-                  </div>
-                </SheetContent>
-              </Sheet>
-            ) : (
-              <TableColumnSelect table={table} />
-            )}
+            <TableColumnSelect table={table} />
           </div>
           <TabsContent
             value="outline"

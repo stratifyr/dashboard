@@ -55,7 +55,7 @@ export function UpdateStrategyForm({
 }: StrategyUpdateFormProps) {
   const editStrategyAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      updateStrategy(prevState, formData, portfolio.strategyId, portfolio.id),
+      updateStrategy(prevState, formData, portfolio.strategy.id, portfolio.id),
     [portfolio],
   );
   const [formState, formAction, isPending] = useActionState(

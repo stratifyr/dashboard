@@ -2,18 +2,10 @@
 
 import { useState } from "react";
 import { IconChevronDown } from "@tabler/icons-react";
-import {
-  Droplet,
-  Eye,
-  Gauge,
-  Plus,
-  TrendingUp,
-  TrendingUpDown,
-} from "lucide-react";
+import { Droplet, Eye, Gauge, TrendingUp, TrendingUpDown } from "lucide-react";
 import {
   ColumnDef,
   ColumnFiltersState,
-  SortingState,
   VisibilityState,
   getCoreRowModel,
   getFacetedRowModel,
@@ -22,6 +14,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  SortingState,
 } from "@tanstack/react-table";
 
 import { formatVolume } from "@/lib/utils";
@@ -41,27 +34,16 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { TableColumnSelect } from "@/components/TableColumnSelect";
 import { TableColumnSort } from "@/components/TableColumnSort";
 import { DataTable } from "@/components/DataTable";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { UniverseForm } from "@/components/dashboard/universe-form";
-import { User } from "@/lib/types/user";
 import { Metric } from "@/lib/types/metric";
 import { Security } from "@/lib/types/security";
-import { Checkbox } from "@/components/ui/checkbox";
 import * as React from "react";
 
 type SecuritiesTableProps = {
   data: Security[];
   metrics: Metric[];
-  user: User;
 };
 
-export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
+export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
   const [showDetails, setShowDetails] = useState(true);
 
   const metricColumns = (
@@ -173,34 +155,6 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
       enableSorting: true,
     }));
   const allColumns: ColumnDef<Security>[] = [
-    {
-      id: "select",
-      header: ({ table }) => (
-        <div className="flex items-center justify-center">
-          <Checkbox
-            checked={
-              table.getIsAllPageRowsSelected() ||
-              (table.getIsSomePageRowsSelected() && "indeterminate")
-            }
-            onCheckedChange={(value) =>
-              table.toggleAllPageRowsSelected(!!value)
-            }
-            aria-label="Select all"
-          />
-        </div>
-      ),
-      cell: ({ row }) => (
-        <div className="flex items-center justify-center">
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
-          />
-        </div>
-      ),
-      enableSorting: false,
-      enableHiding: false,
-    },
     {
       accessorKey: "symbol",
       header: () => <span className="pl-15">Name</span>,
@@ -420,10 +374,7 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
     ...metricColumns(metrics, showDetails),
   ];
 
-  const columns =
-    user.role == "SUPER_ADMIN"
-      ? allColumns
-      : allColumns.filter((c) => c.id != "select");
+  const columns = allColumns;
   const [sorting, setSorting] = useState<SortingState>([
     { id: "LTP", desc: true },
   ]);
@@ -443,7 +394,6 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
     "securities",
     hiddenColumns,
   );
-  const [sheetOpen, setSheetOpen] = useState(false);
   const table = useReactTable({
     data,
     columns,
@@ -469,10 +419,6 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
     getFacetedUniqueValues: getFacetedUniqueValues(),
   });
 
-  const selectedSecurities = table
-    .getSelectedRowModel()
-    .rows.map((row) => row.original);
-
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
@@ -484,40 +430,16 @@ export function SecuritiesTable({ data, metrics, user }: SecuritiesTableProps) {
               onChange={(event) => table.setGlobalFilter(event.target.value)}
               className="max-w-[300px]"
             />
-            {selectedSecurities.length > 0 ? (
-              <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-                <SheetTrigger asChild>
-                  <Button>
-                    <Plus />
-                    New Universe
-                  </Button>
-                </SheetTrigger>
-                <SheetContent>
-                  <SheetHeader className="pb-0">
-                    <SheetTitle>Create Stock Universe</SheetTitle>
-                  </SheetHeader>
-                  <div className="px-4 py-0">
-                    <UniverseForm
-                      securities={selectedSecurities}
-                      onSuccess={() => {
-                        setSheetOpen(false);
-                      }}
-                    />
-                  </div>
-                </SheetContent>
-              </Sheet>
-            ) : (
-              <div className="flex flex-row gap-1">
-                <TableColumnSort table={table} />
-                <TableColumnSelect table={table} />
-                <Button
-                  variant="outline"
-                  onClick={() => setShowDetails(!showDetails)}
-                >
-                  <Eye />
-                </Button>
-              </div>
-            )}
+            <div className="flex flex-row gap-1">
+              <TableColumnSort table={table} />
+              <TableColumnSelect table={table} />
+              <Button
+                variant="outline"
+                onClick={() => setShowDetails(!showDetails)}
+              >
+                <Eye />
+              </Button>
+            </div>
           </div>
           <TabsContent
             value="outline"
