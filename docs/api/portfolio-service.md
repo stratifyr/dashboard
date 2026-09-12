@@ -13,14 +13,12 @@ Portfolios, holdings, universes, strategies, and backtests.
 | 7 | POST | `/api/portfolio-service/portfolio-securities` | Body: `{ portfolioId, securityId }` | `PortfolioSecurity \| null` | Server Action | `/portfolios/[id]/holdings` |
 | 8 | PATCH | `/api/portfolio-service/portfolio-securities/{id}` | Path: `id`. Body: `{ fixedAllocation?, quantity?, averagePrice?, buyQty?, buyPrice?, sellQty?, sellPrice?, exitPrice?, replacementSecurityId?, replacementQty?, replacementPrice? }` | `PortfolioSecurity \| null` | Server Action | `/portfolios/[id]/holdings`, `/portfolios/holdings` |
 | 9 | DELETE | `/api/portfolio-service/portfolio-securities/{id}` | Path: `id` | `null` (204) | Server Action | `/portfolios/[id]/holdings` |
-| 10 | POST | `/api/portfolio-service/universes` | Body: `{ name, securityIds: number[] }` | `Universe \| null` | Server Action | `/explore/securities` |
-| 11 | PATCH | `/api/portfolio-service/universes/{id}` | Path: `id`. Body: `{ name }` | `Universe \| null` | Server Action | `/portfolios/[id]/universe` |
-| 12 | POST | `/api/portfolio-service/universe-securities` | Body: `{ universeId, securityId }` | `UniverseSecurity \| null` | Server Action | `/portfolios/[id]/universe` |
-| 13 | DELETE | `/api/portfolio-service/universe-securities/{id}` | Path: `id` | `null` (204) | Server Action | `/portfolios/[id]/universe` |
-| 14 | POST | `/api/portfolio-service/strategies` | Body: `{ name, strategyMetrics: { metricId, weight }[] }` | `Strategy \| null` | Server Action | `/explore/metrics` |
-| 15 | PATCH | `/api/portfolio-service/strategies/{id}` | Path: `id`. Body: `{ name?, strategyMetrics?: { metricId, weight }[] }` | `Strategy \| null` | Server Action | `/portfolios/[id]/strategy`, `/portfolios/[id]/universe` |
-| 16 | POST | `/api/portfolio-service/back-tests` | Body: `{ universeId, strategyId, rebalanceInterval, noOfHoldings, buffer, startDate, endDate }` | `BackTest \| null` | RSC | `/portfolios/[id]/backtest` |
-| 17 | POST | `/api/portfolio-service/back-tests/pdf` | Body: `{ universeId, strategyId, rebalanceInterval, noOfHoldings, buffer, startDate, endDate }` | `ArrayBuffer \| null` (binary PDF) | Route Handler | `GET /api/portfolios/[id]/backtest` |
+| 10 | PATCH | `/api/portfolio-service/universes/{id}` | Path: `id`. Body: `{ name }` | `Universe \| null` | Server Action | `/portfolios/[id]/universe` |
+| 11 | POST | `/api/portfolio-service/universe-securities` | Body: `{ universeId, securityId }` | `UniverseSecurity \| null` | Server Action | `/portfolios/[id]/universe` |
+| 12 | DELETE | `/api/portfolio-service/universe-securities/{id}` | Path: `id` | `null` (204) | Server Action | `/portfolios/[id]/universe` |
+| 13 | PATCH | `/api/portfolio-service/strategies/{id}` | Path: `id`. Body: `{ name?, strategyMetrics?: { metricId, weight }[] }` | `Strategy \| null` | Server Action | `/portfolios/[id]/strategy`, `/portfolios/[id]/universe` |
+| 14 | POST | `/api/portfolio-service/back-tests` | Body: `{ portfolioId, rebalanceInterval, noOfHoldings, buffer, startDate, endDate }` | `BackTest \| null` | RSC | `/portfolios/[id]/backtest` |
+| 15 | POST | `/api/portfolio-service/back-tests/pdf` | Body: `{ portfolioId, rebalanceInterval, noOfHoldings, buffer, startDate, endDate }` | `ArrayBuffer \| null` (binary PDF) | Route Handler | `GET /api/portfolios/[id]/backtest` |
 
 ## Types
 
@@ -28,8 +26,6 @@ Portfolios, holdings, universes, strategies, and backtests.
 type Portfolio = {
   id: number;
   userId: number;
-  universeId: number;
-  strategyId: number;
   name: string;
   rebalanceInterval: number;
   noOfHoldings: number;
@@ -41,14 +37,12 @@ type Portfolio = {
   profitLoss: string;
   createdAt: string;
   updatedAt: string;
-  universe: { name: string; noOfSecurities: number };
-  strategy: { name: string; metrics: StrategyMetric[] };
+  universe: { id: number; name: string; noOfSecurities: number };
+  strategy: { id: number; name: string; metrics: StrategyMetric[] };
   portfolioSecurities: PortfolioSecurity[];
 };
 
 type PortfolioUniverse = {
-  universeId: number;
-  strategyId: number;
   userId: number;
   name: string;
   createdAt: string;
@@ -85,7 +79,7 @@ type PortfolioSecurity = {
 
 type Universe = {
   id: number;
-  userId: number;
+  portfolioId: number;
   name: string;
   createdAt: string;
   updatedAt: string;
@@ -112,7 +106,7 @@ type UniverseSecurity = {
 
 type Strategy = {
   id: number;
-  userId: number;
+  portfolioId: number;
   name: string;
   createdAt: string;
   updatedAt: string;

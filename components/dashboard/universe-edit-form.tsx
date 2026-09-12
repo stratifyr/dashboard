@@ -31,7 +31,7 @@ export function UniverseEditForm({
   const schema = UniverseUpdateSchema;
   const editUniverseAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      editUniverse(prevState, formData, portfolio.universeId),
+      editUniverse(prevState, formData, portfolio.universe.id),
     [portfolio],
   );
   const [formState, formAction, isPending] = useActionState(

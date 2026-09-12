@@ -1,6 +1,4 @@
 export type PortfolioUniverse = {
-  universeId: number;
-  strategyId: number;
   userId: number;
   name: string;
   createdAt: string;

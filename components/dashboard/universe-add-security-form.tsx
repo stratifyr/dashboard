@@ -24,7 +24,7 @@ export function UniverseAddSecurityForm({
       createUniverseSecurity(
         prevState,
         formData,
-        portfolio.universeId,
+        portfolio.universe.id,
         security.id,
       ),
     [portfolio, security],

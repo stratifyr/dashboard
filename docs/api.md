@@ -16,6 +16,6 @@ All backend calls go through `lib/api/*` via `serverFetch`, which attaches a JWT
 | Service | Endpoints | Description |
 |---------|-----------|-------------|
 | [account-service](./api/account-service.md) | 13 | Authentication, profiles, subscriptions, payments, broker connections |
-| [portfolio-service](./api/portfolio-service.md) | 19 | Portfolios, holdings, universes, strategies, backtests |
+| [portfolio-service](./api/portfolio-service.md) | 15 | Portfolios, holdings, universes, strategies, backtests |
 | [security-service](./api/security-service.md) | 2 | Securities and technical metrics data |
 | [bff-routes](./api/bff-routes.md) | 5 | Unauthenticated proxy routes for client-side use |

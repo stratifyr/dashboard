@@ -49,8 +49,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   }
 
   const payload: BackTestCreate = {
-    universeId: portfolio?.universeId,
-    strategyId: portfolio?.strategyId,
+    portfolioId: portfolio?.id,
     rebalanceInterval: portfolio?.rebalanceInterval,
     noOfHoldings: portfolio?.noOfHoldings,
     buffer: portfolio?.rebalanceInterval > 5 ? 0 : portfolio?.noOfHoldings,

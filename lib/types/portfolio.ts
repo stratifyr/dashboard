@@ -5,8 +5,6 @@ import { StrategyMetric } from "@/lib/types/strategy";
 export type Portfolio = {
   id: number;
   userId: number;
-  universeId: number;
-  strategyId: number;
   name: string;
   rebalanceInterval: number;
   noOfHoldings: number;
@@ -19,10 +17,12 @@ export type Portfolio = {
   createdAt: string;
   updatedAt: string;
   universe: {
+    id: number;
     name: string;
     noOfSecurities: number;
   };
   strategy: {
+    id: number;
     name: string;
     metrics: StrategyMetric[];
   };
