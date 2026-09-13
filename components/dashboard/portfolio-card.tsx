@@ -133,7 +133,7 @@ function InfoBlock({ portfolio }: { portfolio: Portfolio }) {
             {portfolio.name}
           </h2>
           <Badge variant="outline" className="text-xs flex items-center gap-1">
-            <Box size={12} /> {portfolio.noOfHoldings} Stocks
+            <Box size={12} /> {portfolio.strategy?.noOfHoldings} Stocks
           </Badge>
         </div>
         <div className="text-xs text-muted-foreground flex flex-row gap-5">

@@ -40,7 +40,7 @@ export function SecurityBlock({
           {portfolio && zRank && (
             <RankBadge
               rank={zRank}
-              noOfHoldings={portfolio.noOfHoldings}
+              noOfHoldings={portfolio.strategy?.noOfHoldings}
               universeLength={portfolio.universe.noOfSecurities}
             />
           )}

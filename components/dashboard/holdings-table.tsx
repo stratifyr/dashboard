@@ -77,7 +77,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               className={`
                 rounded-full w-[30px] font-semibold
               ${
-                row.original.zRank <= portfolio.noOfHoldings
+                row.original.zRank <= (portfolio.strategy?.noOfHoldings ?? 0)
                   ? "bg-green-50 text-profit"
                   : row.original.zRank <=
                       Math.floor(portfolio.universe.noOfSecurities / 5)
@@ -124,7 +124,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               <div className="flex flex-row gap-2 items-center text-left">
                 <RankBadge
                   rank={row.original.zRank}
-                  noOfHoldings={portfolio.noOfHoldings}
+                  noOfHoldings={portfolio.strategy?.noOfHoldings}
                   universeLength={portfolio.universe.noOfSecurities}
                 />
                 <Label>{row.original.symbol}</Label>
@@ -489,7 +489,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
           row.original.suggestions &&
           row.original.suggestions.some((s) => s.type === "REPLACE");
         const mustReplace =
-          row.original.zRank > Math.floor(portfolio.noOfHoldings * 2);
+          row.original.zRank > Math.floor((portfolio.strategy?.noOfHoldings ?? 0) * 2);
 
         return (
           <div>

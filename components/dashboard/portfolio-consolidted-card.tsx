@@ -34,7 +34,7 @@ export default function PortfoliosConsolidatedCard({
 }
 
 function InfoBlock({ portfolios }: { portfolios: Portfolio[] }) {
-  const totalHoldings = portfolios.reduce((sum, p) => sum + p.noOfHoldings, 0);
+  const totalHoldings = portfolios.reduce((sum, p) => sum + (p.strategy?.noOfHoldings ?? 0), 0);
 
   return (
     <>

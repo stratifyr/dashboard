@@ -64,7 +64,7 @@ export default function PortfolioBackTestCard({
                       Portfolio Size
                     </span>
                     <span className="text-right tabular-nums">
-                      {portfolio.noOfHoldings} (Equal Weight)
+                      {portfolio.strategy?.noOfHoldings} (Equal Weight)
                     </span>
                   </div>
                   <div className="grid grid-cols-[1fr_auto] gap-2">
@@ -72,7 +72,7 @@ export default function PortfolioBackTestCard({
                       Rebalance Strategy
                     </span>
                     <span className="text-right tabular-nums">
-                      Weekly (1-{portfolio.noOfHoldings * 2} Ranks)
+                      Weekly (1-{(portfolio.strategy?.noOfHoldings ?? 0) * 2} Ranks)
                     </span>
                   </div>
 

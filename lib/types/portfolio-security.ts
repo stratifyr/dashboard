@@ -12,7 +12,6 @@ export type PortfolioSecurity = {
   averagePrice: string;
   ltp: string;
   previousClose: string;
-  fixedAllocation: string;
   idealAllocation: string;
   currentAllocation: string;
   invested: string;
@@ -51,7 +50,6 @@ export type PortfolioSecurityCreate = {
 };
 
 export type PortfolioSecurityUpdate = {
-  fixedAllocation?: number;
   quantity?: number;
   averagePrice?: number;
   buyQty?: number;

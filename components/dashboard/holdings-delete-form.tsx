@@ -50,9 +50,9 @@ export function HoldingsDeleteForm({
         averagePrice={Number(security.averagePrice)}
       />
       <p className="text-sm text-gray-600">
-        Your portfolio is structured to maintain {portfolio.noOfHoldings}{" "}
-        holdings. Deleting this holding may impact the alignment with your
-        investment strategy.
+        Your portfolio is structured to maintain{" "}
+        {portfolio.strategy?.noOfHoldings} holdings. Deleting this holding may
+        impact the alignment with your investment strategy.
       </p>
 
       {formState?.message && (

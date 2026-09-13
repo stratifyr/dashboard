@@ -6,10 +6,6 @@ export type Portfolio = {
   id: number;
   userId: number;
   name: string;
-  rebalanceInterval: number;
-  noOfHoldings: number;
-  initialInvestment: string;
-  cashFlows: string;
   cashBalance: string;
   holdingsInvestedAmount: string;
   holdingsMarketValue: string;
@@ -24,6 +20,8 @@ export type Portfolio = {
   strategy: {
     id: number;
     name: string;
+    rebalanceInterval: number;
+    noOfHoldings: number;
     metrics: StrategyMetric[];
   };
   portfolioSecurities: PortfolioSecurity[];
@@ -34,7 +32,7 @@ export type PortfolioCreate = {
   indexId: number;
   rebalanceInterval: number;
   noOfHoldings: number;
-  initialInvestment: number;
+  cashBalance: number;
 };
 
 export const PortfolioCreateSchema = z.object({
@@ -48,14 +46,13 @@ export const PortfolioCreateSchema = z.object({
     .number()
     .min(1, { message: "Portfolio should have at least one stock." })
     .max(500, { message: "Portfolio should not have more than 500 stocks." }),
-  initialInvestment: z
+  cashBalance: z
     .number()
-    .positive({ message: "Initial investment must be a positive number." }),
+    .nonnegative({ message: "Cash balance must be a non-negative number." }),
 });
 
 export type PortfolioUpdate = {
   name?: string;
-  rebalanceInterval?: number;
   cashBalance?: number;
   addFunds?: number;
   withdrawFunds?: number;
@@ -66,11 +63,6 @@ export const PortfolioUpdateSchema = (cashBalance: number) =>
     name: z
       .string()
       .min(3, { message: "Name must be at least 3 characters." })
-      .optional(),
-    rebalanceInterval: z
-      .number()
-      .min(2, { message: "Must be greater than 1 (T+1 settlement)." })
-      .max(365, { message: "Choose a value less than 365." })
       .optional(),
     cashBalance: z
       .number()

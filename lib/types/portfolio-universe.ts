@@ -9,7 +9,6 @@ export type PortfolioUniverse = {
 export type UniverseSecurity = {
   id: number;
   securityId: number;
-  status: string;
   isin: string;
   symbol: string;
   industry: string;
