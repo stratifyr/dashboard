@@ -192,7 +192,8 @@ export function UniverseTable({
               className={`
                     rounded-full w-[30px] font-semibold
                       ${
-                        row.original.zRank <= (portfolio.strategy?.noOfHoldings ?? 0)
+                        row.original.zRank <=
+                        (portfolio.strategy?.noOfHoldings ?? 0)
                           ? "bg-green-50 text-profit"
                           : row.original.zRank <=
                               Math.floor(portfolio.universe.noOfSecurities / 5)

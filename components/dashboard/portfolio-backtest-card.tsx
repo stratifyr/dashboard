@@ -72,7 +72,8 @@ export default function PortfolioBackTestCard({
                       Rebalance Strategy
                     </span>
                     <span className="text-right tabular-nums">
-                      Weekly (1-{(portfolio.strategy?.noOfHoldings ?? 0) * 2} Ranks)
+                      Weekly (1-{(portfolio.strategy?.noOfHoldings ?? 0) * 2}{" "}
+                      Ranks)
                     </span>
                   </div>
 
