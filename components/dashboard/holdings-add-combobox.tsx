@@ -42,7 +42,7 @@ export function HoldingsAddCombobox({
   const [addHoldingDialogOpen, setAddHoldingDialogOpen] = useState(false);
   const [selectedSecurity, setSelectedSecurity] = useState(securities[0]);
   const shouldBuy =
-    portfolio.portfolioSecurities.length < portfolio.noOfHoldings &&
+    portfolio.portfolioSecurities.length < (portfolio.strategy?.noOfHoldings ?? 0) &&
     securities.length > 0;
 
   return (

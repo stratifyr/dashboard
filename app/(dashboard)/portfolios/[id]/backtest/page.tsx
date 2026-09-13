@@ -50,9 +50,10 @@ export default async function Page({ params, searchParams }: PageProps) {
 
   const payload: BackTestCreate = {
     portfolioId: portfolio?.id,
-    rebalanceInterval: portfolio?.rebalanceInterval,
-    noOfHoldings: portfolio?.noOfHoldings,
-    buffer: portfolio?.rebalanceInterval > 5 ? 0 : portfolio?.noOfHoldings,
+    buffer:
+      (portfolio?.strategy?.rebalanceInterval ?? 0) > 5
+        ? 0
+        : (portfolio?.strategy?.noOfHoldings ?? 0),
     startDate: formatDate(startDate),
     endDate: formatDate(endDate),
   };

@@ -32,8 +32,6 @@ export type SnapShot = {
 
 export type BackTestCreate = {
   portfolioId: number;
-  rebalanceInterval: number;
-  noOfHoldings: number;
   buffer: number;
   startDate: string;
   endDate: string;

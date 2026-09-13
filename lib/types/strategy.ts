@@ -4,6 +4,8 @@ export type Strategy = {
   id: number;
   portfolioId: number;
   name: string;
+  rebalanceInterval: number;
+  noOfHoldings: number;
   createdAt: string;
   updatedAt: string;
 

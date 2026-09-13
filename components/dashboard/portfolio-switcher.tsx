@@ -150,13 +150,13 @@ export function PortfolioSwitcher({
                   {activePortfolio ? (
                     <Badge variant="outline" className="px-1 py-0 text-xs">
                       <Box size={6} />{" "}
-                      {activePortfolio ? activePortfolio.noOfHoldings : 0}
+                      {activePortfolio ? activePortfolio.strategy?.noOfHoldings ?? 0 : 0}
                     </Badge>
                   ) : (
                     portfolios.length > 0 && (
                       <Badge variant="outline" className="px-1 py-0 text-xs">
                         <Box size={6} />{" "}
-                        {portfolios.reduce((sum, p) => sum + p.noOfHoldings, 0)}
+                        {portfolios.reduce((sum, p) => sum + (p.strategy?.noOfHoldings ?? 0), 0)}
                       </Badge>
                     )
                   )}

@@ -46,7 +46,7 @@ export function PortfolioForm({ indices, onSuccess }: PortfolioFormProps) {
       indexId: indices[0].id,
       rebalanceInterval: 5,
       noOfHoldings: 20,
-      initialInvestment: 500000,
+      cashBalance: 500000,
     },
   });
 
@@ -125,7 +125,7 @@ export function PortfolioForm({ indices, onSuccess }: PortfolioFormProps) {
         />
         <FormField
           control={form.control}
-          name="initialInvestment"
+          name="cashBalance"
           render={({ field }) => (
             <FormItem className="p-0 m-0">
               {/*<FormLabel>Investment (₹)</FormLabel>*/}
