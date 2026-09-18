@@ -87,11 +87,8 @@ export function NavPortfolio({
             : item.consolidatedPath || null;
           const isActive = pathName === target;
           const showTreemap =
-            portfolios.reduce(
-              (sum, portfolio) =>
-                sum + parseFloat(portfolio.holdingsInvestedAmount || "0"),
-              0,
-            ) > 0;
+            portfolios.reduce((sum, portfolio) => sum + portfolio.invested, 0) >
+            0;
           const showHoldings = portfolios.length > 0;
 
           return (

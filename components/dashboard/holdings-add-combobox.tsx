@@ -21,7 +21,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { SecurityBlock } from "@/components/dashboard/security-block";
 import { HoldingsAddForm } from "@/components/dashboard/holdings-add-form";
 import { Portfolio } from "@/lib/types/portfolio";
-import { UniverseSecurity } from "@/lib/types/portfolio-universe";
+import { UniverseSecurity } from "@/lib/types/universe-security";
 
 type HoldingsAddComboboxProps = {
   portfolio: Portfolio;
@@ -32,9 +32,7 @@ export function HoldingsAddCombobox({
   portfolio,
   universe,
 }: HoldingsAddComboboxProps) {
-  const holdingSecurityIds = portfolio.portfolioSecurities.map(
-    (s) => s.securityId,
-  );
+  const holdingSecurityIds = portfolio.holdings.map((s) => s.securityId);
   const securities = universe.filter(
     (u) => !holdingSecurityIds.includes(u.securityId),
   );
@@ -42,8 +40,8 @@ export function HoldingsAddCombobox({
   const [addHoldingDialogOpen, setAddHoldingDialogOpen] = useState(false);
   const [selectedSecurity, setSelectedSecurity] = useState(securities[0]);
   const shouldBuy =
-    portfolio.portfolioSecurities.length <
-      (portfolio.strategy?.noOfHoldings ?? 0) && securities.length > 0;
+    portfolio.holdings.length < (portfolio.strategy?.noOfHoldings ?? 0) &&
+    securities.length > 0;
 
   return (
     <>
@@ -79,7 +77,8 @@ export function HoldingsAddCombobox({
                     }}
                   >
                     <SecurityBlock
-                      portfolio={portfolio}
+                      noOfHoldings={portfolio.strategy?.noOfHoldings}
+                      universeSize={portfolio.universe.size}
                       zRank={security.zRank}
                       symbol={security.symbol}
                       name={security.name}

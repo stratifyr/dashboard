@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 
-import { getPortfolioByID } from "@/lib/api/portfolio";
-import { getPortfolioUniverse } from "@/lib/api/portfolio-universe";
 import { UniverseTable } from "@/components/dashboard/universe-table";
 import UniverseCard from "@/components/dashboard/universe-card";
 import { getSecurities } from "@/lib/api/security";
 import { getMetrics } from "@/lib/api/metric";
+import { getStrategyByPortfolioID } from "@/lib/api/strategy";
+import { getUniverseByPortfolioID } from "@/lib/api/universe";
 
 export default async function Page({
   params,
@@ -14,18 +14,16 @@ export default async function Page({
 }) {
   const { id } = await params;
 
-  const [portfolio, portfolioUniverse, metrics, securities] = await Promise.all(
-    [
-      getPortfolioByID(Number(id)),
-      getPortfolioUniverse(Number(id)),
-      getMetrics(),
-      getSecurities(),
-    ],
-  );
+  const [universe, strategy, metrics, securities] = await Promise.all([
+    getUniverseByPortfolioID(Number(id)),
+    getStrategyByPortfolioID(Number(id)),
+    getMetrics(),
+    getSecurities(),
+  ]);
 
   if (
-    portfolio == null ||
-    portfolioUniverse == null ||
+    universe == null ||
+    strategy == null ||
     metrics == null ||
     securities == null
   ) {
@@ -34,14 +32,10 @@ export default async function Page({
 
   return (
     <div className="h-full px-4 flex flex-col gap-2 h-full">
-      <UniverseCard
-        portfolio={portfolio}
-        universe={portfolioUniverse}
-        metrics={metrics}
-      />
+      <UniverseCard universe={universe} strategy={strategy} metrics={metrics} />
       <UniverseTable
-        portfolio={portfolio}
-        universe={portfolioUniverse}
+        universe={universe}
+        strategy={strategy}
         securities={securities}
       />
     </div>

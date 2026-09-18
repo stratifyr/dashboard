@@ -22,7 +22,7 @@ export default async function Page({
   return (
     <div className="h-full px-4 flex flex-col gap-2 pb-4 md:pb-2">
       <PortfolioCard portfolio={portfolio} />
-      <HoldingsTreeMap securities={portfolio.portfolioSecurities} />
+      <HoldingsTreeMap securities={portfolio.holdings} />
     </div>
   );
 }

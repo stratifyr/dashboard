@@ -51,19 +51,19 @@ import { HoldingsReplaceForm } from "@/components/dashboard/holdings-replace-for
 import { DataTable } from "@/components/DataTable";
 import { cn } from "@/lib/utils";
 import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
-import { PortfolioSecurity } from "@/lib/types/portfolio-security";
-import { PortfolioUniverse } from "@/lib/types/portfolio-universe";
+import { PortfolioHolding } from "@/lib/types/portfolio";
 import { Portfolio } from "@/lib/types/portfolio";
 import { RankBadge } from "@/components/dashboard/rank-badge";
+import { Universe } from "@/lib/types/universe";
 
 type HoldingsTableProps = {
   portfolio: Portfolio;
-  universe: PortfolioUniverse;
+  universe: Universe;
 };
 
 export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
   const [showDetails, setShowDetails] = useState(true);
-  const columns: ColumnDef<PortfolioSecurity>[] = [
+  const columns: ColumnDef<PortfolioHolding>[] = [
     {
       accessorKey: "Rank",
       header: () => (
@@ -80,7 +80,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 row.original.zRank <= (portfolio.strategy?.noOfHoldings ?? 0)
                   ? "bg-green-50 text-profit"
                   : row.original.zRank <=
-                      Math.floor(portfolio.universe.noOfSecurities / 5)
+                      Math.floor(portfolio.universe.size / 5)
                     ? "bg-yellow-50 text-yellow-700"
                     : "bg-red-50 text-loss"
               }`}
@@ -125,7 +125,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 <RankBadge
                   rank={row.original.zRank}
                   noOfHoldings={portfolio.strategy?.noOfHoldings}
-                  universeLength={portfolio.universe.noOfSecurities}
+                  universeLength={portfolio.universe.size}
                 />
                 <Label>{row.original.symbol}</Label>
               </div>
@@ -234,10 +234,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       cell: ({ row }) => {
-        const invested = parseFloat(row.original.invested);
-        const totalInvestment =
-          parseFloat(portfolio.holdingsInvestedAmount) +
-          parseFloat(portfolio.cashBalance);
+        const invested = row.original.invested;
+        const totalInvestment = portfolio.invested + portfolio.cashBalance;
 
         const formattedValue = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -257,8 +255,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       sortingFn: (rowA, rowB) => {
-        const valueA = parseFloat(rowA.original.invested);
-        const valueB = parseFloat(rowB.original.invested);
+        const valueA = rowA.original.invested;
+        const valueB = rowB.original.invested;
         return valueA - valueB;
       },
       enableSorting: true,
@@ -268,9 +266,9 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       accessorKey: "value",
       header: () => <span className="pl-15">Value</span>,
       cell: ({ row }) => {
-        const invested = parseFloat(row.original.invested);
-        const value = parseFloat(row.original.marketValue);
-        const percent = parseFloat(row.original.currentAllocation);
+        const invested = row.original.invested;
+        const value = row.original.marketValue;
+        const percent = row.original.currentAllocation;
 
         const formattedInvested = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -305,8 +303,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       sortingFn: (rowA, rowB) => {
-        const valueA = parseFloat(rowA.original.marketValue);
-        const valueB = parseFloat(rowB.original.marketValue);
+        const valueA = rowA.original.marketValue;
+        const valueB = rowB.original.marketValue;
         return valueA - valueB;
       },
       enableSorting: true,
@@ -315,8 +313,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       accessorKey: "P&L",
       header: () => <span className="pl-15">P&L</span>,
       cell: ({ row }) => {
-        const ltp = parseFloat(row.original.ltp);
-        const prevClose = parseFloat(row.original.previousClose);
+        const ltp = row.original.ltp;
+        const prevClose = row.original.previousClose;
 
         const formattedLTP = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -331,8 +329,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
             ? `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%`
             : "N/A";
 
-        const pl = parseFloat(row.original.profitLoss);
-        const invested = parseFloat(row.original.invested);
+        const pl = row.original.pl;
+        const invested = row.original.invested;
 
         const formattedPL = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -407,8 +405,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       sortingFn: (rowA, rowB) => {
-        const valueA = parseFloat(rowA.original.profitLoss);
-        const valueB = parseFloat(rowB.original.profitLoss);
+        const valueA = rowA.original.pl;
+        const valueB = rowB.original.pl;
         return valueA - valueB;
       },
       enableSorting: true,
@@ -429,8 +427,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       cell: ({ row }) => {
-        const ltp = parseFloat(row.original.ltp);
-        const prevClose = parseFloat(row.original.previousClose);
+        const ltp = row.original.ltp;
+        const prevClose = row.original.previousClose;
 
         const formattedPrice = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -460,10 +458,10 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       sortingFn: (rowA, rowB) => {
-        const ltpA = parseFloat(rowA.original.ltp);
-        const prevCloseA = parseFloat(rowA.original.previousClose);
-        const ltpB = parseFloat(rowB.original.ltp);
-        const prevCloseB = parseFloat(rowB.original.previousClose);
+        const ltpA = rowA.original.ltp;
+        const prevCloseA = rowA.original.previousClose;
+        const ltpB = rowB.original.ltp;
+        const prevCloseB = rowB.original.previousClose;
 
         const percentChangeA =
           prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100 : 0;
@@ -480,7 +478,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       cell: ({ row }) => {
         const canAddUnits =
           Number(row.original.ltp) <= Number(portfolio.cashBalance);
-        const canSellUnits = row.original.quantity > 0;
+        const canSellUnits = (row.original.quantity ?? 0) > 0;
         const canDeleteHolding = row.original.quantity == 0;
         const hasBuySuggestion =
           row.original.suggestions &&
@@ -601,10 +599,10 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
   const [deleteHoldingDialogOpen, setDeleteHoldingDialogOpen] = useState(false);
   const [editHoldingDialogOpen, setEditHoldingDialogOpen] = useState(false);
   const [selectedPortfolioSecurity, setSelectedPortfolioSecurity] =
-    useState<PortfolioSecurity>(portfolio.portfolioSecurities[0]);
+    useState<PortfolioHolding>(portfolio.holdings[0]);
 
   const table = useReactTable({
-    data: portfolio.portfolioSecurities,
+    data: portfolio.holdings,
     columns,
     state: {
       sorting,
@@ -613,7 +611,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       columnFilters,
       pagination,
     },
-    getRowId: (row) => row.id.toString(),
+    getRowId: (row) => row.universeSecurityId.toString(),
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
@@ -661,7 +659,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
             className="flex flex-col gap-4 h-full min-h-0"
           >
             <DataTable
-              data={portfolio.portfolioSecurities}
+              data={portfolio.holdings}
               table={table}
               columns={columns}
               skipPagination={true}

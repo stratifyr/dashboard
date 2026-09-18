@@ -13,7 +13,7 @@ export default async function Page() {
     return;
   }
 
-  const aggregatedSecurities = portfolios.flatMap((p) => p.portfolioSecurities);
+  const aggregatedSecurities = portfolios.flatMap((p) => p.holdings);
 
   return (
     <div className="h-full px-4 flex flex-col gap-2 pb-4 md:pb-2">

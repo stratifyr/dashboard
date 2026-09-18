@@ -5,11 +5,11 @@ import React from "react";
 import { AllocationPieChart } from "@/components/dashboard/allocation-pie-chart";
 
 import { groupByIndustry } from "@/lib/utils";
-import { PortfolioSecurity } from "@/lib/types/portfolio-security";
+import { PortfolioHolding } from "@/lib/types/portfolio";
 
 type HoldingsIndustryAllocationProps = {
   className?: string;
-  securities: PortfolioSecurity[];
+  securities: PortfolioHolding[];
 };
 
 export default function HoldingsIndustryAllocation({

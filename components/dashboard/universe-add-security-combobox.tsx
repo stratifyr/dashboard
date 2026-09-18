@@ -19,22 +19,21 @@ import {
 } from "@/components/ui/command";
 import { SecurityBlock } from "@/components/dashboard/security-block";
 import { UniverseAddSecurityForm } from "@/components/dashboard/universe-add-security-form";
-import { Portfolio } from "@/lib/types/portfolio";
-import { UniverseSecurity } from "@/lib/types/portfolio-universe";
 import { Security } from "@/lib/types/security";
+import { Universe } from "@/lib/types/universe";
 
 type UniverseAddSecurityComboboxProps = {
-  portfolio: Portfolio;
-  universeSecurities: UniverseSecurity[];
+  universe: Universe;
   allSecurities: Security[];
 };
 
 export function UniverseAddSecurityCombobox({
-  portfolio,
-  universeSecurities,
+  universe,
   allSecurities,
 }: UniverseAddSecurityComboboxProps) {
-  const universeSecurityIds = universeSecurities.map((s) => s.securityId);
+  const universeSecurityIds = universe.universeSecurities.map(
+    (s) => s.securityId,
+  );
   const securities = allSecurities.filter(
     (s) => !universeSecurityIds.includes(s.id),
   );
@@ -94,7 +93,7 @@ export function UniverseAddSecurityCombobox({
             <DialogTitle>Add Holding</DialogTitle>
           </VisuallyHidden>
           <UniverseAddSecurityForm
-            portfolio={portfolio}
+            universe={universe}
             security={selectedSecurity}
             onSuccess={() => {
               setAddHoldingDialogOpen(false);

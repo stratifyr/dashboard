@@ -48,24 +48,23 @@ import { TableColumnSort } from "@/components/TableColumnSort";
 import { DataTable } from "@/components/DataTable";
 import { UniverseSecurityDeleteForm } from "@/components/dashboard/universe-delete-security-form";
 import { UniverseAddSecurityCombobox } from "@/components/dashboard/universe-add-security-combobox";
-import { Metric } from "@/lib/types/metric";
-import { Portfolio } from "@/lib/types/portfolio";
-import {
-  PortfolioUniverse,
-  UniverseSecurity,
-} from "@/lib/types/portfolio-universe";
+import { UniverseSecurity } from "@/lib/types/universe-security";
 import { Security } from "@/lib/types/security";
 import { RankBadge } from "@/components/dashboard/rank-badge";
 
+import { Metric } from "@/lib/types/metric";
+import { Strategy } from "@/lib/types/strategy";
+import { Universe } from "@/lib/types/universe";
+
 type UniverseTableProps = {
-  portfolio: Portfolio;
-  universe: PortfolioUniverse;
+  universe: Universe;
+  strategy: Strategy;
   securities: Security[];
 };
 
 export function UniverseTable({
-  portfolio,
   universe,
+  strategy,
   securities,
 }: UniverseTableProps) {
   const [showDetails, setShowDetails] = useState(true);
@@ -102,11 +101,11 @@ export function UniverseTable({
         );
       },
       cell: ({ row }) => {
-        if (!row.original.marketData) {
+        if (!row.original.metrics) {
           return <Label className="text-muted-foreground">-</Label>;
         }
 
-        const metricData = row.original.marketData.metrics.find(
+        const metricData = row.original.metrics.find(
           (m) => m.name === metric.name,
         );
 
@@ -140,8 +139,11 @@ export function UniverseTable({
           }
         } else if (type === "VMA") {
           formattedValue = formatVolume(numValue);
+          const volumeMetric = row.original.metrics?.find(
+            (m) => m.type === "VOLUME",
+          );
           colorClass =
-            Number(row.original.marketData.volume) > numValue
+            volumeMetric && Number(volumeMetric.value) > numValue
               ? "text-profit"
               : "text-loss";
         } else {
@@ -165,11 +167,11 @@ export function UniverseTable({
       },
       sortingFn: (rowA, rowB) => {
         const metricA =
-          rowA.original.marketData &&
-          rowA.original.marketData.metrics.find((m) => m.name === metric.name);
+          rowA.original.metrics &&
+          rowA.original.metrics.find((m) => m.name === metric.name);
         const metricB =
-          rowB.original.marketData &&
-          rowB.original.marketData.metrics.find((m) => m.name === metric.name);
+          rowB.original.metrics &&
+          rowB.original.metrics.find((m) => m.name === metric.name);
 
         return (
           Number(metricA?.zNormalizedValue) - Number(metricB?.zNormalizedValue)
@@ -192,11 +194,10 @@ export function UniverseTable({
               className={`
                     rounded-full w-[30px] font-semibold
                       ${
-                        row.original.zRank <=
-                        (portfolio.strategy?.noOfHoldings ?? 0)
+                        row.original.zRank <= strategy.noOfHoldings
                           ? "bg-green-50 text-profit"
                           : row.original.zRank <=
-                              Math.floor(portfolio.universe.noOfSecurities / 5)
+                              Math.floor(universe.universeSecurities.length / 5)
                             ? "bg-yellow-50 text-yellow-700"
                             : "bg-red-50 text-loss"
                       }`}
@@ -221,8 +222,8 @@ export function UniverseTable({
       accessorKey: "symbol",
       header: () => <span className="pl-15">Name</span>,
       cell: ({ row }) => {
-        const portfolioSecurity = portfolio.portfolioSecurities.find(
-          (s) => s.securityId == row.original.securityId,
+        const portfolioSecurity = universe.universeSecurities.find(
+          (s) => s.securityId == row.original.securityId && s.quantity != null,
         );
 
         if (portfolioSecurity) {
@@ -248,8 +249,8 @@ export function UniverseTable({
                 <div className="flex flex-row gap-2 items-center text-left">
                   <RankBadge
                     rank={row.original.zRank}
-                    noOfHoldings={portfolio.strategy?.noOfHoldings}
-                    universeLength={portfolio.universe.noOfSecurities}
+                    noOfHoldings={strategy?.noOfHoldings}
+                    universeLength={universe.universeSecurities.length}
                   />
                   <Label>{row.original.symbol}</Label>
                 </div>
@@ -350,8 +351,8 @@ export function UniverseTable({
       accessorKey: "LTP",
       header: "LTP",
       cell: ({ row }) => {
-        const ltp = parseFloat(row.original.ltp);
-        const prevClose = parseFloat(row.original.previousClose);
+        const ltp = row.original.ltp;
+        const prevClose = row.original.previousClose;
 
         const formattedPrice = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -397,10 +398,10 @@ export function UniverseTable({
         );
       },
       sortingFn: (rowA, rowB) => {
-        const ltpA = parseFloat(rowA.original.ltp);
-        const prevCloseA = parseFloat(rowA.original.previousClose);
-        const ltpB = parseFloat(rowB.original.ltp);
-        const prevCloseB = parseFloat(rowB.original.previousClose);
+        const ltpA = rowA.original.ltp;
+        const prevCloseA = rowA.original.previousClose;
+        const ltpB = rowB.original.ltp;
+        const prevCloseB = rowB.original.previousClose;
 
         const percentChangeA =
           prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100 : 0;
@@ -412,7 +413,7 @@ export function UniverseTable({
       enableSorting: true,
       enableHiding: false,
     },
-    ...metricColumns(portfolio.strategy.metrics, showDetails),
+    ...metricColumns(strategy.strategyMetrics, showDetails),
   ];
 
   const [sorting, setSorting] = useState<SortingState>([
@@ -426,7 +427,7 @@ export function UniverseTable({
   });
   const hiddenColumns: VisibilityState = { Rank: false, industry: false };
   const [columnVisibility, setColumnVisibility] = useColumnVisibility(
-    `portfolios/${portfolio.id}/universe`,
+    `portfolios/${universe.portfolioId}/universe`,
     hiddenColumns,
   );
   const [deleteSecurityDialogOpen, setDeleteSecurityDialogOpen] =
@@ -472,8 +473,7 @@ export function UniverseTable({
             />
             <div className="flex flex-row gap-1">
               <UniverseAddSecurityCombobox
-                portfolio={portfolio}
-                universeSecurities={universe.universeSecurities}
+                universe={universe}
                 allSecurities={securities}
               />
               <TableColumnSort table={table} />
@@ -511,7 +511,8 @@ export function UniverseTable({
               </DialogHeader>
             </VisuallyHidden>
             <UniverseSecurityDeleteForm
-              portfolio={portfolio}
+              universe={universe}
+              strategy={strategy}
               security={selectedSecurity}
               onSuccess={() => setDeleteSecurityDialogOpen(false)}
             />

@@ -39,17 +39,16 @@ import {
 } from "@/components/ui/sheet";
 import { UpdateStrategyForm } from "@/components/dashboard/strategy-update-form";
 import { Metric } from "@/lib/types/metric";
-import { Portfolio } from "@/lib/types/portfolio";
-import { StrategyMetric } from "@/lib/types/strategy";
+import { Strategy, StrategyMetric } from "@/lib/types/strategy";
 import { cn } from "@/lib/utils";
 
 type PortfolioMetricsTableProps = {
-  portfolio: Portfolio;
+  strategy: Strategy;
   metrics: Metric[];
 };
 
 export function PortfolioMetricsTable({
-  portfolio,
+  strategy,
   metrics,
 }: PortfolioMetricsTableProps) {
   const columns: ColumnDef<StrategyMetric>[] = [
@@ -289,7 +288,7 @@ export function PortfolioMetricsTable({
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [pagination, setPagination] = useState({
     pageIndex: 0,
-    pageSize: portfolio.strategy.metrics.length,
+    pageSize: strategy.strategyMetrics.length,
   });
   const hiddenColumns: VisibilityState = {};
   const [columnVisibility, setColumnVisibility] = useColumnVisibility(
@@ -298,7 +297,7 @@ export function PortfolioMetricsTable({
   );
   const [sheetOpen, setSheetOpen] = useState(false);
   const table = useReactTable({
-    data: portfolio.strategy.metrics,
+    data: strategy.strategyMetrics,
     columns,
     state: {
       sorting,
@@ -339,7 +338,7 @@ export function PortfolioMetricsTable({
                   <Button
                     variant="outline"
                     className={cn(
-                      portfolio.strategy.name == "Random Strategy" &&
+                      strategy.name == "Random Strategy" &&
                         "animate-pulse border text-loss",
                     )}
                   >
@@ -353,7 +352,7 @@ export function PortfolioMetricsTable({
                   </SheetHeader>
                   <div className="px-4 py-0">
                     <UpdateStrategyForm
-                      portfolio={portfolio}
+                      strategy={strategy}
                       metrics={metrics}
                       onSuccess={() => {
                         setSheetOpen(false);
@@ -370,7 +369,7 @@ export function PortfolioMetricsTable({
             className="flex flex-col gap-4 h-full min-h-0"
           >
             <DataTable
-              data={portfolio.strategy.metrics}
+              data={strategy.strategyMetrics}
               table={table}
               columns={columns}
               skipPagination={true}

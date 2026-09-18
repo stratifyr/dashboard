@@ -1,30 +1,64 @@
 import { z } from "zod";
-import { PortfolioSecurity } from "@/lib/types/portfolio-security";
-import { StrategyMetric } from "@/lib/types/strategy";
 
 export type Portfolio = {
   id: number;
   userId: number;
   name: string;
-  cashBalance: string;
-  holdingsInvestedAmount: string;
-  holdingsMarketValue: string;
-  profitLoss: string;
+  cashBalance: number;
+  invested: number;
+  marketValue: number;
+  pl: number;
   createdAt: string;
   updatedAt: string;
   universe: {
     id: number;
     name: string;
-    noOfSecurities: number;
+    size: number;
   };
   strategy: {
     id: number;
     name: string;
     rebalanceInterval: number;
     noOfHoldings: number;
-    metrics: StrategyMetric[];
   };
-  portfolioSecurities: PortfolioSecurity[];
+  holdings: PortfolioHolding[];
+};
+
+export type PortfolioHolding = {
+  universeSecurityId: number;
+  securityId: number;
+  symbol: string;
+  industry: string;
+  name: string;
+  image: string;
+  ltp: number;
+  previousClose: number;
+  zRank: number;
+  zScore: number;
+  quantity: number;
+  averagePrice: number;
+  idealAllocation: number;
+  currentAllocation: number;
+  invested: number;
+  marketValue: number;
+  pl: number;
+  metrics?: {
+    id: number;
+    metricId: number;
+    name: string;
+    type: string;
+    weight: number;
+    value: number;
+    normalizedValue: number;
+    zNormalizedValue: number;
+  }[];
+  suggestions?: {
+    type: "BUY" | "REPLACE";
+    securityId: number;
+    symbol: string;
+    quantity: number;
+    ltp: number;
+  }[];
 };
 
 export type PortfolioCreate = {

@@ -20,9 +20,7 @@ import {
 } from "@/components/ui/table";
 import { TablePagination } from "@/components/TablePagination";
 
-type BaseEntity = {
-  id: UniqueIdentifier;
-};
+type BaseEntity = Record<string, unknown>;
 
 type DataTableProps<TData extends BaseEntity> = {
   data: TData[];
@@ -32,14 +30,13 @@ type DataTableProps<TData extends BaseEntity> = {
 };
 
 export function DataTable<TData extends BaseEntity>({
-  data,
   table,
   columns,
   skipPagination,
 }: DataTableProps<TData>) {
   const dataIds = useMemo<UniqueIdentifier[]>(
-    () => data.map((item) => item.id ?? "unknown-id"),
-    [data],
+    () => table.getRowModel().rows.map((row) => row.id),
+    [table],
   );
 
   return (

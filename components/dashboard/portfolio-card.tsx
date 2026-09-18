@@ -218,7 +218,7 @@ function InvestmentBlock({ portfolio }: { portfolio: Portfolio }) {
   return (
     <StatBlock
       title="Investment"
-      value={`₹${asINR(Math.round(Number(portfolio.holdingsInvestedAmount)))}`}
+      value={`₹${asINR(Math.round(portfolio.invested))}`}
     />
   );
 }
@@ -227,22 +227,20 @@ function ValueBlock({ portfolio }: { portfolio: Portfolio }) {
   return (
     <StatBlock
       title="Present Value"
-      value={`₹${asINR(Math.round(Number(portfolio.holdingsMarketValue)))}`}
+      value={`₹${asINR(Math.round(portfolio.marketValue))}`}
     />
   );
 }
 
 function PLBlock({ portfolio }: { portfolio: Portfolio }) {
-  const profitLoss = Number(portfolio.profitLoss);
-  const totalInvested = Number(portfolio.holdingsInvestedAmount);
-  const plPercentage = totalInvested
-    ? Number(((profitLoss / totalInvested) * 100).toFixed(2))
+  const plPercentage = portfolio.invested
+    ? Number(((portfolio.pl / portfolio.invested) * 100).toFixed(2))
     : 0.0;
 
   return (
     <StatBlock
       title="P&L"
-      value={`₹${asINR(Math.round(Number(profitLoss)))}`}
+      value={`₹${asINR(Math.round(portfolio.pl))}`}
       percentage={plPercentage}
       color={plPercentage > 0 ? "green" : plPercentage < 0 ? "red" : "default"}
     />

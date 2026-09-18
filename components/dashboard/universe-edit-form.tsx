@@ -14,25 +14,24 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { UniverseUpdateSchema } from "@/lib/types/universe";
-import { Portfolio } from "@/lib/types/portfolio";
+import { Universe, UniverseUpdateSchema } from "@/lib/types/universe";
 import { FormState } from "@/lib/types/form-state";
 import { editUniverse } from "@/lib/actions/universe";
 
 type UniverseEditFormProps = {
-  portfolio: Portfolio;
+  universe: Universe;
   onSuccess?: () => void;
 };
 
 export function UniverseEditForm({
-  portfolio,
+  universe,
   onSuccess,
 }: UniverseEditFormProps) {
   const schema = UniverseUpdateSchema;
   const editUniverseAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      editUniverse(prevState, formData, portfolio.universe.id),
-    [portfolio],
+      editUniverse(prevState, formData, universe.id),
+    [universe],
   );
   const [formState, formAction, isPending] = useActionState(
     editUniverseAction,
@@ -42,7 +41,7 @@ export function UniverseEditForm({
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: portfolio.universe.name,
+      name: universe.name,
     },
     mode: "onChange",
   });

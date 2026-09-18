@@ -3,9 +3,9 @@ import { CircleCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SecurityBlock } from "@/components/dashboard/security-block";
-import { createPortfolioSecurity } from "@/lib/actions/portfolio-security";
+import { createUniverseSecurity } from "@/lib/actions/universe-security";
 import { Portfolio } from "@/lib/types/portfolio";
-import { UniverseSecurity } from "@/lib/types/portfolio-universe";
+import { UniverseSecurity } from "@/lib/types/universe-security";
 import { FormState } from "@/lib/types/form-state";
 
 type HoldingsAddFormProps = {
@@ -21,11 +21,13 @@ export function HoldingsAddForm({
 }: HoldingsAddFormProps) {
   const createHoldingAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      createPortfolioSecurity(
+      createUniverseSecurity(
         prevState,
         formData,
         portfolio.id,
         security.securityId,
+        0,
+        0,
       ),
     [portfolio, security],
   );
@@ -45,7 +47,8 @@ export function HoldingsAddForm({
   return (
     <form action={formAction} className="space-y-4">
       <SecurityBlock
-        portfolio={portfolio}
+        noOfHoldings={portfolio.strategy?.noOfHoldings}
+        universeSize={portfolio.universe.size}
         zRank={security.zRank}
         symbol={security.symbol}
         name={security.name}

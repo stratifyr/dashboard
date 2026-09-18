@@ -17,17 +17,14 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { sellPortfolioSecurity } from "@/lib/actions/portfolio-security";
-import { Portfolio } from "@/lib/types/portfolio";
-import {
-  PortfolioSecurity,
-  SellPortfolioSecuritySchema,
-} from "@/lib/types/portfolio-security";
+import { sellHolding } from "@/lib/actions/universe-security";
+import { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
+import { SellHoldingSchema } from "@/lib/types/universe-security";
 import { FormState } from "@/lib/types/form-state";
 
 type HoldingsExitFormProps = {
   portfolio: Portfolio;
-  portfolioSecurity: PortfolioSecurity;
+  portfolioSecurity: PortfolioHolding;
   onSuccess?: () => void;
 };
 
@@ -36,16 +33,16 @@ export function HoldingsExitForm({
   portfolioSecurity,
   onSuccess,
 }: HoldingsExitFormProps) {
-  const schema = SellPortfolioSecuritySchema(
+  const schema = SellHoldingSchema(
     Number(portfolioSecurity.previousClose),
     portfolioSecurity.quantity,
   );
-  const sellPortfolioSecurityAction = useCallback(
+  const sellHoldingAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      sellPortfolioSecurity(
+      sellHolding(
         prevState,
         formData,
-        portfolioSecurity.id,
+        portfolioSecurity.universeSecurityId,
         Number(portfolioSecurity.previousClose),
         portfolioSecurity.quantity,
         true,
@@ -53,7 +50,7 @@ export function HoldingsExitForm({
     [portfolioSecurity],
   );
   const [formState, formAction, isPending] = useActionState(
-    sellPortfolioSecurityAction,
+    sellHoldingAction,
     undefined,
   );
 
@@ -77,7 +74,8 @@ export function HoldingsExitForm({
   return (
     <Form {...form}>
       <SecurityBlock
-        portfolio={portfolio}
+        noOfHoldings={portfolio.strategy?.noOfHoldings}
+        universeSize={portfolio.universe.size}
         zRank={portfolioSecurity.zRank}
         symbol={portfolioSecurity.symbol}
         name={portfolioSecurity.name}

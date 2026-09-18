@@ -13,7 +13,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { PortfolioSecurity } from "@/lib/types/portfolio-security";
+import { PortfolioHolding } from "@/lib/types/portfolio";
 
 interface TreeMapNode {
   name: string;
@@ -34,7 +34,7 @@ type Industry = {
 };
 
 type HoldingsTreeMapProps = {
-  securities: PortfolioSecurity[];
+  securities: PortfolioHolding[];
 };
 
 export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
@@ -58,7 +58,7 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
 
     securities.forEach((s) => {
       const ltpPercent = calculateLtpPercent(s.ltp, s.previousClose);
-      const plPercent = calculatePlPercent(s.profitLoss || 0, s.invested || 1);
+      const plPercent = calculatePlPercent(s.pl || 0, s.invested || 1);
 
       maxLTP = Math.max(maxLTP, ltpPercent);
       minLTP = Math.min(minLTP, ltpPercent);

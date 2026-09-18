@@ -17,16 +17,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Portfolio } from "@/lib/types/portfolio";
-import {
-  PortfolioSecurity,
-  EditPortfolioSecuritySchema,
-} from "@/lib/types/portfolio-security";
+import { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
+import { EditUniverseSecuritySchema } from "@/lib/types/universe-security";
 import { FormState } from "@/lib/types/form-state";
-import { editPortfolioSecurity } from "@/lib/actions/portfolio-security";
+import { editUniverseSecurity } from "@/lib/actions/universe-security";
 
 type HoldingsEditFormProps = {
-  security: PortfolioSecurity;
+  security: PortfolioHolding;
   portfolio?: Portfolio;
   onSuccess?: () => void;
 };
@@ -36,14 +33,14 @@ export function HoldingsEditForm({
   portfolio,
   onSuccess,
 }: HoldingsEditFormProps) {
-  const schema = EditPortfolioSecuritySchema;
-  const editPortfolioSecurityAction = useCallback(
+  const schema = EditUniverseSecuritySchema;
+  const editHoldingAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      editPortfolioSecurity(prevState, formData, security.id),
+      editUniverseSecurity(prevState, formData, security.universeSecurityId),
     [security],
   );
   const [formState, formAction, isPending] = useActionState(
-    editPortfolioSecurityAction,
+    editHoldingAction,
     undefined,
   );
 
@@ -67,7 +64,8 @@ export function HoldingsEditForm({
   return (
     <Form {...form}>
       <SecurityBlock
-        portfolio={portfolio}
+        noOfHoldings={portfolio?.strategy?.noOfHoldings}
+        universeSize={portfolio?.universe.size}
         zRank={security.zRank}
         symbol={security.symbol}
         name={security.name}

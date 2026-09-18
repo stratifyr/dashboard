@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { getPortfolioByID } from "@/lib/api/portfolio";
 import { getMetrics } from "@/lib/api/metric";
+import { getStrategyByPortfolioID } from "@/lib/api/strategy";
 import StrategyCard from "@/components/dashboard/strategy-card";
 import { PortfolioMetricsTable } from "@/components/dashboard/strategy-metrics-table";
 
@@ -12,19 +12,19 @@ export default async function Page({
 }) {
   const { id } = await params;
 
-  const [portfolio, metrics] = await Promise.all([
-    getPortfolioByID(Number(id)),
+  const [strategy, metrics] = await Promise.all([
+    getStrategyByPortfolioID(Number(id)),
     getMetrics(),
   ]);
 
-  if (portfolio == null || metrics == null) {
+  if (strategy == null || metrics == null) {
     notFound();
   }
 
   return (
     <div className="h-full px-4 flex flex-col gap-2 h-full">
-      <StrategyCard portfolio={portfolio} />
-      <PortfolioMetricsTable portfolio={portfolio} metrics={metrics} />
+      <StrategyCard strategy={strategy} />
+      <PortfolioMetricsTable strategy={strategy} metrics={metrics} />
     </div>
   );
 }
