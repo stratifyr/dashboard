@@ -37,33 +37,36 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Metric } from "@/lib/types/metric";
-import { StrategyMetric, StrategyUpdateSchema } from "@/lib/types/strategy";
-import { Portfolio } from "@/lib/types/portfolio";
+import {
+  Strategy,
+  StrategyMetric,
+  StrategyUpdateSchema,
+} from "@/lib/types/strategy";
 import { FormState } from "@/lib/types/form-state";
 import { updateStrategy } from "@/lib/actions/strategy";
 
 type StrategyUpdateFormProps = {
-  portfolio: Portfolio;
+  strategy: Strategy;
   metrics: Metric[];
   onSuccess?: () => void;
 };
 
 export function UpdateStrategyForm({
-  portfolio,
+  strategy,
   metrics,
   onSuccess,
 }: StrategyUpdateFormProps) {
   const editStrategyAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      updateStrategy(prevState, formData, portfolio.strategy.id, portfolio.id),
-    [portfolio],
+      updateStrategy(prevState, formData, strategy.id, strategy.portfolioId),
+    [strategy],
   );
   const [formState, formAction, isPending] = useActionState(
     editStrategyAction,
     undefined,
   );
-  const [selectedMetrics, setSelectedMetrics] = useState(
-    portfolio.strategy.metrics,
+  const [selectedMetrics, setSelectedMetrics] = useState<StrategyMetric[]>(
+    strategy.strategyMetrics,
   );
   const [tempWeight, setTempWeight] = useState<string | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -77,10 +80,10 @@ export function UpdateStrategyForm({
   const form = useForm<z.infer<typeof StrategyUpdateSchema>>({
     resolver: zodResolver(StrategyUpdateSchema),
     defaultValues: {
-      name: portfolio.strategy.name,
+      name: strategy.name,
       strategyMetrics: selectedMetrics.map((m) => ({
         metricId: m.metricId,
-        weight: Number(m.weight),
+        weight: m.weight,
       })),
     },
     mode: "onChange",
@@ -123,7 +126,7 @@ export function UpdateStrategyForm({
       type: metric.type,
       period: metric.period,
       indicator: metric.indicator,
-      weight: "0",
+      weight: 0,
     };
 
     setSelectedMetrics((prev) => [...prev, newMetric]);

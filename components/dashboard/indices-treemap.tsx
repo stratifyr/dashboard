@@ -57,7 +57,7 @@ export default function IndicesTreeMap({
 
     return new Set(
       portfolios.flatMap((portfolio) =>
-        portfolio.portfolioSecurities.map((security) => security.symbol),
+        portfolio.holdings?.map((security) => security.symbol),
       ),
     );
   }, [portfolios]);

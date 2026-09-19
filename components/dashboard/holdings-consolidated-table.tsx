@@ -36,12 +36,12 @@ import { TableColumnSort } from "@/components/TableColumnSort";
 import { HoldingsEditForm } from "@/components/dashboard/holdings-edit-qty-form";
 import { DataTable } from "@/components/DataTable";
 import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
-import { PortfolioSecurity } from "@/lib/types/portfolio-security";
+import { PortfolioHolding } from "@/lib/types/portfolio";
 import { Portfolio } from "@/lib/types/portfolio";
 
 type HoldingsConsolidatedTableProps = {
   portfolios: Portfolio[];
-  securities: PortfolioSecurity[];
+  securities: PortfolioHolding[];
 };
 
 export function HoldingsConsolidatedTable({
@@ -49,7 +49,7 @@ export function HoldingsConsolidatedTable({
   securities,
 }: HoldingsConsolidatedTableProps) {
   const [showDetails, setShowDetails] = useState(true);
-  const columns: ColumnDef<PortfolioSecurity>[] = [
+  const columns: ColumnDef<PortfolioHolding>[] = [
     {
       accessorKey: "symbol",
       header: () => <span className="pl-15">Name</span>,
@@ -178,13 +178,13 @@ export function HoldingsConsolidatedTable({
         );
       },
       cell: ({ row }) => {
-        const invested = parseFloat(row.original.invested);
+        const invested = row.original.invested;
         const totalCashBalance = portfolios.reduce(
-          (sum, p) => sum + Number(p.cashBalance),
+          (sum, p) => sum + p.cashBalance,
           0,
         );
         const totalInvestedValue = portfolios.reduce(
-          (sum, p) => sum + Number(p.holdingsInvestedAmount),
+          (sum, p) => sum + p.invested,
           0,
         );
         const totalInvestment = totalInvestedValue + totalCashBalance;
@@ -207,8 +207,8 @@ export function HoldingsConsolidatedTable({
         );
       },
       sortingFn: (rowA, rowB) => {
-        const valueA = parseFloat(rowA.original.invested);
-        const valueB = parseFloat(rowB.original.invested);
+        const valueA = rowA.original.invested;
+        const valueB = rowB.original.invested;
         return valueA - valueB;
       },
       enableSorting: true,
@@ -218,9 +218,9 @@ export function HoldingsConsolidatedTable({
       accessorKey: "value",
       header: () => <span className="pl-15">Value</span>,
       cell: ({ row }) => {
-        const invested = parseFloat(row.original.invested);
-        const value = parseFloat(row.original.marketValue);
-        const percent = parseFloat(row.original.currentAllocation);
+        const invested = row.original.invested;
+        const value = row.original.marketValue;
+        const percent = row.original.currentAllocation;
 
         const formattedInvested = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -255,8 +255,8 @@ export function HoldingsConsolidatedTable({
         );
       },
       sortingFn: (rowA, rowB) => {
-        const valueA = parseFloat(rowA.original.marketValue);
-        const valueB = parseFloat(rowB.original.marketValue);
+        const valueA = rowA.original.marketValue;
+        const valueB = rowB.original.marketValue;
         return valueA - valueB;
       },
       enableSorting: true,
@@ -265,8 +265,8 @@ export function HoldingsConsolidatedTable({
       accessorKey: "P&L",
       header: () => <span className="pl-15">P&L</span>,
       cell: ({ row }) => {
-        const ltp = parseFloat(row.original.ltp);
-        const prevClose = parseFloat(row.original.previousClose);
+        const ltp = row.original.ltp;
+        const prevClose = row.original.previousClose;
 
         const formattedLTP = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -281,8 +281,8 @@ export function HoldingsConsolidatedTable({
             ? `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%`
             : "N/A";
 
-        const pl = parseFloat(row.original.profitLoss);
-        const invested = parseFloat(row.original.invested);
+        const pl = row.original.pl;
+        const invested = row.original.invested;
 
         const formattedPL = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -357,8 +357,8 @@ export function HoldingsConsolidatedTable({
         );
       },
       sortingFn: (rowA, rowB) => {
-        const valueA = parseFloat(rowA.original.profitLoss);
-        const valueB = parseFloat(rowB.original.profitLoss);
+        const valueA = rowA.original.pl;
+        const valueB = rowB.original.pl;
         return valueA - valueB;
       },
       enableSorting: true,
@@ -379,8 +379,8 @@ export function HoldingsConsolidatedTable({
         );
       },
       cell: ({ row }) => {
-        const ltp = parseFloat(row.original.ltp);
-        const prevClose = parseFloat(row.original.previousClose);
+        const ltp = row.original.ltp;
+        const prevClose = row.original.previousClose;
 
         const formattedPrice = new Intl.NumberFormat("en-IN", {
           style: "currency",
@@ -410,10 +410,10 @@ export function HoldingsConsolidatedTable({
         );
       },
       sortingFn: (rowA, rowB) => {
-        const ltpA = parseFloat(rowA.original.ltp);
-        const prevCloseA = parseFloat(rowA.original.previousClose);
-        const ltpB = parseFloat(rowB.original.ltp);
-        const prevCloseB = parseFloat(rowB.original.previousClose);
+        const ltpA = rowA.original.ltp;
+        const prevCloseA = rowA.original.previousClose;
+        const ltpB = rowB.original.ltp;
+        const prevCloseB = rowB.original.previousClose;
 
         const percentChangeA =
           prevCloseA > 0 ? ((ltpA - prevCloseA) / prevCloseA) * 100 : 0;
@@ -443,7 +443,7 @@ export function HoldingsConsolidatedTable({
   );
   const [editHoldingDialogOpen, setEditHoldingDialogOpen] = useState(false);
   const [selectedPortfolioSecurity, setSelectedPortfolioSecurity] =
-    useState<PortfolioSecurity>(securities[0]);
+    useState<PortfolioHolding>(securities[0]);
 
   const table = useReactTable({
     data: securities,
@@ -455,7 +455,7 @@ export function HoldingsConsolidatedTable({
       columnFilters,
       pagination,
     },
-    getRowId: (row) => row.id.toString(),
+    getRowId: (row) => row.universeSecurityId.toString(),
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,

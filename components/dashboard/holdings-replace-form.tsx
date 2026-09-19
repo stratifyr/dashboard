@@ -18,18 +18,15 @@ import {
 } from "@/components/ui/form";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { Button } from "@/components/ui/button";
-import { Portfolio } from "@/lib/types/portfolio";
-import {
-  PortfolioSecurity,
-  ReplacePortfolioSecuritySchema,
-} from "@/lib/types/portfolio-security";
-import { UniverseSecurity } from "@/lib/types/portfolio-universe";
+import { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
+import { ReplaceHoldingSchema } from "@/lib/types/universe-security";
+import { UniverseSecurity } from "@/lib/types/universe-security";
 import { FormState } from "@/lib/types/form-state";
-import { replacePortfolioSecurity } from "@/lib/actions/portfolio-security";
+import { replaceHolding } from "@/lib/actions/universe-security";
 
 type HoldingsReplaceFormProps = {
   portfolio: Portfolio;
-  security: PortfolioSecurity;
+  security: PortfolioHolding;
   securities: UniverseSecurity[];
   onSuccess?: () => void;
 };
@@ -42,8 +39,8 @@ export function HoldingsReplaceForm({
 }: HoldingsReplaceFormProps) {
   const replacementID = security.suggestions?.find(
     (s) => s.type == "REPLACE",
-  )?.securityId;
-  const replacement = securities.find((s) => s.securityId == replacementID);
+  )?.replacementId;
+  const replacement = securities.find((s) => s.id == replacementID);
   const replacementQty = security.suggestions?.find(
     (s) => s.type == "REPLACE",
   )?.quantity;
@@ -53,7 +50,7 @@ export function HoldingsReplaceForm({
   const cashBalance = Number(portfolio.cashBalance);
   const holdingPrevClose = Number(security.previousClose);
   const replacementPrevClose = Number(replacement.previousClose);
-  const schema = ReplacePortfolioSecuritySchema(
+  const schema = ReplaceHoldingSchema(
     cashBalance,
     holdingPrevClose,
     security.quantity,
@@ -61,11 +58,11 @@ export function HoldingsReplaceForm({
   );
   const replaceHoldingAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      replacePortfolioSecurity(
+      replaceHolding(
         prevState,
         formData,
-        security.id,
-        replacement.securityId,
+        security.universeSecurityId,
+        replacement.id,
         cashBalance,
         holdingPrevClose,
         security.quantity,
@@ -88,7 +85,7 @@ export function HoldingsReplaceForm({
     resolver: zodResolver(schema),
     defaultValues: {
       exitPrice: Number(security.ltp),
-      replacementSecurityId: replacementID,
+      replacementId: replacementID,
       replacementQty: replacementQty,
       replacementPrice: Number(replacement.ltp),
     },
@@ -107,7 +104,8 @@ export function HoldingsReplaceForm({
     <Form {...form}>
       <form action={formAction} className="space-y-4">
         <SecurityBlock
-          portfolio={portfolio}
+          noOfHoldings={portfolio.strategy?.noOfHoldings}
+          universeSize={portfolio.universe.size}
           zRank={security.zRank}
           symbol={security.symbol}
           name={security.name}
@@ -136,7 +134,8 @@ export function HoldingsReplaceForm({
           <ReplaceIcon className="h-6 w-6 text-gray-600" />
         </FormLabel>
         <SecurityBlock
-          portfolio={portfolio}
+          noOfHoldings={portfolio.strategy?.noOfHoldings}
+          universeSize={portfolio.universe.size}
           zRank={replacement.zRank}
           symbol={replacement.symbol}
           name={replacement.name}

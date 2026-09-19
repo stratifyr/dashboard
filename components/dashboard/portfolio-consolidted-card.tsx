@@ -105,10 +105,7 @@ function StatBlock({
 }
 
 function InvestmentBlock({ portfolios }: { portfolios: Portfolio[] }) {
-  const totalInvestment = portfolios.reduce(
-    (sum, p) => sum + Number(p.holdingsInvestedAmount),
-    0,
-  );
+  const totalInvestment = portfolios.reduce((sum, p) => sum + p.invested, 0);
 
   return (
     <StatBlock
@@ -119,10 +116,7 @@ function InvestmentBlock({ portfolios }: { portfolios: Portfolio[] }) {
 }
 
 function ValueBlock({ portfolios }: { portfolios: Portfolio[] }) {
-  const totalValue = portfolios.reduce(
-    (sum, p) => sum + Number(p.holdingsMarketValue),
-    0,
-  );
+  const totalValue = portfolios.reduce((sum, p) => sum + p.marketValue, 0);
 
   return (
     <StatBlock
@@ -133,14 +127,8 @@ function ValueBlock({ portfolios }: { portfolios: Portfolio[] }) {
 }
 
 function PLBlock({ portfolios }: { portfolios: Portfolio[] }) {
-  const profitLoss = portfolios.reduce(
-    (sum, p) => sum + Number(p.profitLoss),
-    0,
-  );
-  const totalInvested = portfolios.reduce(
-    (sum, p) => sum + Number(p.holdingsInvestedAmount),
-    0,
-  );
+  const profitLoss = portfolios.reduce((sum, p) => sum + p.pl, 0);
+  const totalInvested = portfolios.reduce((sum, p) => sum + p.invested, 0);
   const plPercentage = totalInvested
     ? Number(((profitLoss / totalInvested) * 100).toFixed(2))
     : 0.0;

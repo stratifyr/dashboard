@@ -17,17 +17,14 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { SecurityBlock } from "@/components/dashboard/security-block";
-import {
-  PortfolioSecurity,
-  BuyPortfolioSecuritySchema,
-} from "@/lib/types/portfolio-security";
-import { Portfolio } from "@/lib/types/portfolio";
+import { BuyHoldingSchema } from "@/lib/types/universe-security";
+import { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
 import { FormState } from "@/lib/types/form-state";
-import { buyPortfolioSecurity } from "@/lib/actions/portfolio-security";
+import { buyHolding } from "@/lib/actions/universe-security";
 
 type HoldingsAddUnitsFormProps = {
   portfolio: Portfolio;
-  security: PortfolioSecurity;
+  security: PortfolioHolding;
   onSuccess?: () => void;
 };
 
@@ -41,13 +38,13 @@ export function HoldingsAddUnitsForm({
   const cashBalance = Number(portfolio.cashBalance);
   const ltp = Number(security.ltp);
   const prevClose = Number(security.previousClose);
-  const schema = BuyPortfolioSecuritySchema(cashBalance, ltp, prevClose);
-  const buyPortfolioSecurityAction = useCallback(
+  const schema = BuyHoldingSchema(cashBalance, ltp, prevClose);
+  const buyHoldingAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      buyPortfolioSecurity(
+      buyHolding(
         prevState,
         formData,
-        security.id,
+        security.universeSecurityId,
         cashBalance,
         ltp,
         prevClose,
@@ -55,7 +52,7 @@ export function HoldingsAddUnitsForm({
     [security, cashBalance, ltp, prevClose],
   );
   const [formState, formAction, isPending] = useActionState(
-    buyPortfolioSecurityAction,
+    buyHoldingAction,
     undefined,
   );
 
@@ -79,7 +76,8 @@ export function HoldingsAddUnitsForm({
   return (
     <Form {...form}>
       <SecurityBlock
-        portfolio={portfolio}
+        noOfHoldings={portfolio.strategy?.noOfHoldings}
+        universeSize={portfolio.universe.size}
         zRank={security.zRank}
         symbol={security.symbol}
         name={security.name}

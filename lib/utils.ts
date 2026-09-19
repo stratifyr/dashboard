@@ -6,7 +6,7 @@ import {
   differenceInDays,
 } from "date-fns";
 
-import { PortfolioSecurity } from "@/lib/types/portfolio-security";
+import { PortfolioHolding } from "@/lib/types/portfolio";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -22,7 +22,7 @@ export function capitalize(word: string) {
 
 export function formatVolume(value: number): string {
   if (value >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(1)} M`;
+    return `${(value / 1_000_000).toFixed(2)} M`;
   }
 
   if (value >= 1_000) {
@@ -60,11 +60,11 @@ export function normalizeIndustryKey(name: string) {
 }
 
 export function groupByIndustry(
-  data: PortfolioSecurity[],
+  data: PortfolioHolding[],
 ): { name: string; allocation: number }[] {
   const map = new Map<string, number>();
   for (const s of data) {
-    const allocation = parseFloat(s.marketValue || "0");
+    const allocation = Number(s.marketValue || 0);
     const key = s.industry || "Unknown";
     map.set(key, (map.get(key) || 0) + allocation);
   }

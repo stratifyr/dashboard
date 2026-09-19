@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { UniverseSecurity } from "@/lib/types/universe-security";
 
 export type Universe = {
   id: number;
@@ -6,6 +7,7 @@ export type Universe = {
   name: string;
   createdAt: string;
   updatedAt: string;
+  universeSecurities: UniverseSecurity[];
 };
 
 export type UniverseUpdate = {

@@ -2,11 +2,11 @@ import { Box, XIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Portfolio } from "@/lib/types/portfolio";
 import { RankBadge } from "@/components/dashboard/rank-badge";
 
 type SecurityBlockProps = {
-  portfolio?: Portfolio;
+  noOfHoldings?: number;
+  universeSize?: number;
   zRank?: number;
   symbol: string;
   name: string;
@@ -17,7 +17,8 @@ type SecurityBlockProps = {
 };
 
 export function SecurityBlock({
-  portfolio,
+  noOfHoldings,
+  universeSize,
   zRank,
   symbol,
   name,
@@ -37,11 +38,11 @@ export function SecurityBlock({
     >
       <div className="flex flex-col gap-1">
         <div className="flex flex-row gap-2 items-center">
-          {portfolio && zRank && (
+          {noOfHoldings && universeSize && zRank && (
             <RankBadge
               rank={zRank}
-              noOfHoldings={portfolio.strategy?.noOfHoldings}
-              universeLength={portfolio.universe.noOfSecurities}
+              noOfHoldings={noOfHoldings}
+              universeLength={universeSize}
             />
           )}
           <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3">

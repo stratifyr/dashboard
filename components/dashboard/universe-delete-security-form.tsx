@@ -4,18 +4,21 @@ import { CircleCheck } from "lucide-react";
 import { removeUniverseSecurity } from "@/lib/actions/universe-security";
 import { Button } from "@/components/ui/button";
 import { SecurityBlock } from "@/components/dashboard/security-block";
-import { Portfolio } from "@/lib/types/portfolio";
-import { UniverseSecurity } from "@/lib/types/portfolio-universe";
+import { UniverseSecurity } from "@/lib/types/universe-security";
 import { FormState } from "@/lib/types/form-state";
+import { Strategy } from "@/lib/types/strategy";
+import { Universe } from "@/lib/types/universe";
 
 type UniverseSecurityDeleteFormProps = {
-  portfolio: Portfolio;
+  universe: Universe;
+  strategy: Strategy;
   security: UniverseSecurity;
   onSuccess?: () => void;
 };
 
 export function UniverseSecurityDeleteForm({
-  portfolio,
+  universe,
+  strategy,
   security,
   onSuccess,
 }: UniverseSecurityDeleteFormProps) {
@@ -40,7 +43,8 @@ export function UniverseSecurityDeleteForm({
   return (
     <form action={formAction} className="space-y-4">
       <SecurityBlock
-        portfolio={portfolio}
+        noOfHoldings={strategy.noOfHoldings}
+        universeSize={universe.universeSecurities.length}
         zRank={security.zRank}
         symbol={security.symbol}
         name={security.name}

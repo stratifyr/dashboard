@@ -19,7 +19,7 @@ export type StrategyMetric = {
   type: "SMA" | "EMA" | "RSI" | "ROC" | "VMA" | "ATR";
   period: number;
   indicator: "Trend" | "Momentum" | "Volume" | "Volatility";
-  weight: string;
+  weight: number;
 };
 
 export type StrategyUpdate = {

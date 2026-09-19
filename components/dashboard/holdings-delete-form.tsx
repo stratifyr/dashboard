@@ -3,14 +3,13 @@ import { CircleCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SecurityBlock } from "@/components/dashboard/security-block";
-import { Portfolio } from "@/lib/types/portfolio";
-import { PortfolioSecurity } from "@/lib/types/portfolio-security";
+import { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
 import { FormState } from "@/lib/types/form-state";
-import { removePortfolioSecurity } from "@/lib/actions/portfolio-security";
+import { removeHolding } from "@/lib/actions/universe-security";
 
 type HoldingsDeleteFormProps = {
   portfolio: Portfolio;
-  security: PortfolioSecurity;
+  security: PortfolioHolding;
   onSuccess?: () => void;
 };
 
@@ -21,7 +20,7 @@ export function HoldingsDeleteForm({
 }: HoldingsDeleteFormProps) {
   const deleteHoldingAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      removePortfolioSecurity(prevState, formData, security.id),
+      removeHolding(prevState, formData, security.universeSecurityId),
     [security],
   );
   const [formState, formAction, isPending] = useActionState(
@@ -40,7 +39,8 @@ export function HoldingsDeleteForm({
   return (
     <form action={formAction} className="space-y-4">
       <SecurityBlock
-        portfolio={portfolio}
+        noOfHoldings={portfolio.strategy?.noOfHoldings}
+        universeSize={portfolio.universe.size}
         zRank={security.zRank}
         symbol={security.symbol}
         name={security.name}

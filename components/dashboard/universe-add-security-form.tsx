@@ -3,19 +3,19 @@ import { CircleCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SecurityBlock } from "@/components/dashboard/security-block";
-import { Portfolio } from "@/lib/types/portfolio";
 import { Security } from "@/lib/types/security";
 import { FormState } from "@/lib/types/form-state";
 import { createUniverseSecurity } from "@/lib/actions/universe-security";
+import { Universe } from "@/lib/types/universe";
 
 type UniverseAddSecurityFormProps = {
-  portfolio: Portfolio;
+  universe: Universe;
   security: Security;
   onSuccess?: () => void;
 };
 
 export function UniverseAddSecurityForm({
-  portfolio,
+  universe,
   security,
   onSuccess,
 }: UniverseAddSecurityFormProps) {
@@ -24,10 +24,12 @@ export function UniverseAddSecurityForm({
       createUniverseSecurity(
         prevState,
         formData,
-        portfolio.universe.id,
+        universe.id,
         security.id,
+        null,
+        null,
       ),
-    [portfolio, security],
+    [universe, security],
   );
   const [formState, formAction, isPending] = useActionState(
     createUniverseSecurityAction,

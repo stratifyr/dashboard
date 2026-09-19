@@ -2,17 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  Box,
-  Briefcase,
-  ChevronsUpDown,
-  Droplet,
-  Gauge,
-  Globe,
-  Plus,
-  TrendingUp,
-  TrendingUpDown,
-} from "lucide-react";
+import { Box, Briefcase, ChevronsUpDown, Globe, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -142,9 +132,7 @@ export function PortfolioSwitcher({
                   {activePortfolio && (
                     <Badge variant="outline" className="px-1 py-0 text-xs">
                       <Globe size={6} />
-                      {activePortfolio
-                        ? activePortfolio.universe.noOfSecurities
-                        : 0}
+                      {activePortfolio ? activePortfolio.universe.size : 0}
                     </Badge>
                   )}
                   {activePortfolio ? (
@@ -164,25 +152,6 @@ export function PortfolioSwitcher({
                         )}
                       </Badge>
                     )
-                  )}
-                  {activePortfolio && (
-                    <Badge
-                      variant="outline"
-                      className="px-1 py-0 text-xs gap-2"
-                    >
-                      {activePortfolio?.strategy.metrics.find(
-                        (m) => m.indicator == "Trend",
-                      ) && <TrendingUp size={6} />}
-                      {activePortfolio?.strategy.metrics.find(
-                        (m) => m.indicator == "Momentum",
-                      ) && <Gauge size={6} />}
-                      {activePortfolio?.strategy.metrics.find(
-                        (m) => m.indicator == "Volume",
-                      ) && <Droplet size={6} />}
-                      {activePortfolio?.strategy.metrics.find(
-                        (m) => m.indicator == "Volatility",
-                      ) && <TrendingUpDown size={6} />}
-                    </Badge>
                   )}
                 </div>
               </SidebarMenuButton>

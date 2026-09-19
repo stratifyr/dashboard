@@ -16,8 +16,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { UniverseEditForm } from "@/components/dashboard/universe-edit-form";
-import { Portfolio } from "@/lib/types/portfolio";
-import { PortfolioUniverse } from "@/lib/types/portfolio-universe";
 import { cn } from "@/lib/utils";
 import {
   Sheet,
@@ -28,33 +26,35 @@ import {
 } from "@/components/ui/sheet";
 import { UpdateStrategyForm } from "@/components/dashboard/strategy-update-form";
 import { Metric } from "@/lib/types/metric";
+import { Strategy } from "@/lib/types/strategy";
+import { Universe } from "@/lib/types/universe";
 
 type UniverseCardProps = {
-  universe: PortfolioUniverse;
-  portfolio: Portfolio;
+  universe: Universe;
+  strategy: Strategy;
   metrics: Metric[];
 };
 
 export default function UniverseCard({
   universe,
-  portfolio,
+  strategy,
   metrics,
 }: UniverseCardProps) {
   const [editUniverseNameDialogOpen, setEditUniverseNameDialogOpen] =
     useState(false);
   const [editStrategySheetOpen, setEditStrategySheetOpen] = useState(false);
-  const trendWeight = portfolio.strategy.metrics
+  const trendWeight = strategy.strategyMetrics
     .filter((m) => m.indicator === "Trend")
-    .reduce((sum, m) => sum + parseFloat(m.weight), 0);
-  const momentumWeight = portfolio.strategy.metrics
+    .reduce((sum, m) => sum + m.weight, 0);
+  const momentumWeight = strategy.strategyMetrics
     .filter((m) => m.indicator === "Momentum")
-    .reduce((sum, m) => sum + parseFloat(m.weight), 0);
-  const volumeWeight = portfolio.strategy.metrics
+    .reduce((sum, m) => sum + m.weight, 0);
+  const volumeWeight = strategy.strategyMetrics
     .filter((m) => m.indicator === "Volume")
-    .reduce((sum, m) => sum + parseFloat(m.weight), 0);
-  const volatilityWeight = portfolio.strategy.metrics
+    .reduce((sum, m) => sum + m.weight, 0);
+  const volatilityWeight = strategy.strategyMetrics
     .filter((m) => m.indicator === "Volatility")
-    .reduce((sum, m) => sum + parseFloat(m.weight), 0);
+    .reduce((sum, m) => sum + m.weight, 0);
 
   return (
     <>
@@ -83,7 +83,7 @@ export default function UniverseCard({
             </div>
             <div className="flex flex-row items-center gap-2">
               <h2 className="text-base md:text-lg font-semibold truncate">
-                {portfolio.strategy.name}
+                {strategy.name}
               </h2>
               <Sheet
                 open={editStrategySheetOpen}
@@ -93,7 +93,7 @@ export default function UniverseCard({
                   <Button
                     variant="ghost"
                     className={cn(
-                      portfolio.strategy.name == "Random Strategy"
+                      strategy.name == "Random Strategy"
                         ? "w-5 h-5 text-muted-foreground animate-pulse border text-loss"
                         : "w-5 h-5 text-muted-foreground",
                     )}
@@ -107,7 +107,7 @@ export default function UniverseCard({
                   </SheetHeader>
                   <div className="px-4 py-0">
                     <UpdateStrategyForm
-                      portfolio={portfolio}
+                      strategy={strategy}
                       metrics={metrics}
                       onSuccess={() => {
                         setEditStrategySheetOpen(false);
@@ -166,7 +166,7 @@ export default function UniverseCard({
             <DialogTitle>Edit Universe</DialogTitle>
           </DialogHeader>
           <UniverseEditForm
-            portfolio={portfolio}
+            universe={universe}
             onSuccess={() => setEditUniverseNameDialogOpen(false)}
           />
         </DialogContent>
