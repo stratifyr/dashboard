@@ -21,7 +21,7 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
             >
               <div className="flex flex-row items-center gap-1">
                 <Box size={12} />
-                <span>{strategy.noOfHoldings} Holdings</span>
+                <span>{strategy.noOfHoldings}</span>
               </div>
               <div className="flex flex-row items-center gap-1">
                 <Calendar size={12} />

@@ -3,10 +3,27 @@ import { CircleCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SecurityBlock } from "@/components/dashboard/security-block";
-import { createUniverseSecurity } from "@/lib/actions/universe-security";
+import { buyHolding } from "@/lib/actions/universe-security";
 import { Portfolio } from "@/lib/types/portfolio";
-import { UniverseSecurity } from "@/lib/types/universe-security";
+import {
+  BuyHoldingSchema,
+  UniverseSecurity,
+} from "@/lib/types/universe-security";
 import { FormState } from "@/lib/types/form-state";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import { asINR } from "@/lib/utils";
 
 type HoldingsAddFormProps = {
   portfolio: Portfolio;
@@ -19,22 +36,49 @@ export function HoldingsAddForm({
   security,
   onSuccess,
 }: HoldingsAddFormProps) {
-  const createHoldingAction = useCallback(
+  const idealAlloc =
+    (1 / portfolio.strategy.noOfHoldings) *
+    (portfolio.marketValue + portfolio.cashBalance);
+
+  // ideal quantity needed to match the ideal allocation
+  let suggestedQty = Math.floor(idealAlloc / security.ltp);
+
+  const possibleQty = Math.floor(portfolio.cashBalance / security.ltp);
+  if (suggestedQty > possibleQty) {
+    suggestedQty = possibleQty;
+  }
+
+  const schema = BuyHoldingSchema(
+    portfolio.cashBalance,
+    security.ltp,
+    security.previousClose,
+  );
+  const buyHoldingAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      createUniverseSecurity(
+      buyHolding(
         prevState,
         formData,
-        portfolio.id,
-        security.securityId,
-        0,
-        0,
+        security.id,
+        portfolio.cashBalance,
+        security.ltp,
+        security.previousClose,
       ),
-    [portfolio, security],
+    [security, portfolio],
   );
+
   const [formState, formAction, isPending] = useActionState(
-    createHoldingAction,
+    buyHoldingAction,
     undefined,
   );
+
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      buyQty: suggestedQty,
+      buyPrice: security.ltp,
+    },
+    mode: "onChange",
+  });
 
   useEffect(() => {
     if (formState?.success) {
@@ -45,7 +89,7 @@ export function HoldingsAddForm({
   }, [formState, onSuccess]);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <Form {...form}>
       <SecurityBlock
         noOfHoldings={portfolio.strategy?.noOfHoldings}
         universeSize={portfolio.universe.size}
@@ -55,23 +99,59 @@ export function HoldingsAddForm({
         ltp={Number(security.ltp)}
         prevClose={Number(security.previousClose)}
       />
-      <p className="text-sm text-gray-600">
-        Please confirm to add this stock to your portfolio. You can specify the
-        desired units later.
-      </p>
+      <form action={formAction} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="buyQty"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Units</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  {...field}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    field.onChange(value === "" ? 0 : Number(value));
+                  }}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="buyPrice"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Buy Price (₹)</FormLabel>
+              <FormControl>
+                <CurrencyInput
+                  placeholder={asINR(field.value || 0)}
+                  field={field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-      {formState?.message && (
-        <p className="text-sm text-red-500">{formState.message}</p>
-      )}
-
-      <div className="flex flex-row gap-2 items-center">
-        <Button disabled={isPending || formState?.success} type="submit">
-          Confirm
-        </Button>
-        {formState?.success && (
-          <CircleCheck size={20} className="text-profit" />
+        {formState?.message && (
+          <p className="text-sm text-red-500">{formState.message}</p>
         )}
-      </div>
-    </form>
+
+        <div className="flex flex-row gap-2 items-center">
+          <Button disabled={isPending || formState?.success} type="submit">
+            Confirm
+          </Button>
+          {formState?.success && (
+            <CircleCheck size={20} className="text-profit" />
+          )}
+        </div>
+      </form>
+    </Form>
   );
 }

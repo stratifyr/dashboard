@@ -154,12 +154,15 @@ export function UniverseTable({
           }).format(numValue);
         }
 
+        const formattedWeight = (weight / 100).toFixed(2);
+        const formattedZNormalizedValue = zNormalizedValue.toFixed(2);
+
         return (
           <div className="flex flex-col gap-2 pl-4">
             <Label className={colorClass}>{formattedValue}</Label>
             {showDetails && (
               <Badge variant="ghost" className={colorClass}>
-                {(Number(weight) / 100).toFixed(2)} x {zNormalizedValue}
+                {formattedWeight} x {formattedZNormalizedValue}
               </Badge>
             )}
           </div>

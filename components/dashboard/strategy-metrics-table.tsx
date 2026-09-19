@@ -105,7 +105,7 @@ export function PortfolioMetricsTable({
       header: "Weight",
       cell: ({ row }) => (
         <span className="flex justify-end max-w-[65px]">
-          {row.original.weight} %
+          {row.original.weight.toFixed(2)} %
         </span>
       ),
       enableHiding: true,

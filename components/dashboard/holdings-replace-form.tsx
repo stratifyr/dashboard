@@ -39,8 +39,8 @@ export function HoldingsReplaceForm({
 }: HoldingsReplaceFormProps) {
   const replacementID = security.suggestions?.find(
     (s) => s.type == "REPLACE",
-  )?.securityId;
-  const replacement = securities.find((s) => s.securityId == replacementID);
+  )?.replacementId;
+  const replacement = securities.find((s) => s.id == replacementID);
   const replacementQty = security.suggestions?.find(
     (s) => s.type == "REPLACE",
   )?.quantity;
@@ -62,7 +62,7 @@ export function HoldingsReplaceForm({
         prevState,
         formData,
         security.universeSecurityId,
-        replacement.securityId,
+        replacement.id,
         cashBalance,
         holdingPrevClose,
         security.quantity,
@@ -85,7 +85,7 @@ export function HoldingsReplaceForm({
     resolver: zodResolver(schema),
     defaultValues: {
       exitPrice: Number(security.ltp),
-      replacementSecurityId: replacementID,
+      replacementId: replacementID,
       replacementQty: replacementQty,
       replacementPrice: Number(replacement.ltp),
     },

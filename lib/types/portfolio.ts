@@ -21,7 +21,7 @@ export type Portfolio = {
     rebalanceInterval: number;
     noOfHoldings: number;
   };
-  holdings: PortfolioHolding[];
+  holdings?: PortfolioHolding[];
 };
 
 export type PortfolioHolding = {
@@ -54,10 +54,8 @@ export type PortfolioHolding = {
   }[];
   suggestions?: {
     type: "BUY" | "REPLACE";
-    securityId: number;
-    symbol: string;
     quantity: number;
-    ltp: number;
+    replacementId?: number;
   }[];
 };
 

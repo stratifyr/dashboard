@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SecurityBlock } from "@/components/dashboard/security-block";
 import { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
 import { FormState } from "@/lib/types/form-state";
-import { removeUniverseSecurity } from "@/lib/actions/universe-security";
+import { removeHolding } from "@/lib/actions/universe-security";
 
 type HoldingsDeleteFormProps = {
   portfolio: Portfolio;
@@ -20,7 +20,7 @@ export function HoldingsDeleteForm({
 }: HoldingsDeleteFormProps) {
   const deleteHoldingAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      removeUniverseSecurity(prevState, formData, security.universeSecurityId),
+      removeHolding(prevState, formData, security.universeSecurityId),
     [security],
   );
   const [formState, formAction, isPending] = useActionState(

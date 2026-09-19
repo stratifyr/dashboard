@@ -25,10 +25,13 @@ export default async function Page({
     <div className="px-4 flex flex-col gap-2 h-full">
       <PortfolioCard portfolio={portfolio} />
       <div className="flex flex-row h-[calc(100vh-137px)] gap-2">
-        <HoldingsAllocation className="w-1/2" securities={portfolio.holdings} />
+        <HoldingsAllocation
+          className="w-1/2"
+          securities={portfolio.holdings || []}
+        />
         <HoldingsIndustryAllocation
           className="w-1/2"
-          securities={portfolio.holdings}
+          securities={portfolio.holdings || []}
         />
       </div>
     </div>

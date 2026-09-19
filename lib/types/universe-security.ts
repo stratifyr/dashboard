@@ -38,12 +38,13 @@ export type UniverseSecurityCreate = {
 export type UniverseSecurityUpdate = {
   quantity?: number;
   averagePrice?: number;
+  removeHolding?: boolean;
   buyQty?: number;
   buyPrice?: number;
   sellQty?: number;
   sellPrice?: number;
   exitPrice?: number;
-  replacementSecurityId?: number;
+  replacementId?: number;
   replacementQty?: number;
   replacementPrice?: number;
 };
@@ -106,7 +107,7 @@ export const ReplaceHoldingSchema = (
         .max(securityClosePrice * 1.2, {
           message: `Must be within ±20% of ${securityClosePrice}`,
         }),
-      replacementSecurityId: z.number(),
+      replacementId: z.number(),
       replacementQty: z.number().min(1, { message: "Must be at least 1" }),
       replacementPrice: z
         .number()

@@ -599,10 +599,12 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
   const [deleteHoldingDialogOpen, setDeleteHoldingDialogOpen] = useState(false);
   const [editHoldingDialogOpen, setEditHoldingDialogOpen] = useState(false);
   const [selectedPortfolioSecurity, setSelectedPortfolioSecurity] =
-    useState<PortfolioHolding>(portfolio.holdings[0]);
+    useState<PortfolioHolding | null>(
+      portfolio.holdings ? portfolio.holdings[0] : null,
+    );
 
   const table = useReactTable({
-    data: portfolio.holdings,
+    data: portfolio.holdings ? portfolio.holdings : [],
     columns,
     state: {
       sorting,
@@ -659,7 +661,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
             className="flex flex-col gap-4 h-full min-h-0"
           >
             <DataTable
-              data={portfolio.holdings}
+              data={portfolio.holdings ? portfolio.holdings : []}
               table={table}
               columns={columns}
               skipPagination={true}
@@ -667,91 +669,101 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
           </TabsContent>
         </div>
       </Tabs>
-      <Dialog open={addUnitsDialogOpen} onOpenChange={setAddUnitsDialogOpen}>
-        <DialogContent className="sm:rounded-lg">
-          <VisuallyHidden>
-            <DialogTitle>Add Units</DialogTitle>
-          </VisuallyHidden>
-          <HoldingsAddUnitsForm
-            portfolio={portfolio}
-            security={selectedPortfolioSecurity}
-            onSuccess={() => setAddUnitsDialogOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
-      <Dialog open={sellUnitsDialogOpen} onOpenChange={setSellUnitsDialogOpen}>
-        <DialogContent className="sm:rounded-lg">
-          <VisuallyHidden>
-            <DialogTitle>Sell Units</DialogTitle>
-          </VisuallyHidden>
-          <SellUnitsForm
-            portfolio={portfolio}
-            portfolioSecurity={selectedPortfolioSecurity}
-            onSuccess={() => setSellUnitsDialogOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
-      <Dialog
-        open={replaceHoldingDialogOpen}
-        onOpenChange={setReplaceHoldingDialogOpen}
-      >
-        <DialogContent className="sm:rounded-lg">
-          <VisuallyHidden>
-            <DialogTitle>Replace Holding</DialogTitle>
-          </VisuallyHidden>
-          <HoldingsReplaceForm
-            portfolio={portfolio}
-            security={selectedPortfolioSecurity}
-            securities={universe.universeSecurities}
-            onSuccess={() => setReplaceHoldingDialogOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
-      <Dialog
-        open={exitHoldingDialogOpen}
-        onOpenChange={setExitHoldingDialogOpen}
-      >
-        <DialogContent className="sm:rounded-lg">
-          <VisuallyHidden>
-            <DialogTitle>Exit Units</DialogTitle>
-          </VisuallyHidden>
-          <HoldingsExitForm
-            portfolio={portfolio}
-            portfolioSecurity={selectedPortfolioSecurity}
-            onSuccess={() => setExitHoldingDialogOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
-      <Dialog
-        open={deleteHoldingDialogOpen}
-        onOpenChange={setDeleteHoldingDialogOpen}
-      >
-        <DialogContent className="sm:rounded-lg">
-          <VisuallyHidden>
-            <DialogTitle>Delete Holding</DialogTitle>
-          </VisuallyHidden>
-          <HoldingsDeleteForm
-            portfolio={portfolio}
-            security={selectedPortfolioSecurity}
-            onSuccess={() => setDeleteHoldingDialogOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
-      <Dialog
-        open={editHoldingDialogOpen}
-        onOpenChange={setEditHoldingDialogOpen}
-      >
-        <DialogContent className="sm:rounded-lg">
-          <VisuallyHidden>
-            <DialogTitle>Edit Holding</DialogTitle>
-          </VisuallyHidden>
-          <HoldingsEditForm
-            portfolio={portfolio}
-            security={selectedPortfolioSecurity}
-            onSuccess={() => setEditHoldingDialogOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
+      {selectedPortfolioSecurity && (
+        <>
+          <Dialog
+            open={addUnitsDialogOpen}
+            onOpenChange={setAddUnitsDialogOpen}
+          >
+            <DialogContent className="sm:rounded-lg">
+              <VisuallyHidden>
+                <DialogTitle>Add Units</DialogTitle>
+              </VisuallyHidden>
+              <HoldingsAddUnitsForm
+                portfolio={portfolio}
+                security={selectedPortfolioSecurity}
+                onSuccess={() => setAddUnitsDialogOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
+          <Dialog
+            open={sellUnitsDialogOpen}
+            onOpenChange={setSellUnitsDialogOpen}
+          >
+            <DialogContent className="sm:rounded-lg">
+              <VisuallyHidden>
+                <DialogTitle>Sell Units</DialogTitle>
+              </VisuallyHidden>
+              <SellUnitsForm
+                portfolio={portfolio}
+                portfolioSecurity={selectedPortfolioSecurity}
+                onSuccess={() => setSellUnitsDialogOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
+          <Dialog
+            open={replaceHoldingDialogOpen}
+            onOpenChange={setReplaceHoldingDialogOpen}
+          >
+            <DialogContent className="sm:rounded-lg">
+              <VisuallyHidden>
+                <DialogTitle>Replace Holding</DialogTitle>
+              </VisuallyHidden>
+              <HoldingsReplaceForm
+                portfolio={portfolio}
+                security={selectedPortfolioSecurity}
+                securities={universe.universeSecurities}
+                onSuccess={() => setReplaceHoldingDialogOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
+          <Dialog
+            open={exitHoldingDialogOpen}
+            onOpenChange={setExitHoldingDialogOpen}
+          >
+            <DialogContent className="sm:rounded-lg">
+              <VisuallyHidden>
+                <DialogTitle>Exit Units</DialogTitle>
+              </VisuallyHidden>
+              <HoldingsExitForm
+                portfolio={portfolio}
+                portfolioSecurity={selectedPortfolioSecurity}
+                onSuccess={() => setExitHoldingDialogOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
+          <Dialog
+            open={deleteHoldingDialogOpen}
+            onOpenChange={setDeleteHoldingDialogOpen}
+          >
+            <DialogContent className="sm:rounded-lg">
+              <VisuallyHidden>
+                <DialogTitle>Delete Holding</DialogTitle>
+              </VisuallyHidden>
+              <HoldingsDeleteForm
+                portfolio={portfolio}
+                security={selectedPortfolioSecurity}
+                onSuccess={() => setDeleteHoldingDialogOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
+          <Dialog
+            open={editHoldingDialogOpen}
+            onOpenChange={setEditHoldingDialogOpen}
+          >
+            <DialogContent className="sm:rounded-lg">
+              <VisuallyHidden>
+                <DialogTitle>Edit Holding</DialogTitle>
+              </VisuallyHidden>
+              <HoldingsEditForm
+                portfolio={portfolio}
+                security={selectedPortfolioSecurity}
+                onSuccess={() => setEditHoldingDialogOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
     </>
   );
 }

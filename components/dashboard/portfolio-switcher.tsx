@@ -2,13 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  Box,
-  Briefcase,
-  ChevronsUpDown,
-  Globe,
-  Plus,
-} from "lucide-react";
+import { Box, Briefcase, ChevronsUpDown, Globe, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";

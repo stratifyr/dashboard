@@ -32,16 +32,17 @@ export function HoldingsAddCombobox({
   portfolio,
   universe,
 }: HoldingsAddComboboxProps) {
-  const holdingSecurityIds = portfolio.holdings.map((s) => s.securityId);
+  const holdingSecurityIds = portfolio.holdings?.map((s) => s.securityId);
   const securities = universe.filter(
-    (u) => !holdingSecurityIds.includes(u.securityId),
+    (u) => !holdingSecurityIds?.includes(u.securityId),
   );
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [addHoldingDialogOpen, setAddHoldingDialogOpen] = useState(false);
   const [selectedSecurity, setSelectedSecurity] = useState(securities[0]);
-  const shouldBuy =
-    portfolio.holdings.length < (portfolio.strategy?.noOfHoldings ?? 0) &&
-    securities.length > 0;
+  const currentHoldings = portfolio.holdings?.length ?? 0;
+  const targetHoldings = portfolio.strategy?.noOfHoldings ?? 0;
+
+  const shouldBuy = currentHoldings < targetHoldings && securities.length > 0;
 
   return (
     <>

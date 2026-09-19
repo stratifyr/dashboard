@@ -112,7 +112,6 @@ export async function sellHolding(
   universeSecurityId: number,
   prevClose: number,
   quantity: number,
-  exit?: boolean,
 ): Promise<FormState> {
   const parsed = SellHoldingSchema(prevClose, quantity).safeParse({
     sellQty: formData.get("sellQty")
@@ -135,17 +134,6 @@ export async function sellHolding(
     return {
       message: error instanceof Error ? error.message : "something went wrong!",
     };
-  }
-
-  if (exit === true) {
-    try {
-      await deleteUniverseSecurity(universeSecurityId);
-    } catch (error) {
-      return {
-        message:
-          error instanceof Error ? error.message : "something went wrong!",
-      };
-    }
   }
 
   revalidatePath(`/portfolios`, "layout");
@@ -171,7 +159,7 @@ export async function replaceHolding(
     exitPrice: formData.get("exitPrice")
       ? Number(formData.get("exitPrice"))
       : undefined,
-    replacementSecurityId: replacementId,
+    replacementId: replacementId,
     replacementQty: formData.get("replacementQty")
       ? Number(formData.get("replacementQty"))
       : undefined,
@@ -195,6 +183,24 @@ export async function replaceHolding(
   }
 
   revalidatePath(`/portfolios`, "layout");
+  return { success: true };
+}
+
+export async function removeHolding(
+  prevState: FormState,
+  formData: FormData,
+  id: number,
+): Promise<FormState> {
+  try {
+    await patchUniverseSecurity(id, { removeHolding: true });
+  } catch (error) {
+    return {
+      message: error instanceof Error ? error.message : "Something went wrong!",
+    };
+  }
+
+  revalidatePath(`/portfolios`, "layout");
+
   return { success: true };
 }
 
