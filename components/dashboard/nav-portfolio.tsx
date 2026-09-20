@@ -29,18 +29,21 @@ const navItems: {
   icon: LucideIcon;
   consolidatedPath?: string;
   path?: string;
+  needsHoldings?: boolean;
 }[] = [
   {
     name: "Overview",
     icon: PanelsLeftBottom,
     consolidatedPath: "/portfolios/treemap",
     path: "/portfolios/[id]/treemap",
+    needsHoldings: true,
   },
   {
     name: "Allocation",
     icon: PieChartIcon,
     consolidatedPath: "/portfolios/allocation",
     path: "/portfolios/[id]/allocation",
+    needsHoldings: true,
   },
   {
     name: "Holdings",
@@ -79,24 +82,30 @@ export function NavPortfolio({
   activePortfolio,
 }: NavPortfolioProps) {
   const router = useRouter();
-  const pathName = usePathname();
-  const portfolioId = activePortfolio?.id.toString();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  const portfolioId = activePortfolio?.id;
+  const hasHoldings = activePortfolio
+    ? (activePortfolio.holdings?.length ?? 0) > 0
+    : portfolios.some((portfolio) => (portfolio.holdings?.length ?? 0) > 0);
+  const hasInvested = portfolios.some((portfolio) => portfolio.invested > 0);
+  const hasPortfolios = portfolios.length > 0;
+
+  const getTarget = (item: (typeof navItems)[number]) => {
+    if (portfolioId) {
+      return item.path?.replace("[id]", portfolioId.toString()) ?? null;
+    }
+
+    return item.consolidatedPath ?? null;
+  };
 
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Portfolio</SidebarGroupLabel>
+
       <SidebarMenu>
         {navItems.map((item) => {
-          const target = portfolioId
-            ? item.path?.replace("[id]", portfolioId)
-            : item.consolidatedPath || null;
-          const isActive = pathName === target;
-          const showTreemap =
-            portfolios.reduce((sum, portfolio) => sum + portfolio.invested, 0) >
-            0;
-          const showHoldings = portfolios.length > 0;
-
           if (item.name === "Connect") {
             return (
               <BrokerConnectDropdown
@@ -106,48 +115,50 @@ export function NavPortfolio({
             );
           }
 
+          const target = getTarget(item);
+          const isActive = pathname === target;
+
+          const disabled =
+            !target ||
+            (item.needsHoldings && !hasHoldings) ||
+            (item.name === "Overview" && !hasInvested) ||
+            (item.name === "Holdings" && !hasPortfolios);
+
           return (
-            <SidebarMenuItem
-              key={item.name}
-              onClick={() => {
-                if (!target) {
-                  router.push("/explore/securities");
-                  return;
-                }
-
-                if (item.name === "Backtest") {
-                  const currentStart = searchParams.get("start");
-                  const currentEnd = searchParams.get("end");
-
-                  let start = currentStart;
-                  let end = currentEnd;
-
-                  if (!start || !end) {
-                    const today = startOfDay(new Date());
-                    const oneYearAgo = startOfDay(new Date());
-                    oneYearAgo.setFullYear(today.getFullYear() - 1);
-
-                    start = formatDate(oneYearAgo);
-                    end = formatDate(today);
-                  }
-
-                  router.push(`${target}?start=${start}&end=${end}`);
-                  return;
-                }
-
-                router.push(target);
-              }}
-            >
+            <SidebarMenuItem key={item.name}>
               <SidebarMenuButton
-                disabled={
-                  !target ||
-                  (item.name == "Overview" && !showTreemap) ||
-                  (item.name == "Holdings" && !showHoldings)
-                }
+                disabled={disabled}
                 isActive={isActive}
                 tooltip={`Portfolio ${item.name}`}
+                onClick={() => {
+                  if (!target) {
+                    router.push("/explore/nifty-indices");
+                    return;
+                  }
+
+                  if (item.name === "Backtest") {
+                    const today = startOfDay(new Date());
+
+                    const start =
+                      searchParams.get("start") ??
+                      formatDate(
+                        new Date(
+                          today.getFullYear() - 1,
+                          today.getMonth(),
+                          today.getDate(),
+                        ),
+                      );
+
+                    const end = searchParams.get("end") ?? formatDate(today);
+
+                    router.push(`${target}?start=${start}&end=${end}`);
+                    return;
+                  }
+
+                  router.push(target);
+                }}
               >
-                {item.icon && <item.icon />}
+                <item.icon />
                 <span>{item.name}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>

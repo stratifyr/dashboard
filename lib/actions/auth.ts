@@ -9,8 +9,6 @@ import {
   loginWithCredentials,
   resetPassword,
 } from "@/lib/api/login";
-import { getPortfolios } from "@/lib/api/portfolio";
-import { Portfolio } from "@/lib/types/portfolio";
 import { LoginSchema, ResetPasswordSchema } from "@/lib/types/login";
 import { FormState } from "@/lib/types/form-state";
 
@@ -47,8 +45,6 @@ export async function login(
 
   const { username, password, email, otp, playUser } = parsed.data;
 
-  let portfolios: Portfolio[] | null = [];
-
   try {
     let token: string;
 
@@ -67,23 +63,13 @@ export async function login(
       path: "/",
       sameSite: "lax",
     });
-
-    portfolios = await getPortfolios();
   } catch (error) {
     return {
       message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
-  if (portfolios) {
-    if (portfolios.length == 1) {
-      redirect(`/portfolios/${portfolios[0].id}/treemap`);
-    } else {
-      redirect(`/portfolios/treemap`);
-    }
-  }
-
-  redirect("/explore/securities");
+  redirect("/portfolios/treemap");
 }
 
 export async function loginWithAuthProvider(
@@ -100,8 +86,6 @@ export async function loginWithAuthProvider(
     }
   }
 
-  let portfolios: Portfolio[] | null = [];
-
   try {
     const token = await loginUsingAuthProvider(provider, params);
 
@@ -114,23 +98,13 @@ export async function loginWithAuthProvider(
       path: "/",
       sameSite: "lax",
     });
-
-    portfolios = await getPortfolios();
   } catch (error) {
     return {
       message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
-  if (portfolios) {
-    if (portfolios.length == 1) {
-      return { redirect: `/portfolios/${portfolios[0].id}/treemap` };
-    } else {
-      return { redirect: `/portfolios/treemap` };
-    }
-  }
-
-  return { redirect: "/explore/securities" };
+  return { redirect: "/portfolios/treemap" };
 }
 
 export async function logout() {

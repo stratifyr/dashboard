@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { getPortfolioByID } from "@/lib/api/portfolio";
 
@@ -15,10 +15,14 @@ export default async function Page({
 
   const portfolio = await getPortfolioByID(Number(id));
 
-  if (portfolio == null) {
+  if (!portfolio) {
     notFound();
+  }
 
-    return;
+  const canShowAllocationPage = portfolio.invested > 0;
+
+  if (!canShowAllocationPage) {
+    redirect(`/portfolios/${id}/holdings`);
   }
 
   return (

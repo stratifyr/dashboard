@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 import HoldingsTreeMap from "@/components/dashboard/holdings-treemap";
@@ -7,10 +7,12 @@ import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consoli
 export default async function Page() {
   const portfolios = await getPortfolios();
 
-  if (portfolios == null) {
-    notFound();
+  if (!portfolios || portfolios.length === 0) {
+    redirect("/explore/nifty-indices");
+  }
 
-    return;
+  if (portfolios.length === 1) {
+    redirect(`/portfolios/${portfolios[0].id}/treemap`);
   }
 
   const aggregatedSecurities = portfolios.flatMap((p) => p.holdings ?? []);
