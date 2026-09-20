@@ -28,7 +28,7 @@ const navItems: {
   name: string;
   icon: LucideIcon;
   consolidatedPath?: string;
-  path: string;
+  path?: string;
 }[] = [
   {
     name: "Overview",
@@ -66,7 +66,6 @@ const navItems: {
   {
     name: "Connect",
     icon: Radio,
-    path: "/portfolios/[id]/sync",
   },
 ];
 
@@ -90,7 +89,7 @@ export function NavPortfolio({
       <SidebarMenu>
         {navItems.map((item) => {
           const target = portfolioId
-            ? item.path.replace("[id]", portfolioId)
+            ? item.path?.replace("[id]", portfolioId)
             : item.consolidatedPath || null;
           const isActive = pathName === target;
           const showTreemap =
