@@ -1,7 +1,8 @@
-import { useActionState, useCallback, useEffect, useRef } from "react";
-import { toast } from "sonner";
+import { useActionState, useCallback } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 import { SecurityBlock } from "@/components/dashboard/security-block";
 import { Security } from "@/lib/types/security";
 import { FormState } from "@/lib/types/form-state";
@@ -36,23 +37,8 @@ export function UniverseAddSecurityForm({
     undefined,
   );
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Security added to universe");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
-    }
-  }, [formState, onSuccess]);
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnSuccess(formState, onSuccess, "Security added to universe");
+  useOnError(formState);
 
   return (
     <form action={formAction} className="space-y-4">

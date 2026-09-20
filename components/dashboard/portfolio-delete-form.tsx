@@ -1,7 +1,8 @@
-import { useActionState, useCallback, useEffect, useRef } from "react";
-import { toast } from "sonner";
+import { useActionState, useCallback } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 import { Portfolio } from "@/lib/types/portfolio";
 import { FormState } from "@/lib/types/form-state";
 import { removePortfolio } from "@/lib/actions/portfolio";
@@ -25,23 +26,8 @@ export function DeletePortfolioForm({
     undefined,
   );
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Portfolio deleted");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
-    }
-  }, [formState, onSuccess]);
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnSuccess(formState, onSuccess, "Portfolio deleted");
+  useOnError(formState);
 
   return (
     <form action={formAction} className="space-y-4">

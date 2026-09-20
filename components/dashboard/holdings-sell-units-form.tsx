@@ -1,12 +1,13 @@
-import { useActionState, useCallback, useEffect, useRef } from "react";
+import { useActionState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "sonner";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { asINR } from "@/lib/utils";
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 import { SecurityBlock } from "@/components/dashboard/security-block";
 import {
   Form,
@@ -62,23 +63,8 @@ export function SellUnitsForm({
     mode: "onChange",
   });
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Holding sold");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 100);
-    }
-  }, [formState, onSuccess]);
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnSuccess(formState, onSuccess, "Holding sold");
+  useOnError(formState);
 
   return (
     <Form {...form}>

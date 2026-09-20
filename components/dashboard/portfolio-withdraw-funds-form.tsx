@@ -1,8 +1,10 @@
-import { useActionState, useCallback, useEffect, useRef } from "react";
+import { useActionState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "sonner";
+
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 
 import { updatePortfolio } from "@/lib/actions/portfolio";
 import {
@@ -52,23 +54,8 @@ export function WithdrawFundsForm({
     mode: "onChange",
   });
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Funds withdrawn");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
-    }
-  }, [formState, onSuccess]);
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnSuccess(formState, onSuccess, "Funds withdrawn");
+  useOnError(formState);
 
   return (
     <Form {...form}>

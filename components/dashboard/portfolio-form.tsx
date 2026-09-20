@@ -1,8 +1,10 @@
 "use client";
 
 import { z } from "zod";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { createPortfolio } from "@/lib/actions/portfolio";
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,7 +27,6 @@ import {
 } from "@/components/ui/select";
 import * as React from "react";
 import { PortfolioCreate, PortfolioCreateSchema } from "@/lib/types/portfolio";
-import { toast } from "sonner";
 import { Index } from "@/lib/types";
 
 type PortfolioFormProps = {
@@ -50,23 +51,8 @@ export function PortfolioForm({ indices, onSuccess }: PortfolioFormProps) {
     },
   });
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Portfolio created");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
-    }
-  }, [formState, onSuccess]);
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnSuccess(formState, onSuccess, "Portfolio created");
+  useOnError(formState);
 
   return (
     <Form {...form}>
