@@ -39,7 +39,7 @@ export async function createPortfolio(
     portfolio = await postPortfolio(parsed.data);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -78,7 +78,7 @@ export async function updatePortfolio(
     portfolio = await patchPortfolio(id, parsed.data);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "Something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -95,7 +95,7 @@ export async function removePortfolio(
     await deletePortfolio(id);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "Something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 

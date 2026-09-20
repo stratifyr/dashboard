@@ -28,7 +28,7 @@ export async function updateStrategy(
     await patchStrategy(strategyId, parsed.data);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "Something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 

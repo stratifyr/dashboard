@@ -1,5 +1,5 @@
-import { useActionState, useCallback, useEffect } from "react";
-import { CircleCheck } from "lucide-react";
+import { useActionState, useCallback, useEffect, useRef } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Portfolio } from "@/lib/types/portfolio";
@@ -25,13 +25,23 @@ export function DeletePortfolioForm({
     undefined,
   );
 
+  const toastShownRef = useRef(false);
+
   useEffect(() => {
-    if (formState?.success) {
+    if (formState?.success && !toastShownRef.current) {
+      toastShownRef.current = true;
+      toast.success("Portfolio deleted");
       setTimeout(() => {
         onSuccess?.();
       }, 500);
     }
   }, [formState, onSuccess]);
+
+  useEffect(() => {
+    if (formState?.message && !formState?.success) {
+      toast.error(formState.message);
+    }
+  }, [formState]);
 
   return (
     <form action={formAction} className="space-y-4">
@@ -39,10 +49,6 @@ export function DeletePortfolioForm({
         This action cannot be undone. Deleting will permanently remove the
         portfolio and the associate data.
       </p>
-
-      {formState?.message && (
-        <p className="text-sm text-red-500">{formState.message}</p>
-      )}
 
       <div className="flex flex-row gap-2 items-center">
         <Button
@@ -52,9 +58,6 @@ export function DeletePortfolioForm({
         >
           Delete
         </Button>
-        {formState?.success && (
-          <CircleCheck size={20} className="text-profit" />
-        )}
       </div>
     </form>
   );
