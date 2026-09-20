@@ -1,8 +1,10 @@
-import { useActionState, useCallback, useEffect, useRef } from "react";
+import { useActionState, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
+
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -46,17 +48,7 @@ export function UniverseEditForm({
     mode: "onChange",
   });
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Universe updated");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
-    }
-  }, [formState, onSuccess]);
+  useOnSuccess(formState, onSuccess, "Universe updated");
 
   useEffect(() => {
     if (formState?.message && !formState?.success) {

@@ -1,7 +1,8 @@
-import { useActionState, useCallback, useEffect, useRef } from "react";
+import { useActionState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
 import { removeMarketDataJob } from "@/lib/actions/market-data-job";
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -24,17 +25,7 @@ export function DataJobDeleteForm({ job, onSuccess }: DataJobDeleteFormProps) {
     undefined,
   );
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Data job deleted");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
-    }
-  }, [formState, onSuccess]);
+  useOnSuccess(formState, onSuccess, "Data job deleted");
 
   useEffect(() => {
     if (formState?.message && !formState?.success) {

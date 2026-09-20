@@ -1,8 +1,10 @@
-import { useActionState, useCallback, useEffect, useRef } from "react";
+import { useActionState, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
+
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
 
 import { asINR } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -65,17 +67,7 @@ export function HoldingsAddUnitsForm({
     mode: "onChange",
   });
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Holding updated");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
-    }
-  }, [formState, onSuccess]);
+  useOnSuccess(formState, onSuccess, "Holding updated");
 
   useEffect(() => {
     if (formState?.message && !formState?.success) {

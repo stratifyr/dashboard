@@ -15,6 +15,7 @@ import { CircleCheck, Plus, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
 import {
   Form,
   FormField,
@@ -89,13 +90,15 @@ export function UpdateStrategyForm({
     mode: "onChange",
   });
 
+  useOnSuccess(formState, onSuccess, "Strategy updated");
+
   useEffect(() => {
-    if (formState?.success) {
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
-    }
-  }, [formState, onSuccess]);
+    return () => {
+      if (inputDebounceRef.current) {
+        clearTimeout(inputDebounceRef.current);
+      }
+    };
+  }, []);
 
   const { setValue, watch } = form;
   const strategyMetrics = watch("strategyMetrics");

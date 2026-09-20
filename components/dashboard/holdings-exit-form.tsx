@@ -1,4 +1,4 @@
-import { useActionState, useCallback, useEffect, useRef } from "react";
+import { useActionState, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { asINR } from "@/lib/utils";
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { SecurityBlock } from "@/components/dashboard/security-block";
 import {
@@ -62,17 +63,7 @@ export function HoldingsExitForm({
     mode: "onChange",
   });
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Holding exited");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 100);
-    }
-  }, [formState, onSuccess]);
+  useOnSuccess(formState, onSuccess, "Holding exited");
 
   useEffect(() => {
     if (formState?.message && !formState?.success) {

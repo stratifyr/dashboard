@@ -1,7 +1,8 @@
-import { useActionState, useCallback, useEffect, useRef } from "react";
+import { useActionState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useOnSuccess } from "@/lib/hooks/use-on-success";
 import { SecurityBlock } from "@/components/dashboard/security-block";
 import { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
 import { FormState } from "@/lib/types/form-state";
@@ -28,17 +29,7 @@ export function HoldingsDeleteForm({
     undefined,
   );
 
-  const toastShownRef = useRef(false);
-
-  useEffect(() => {
-    if (formState?.success && !toastShownRef.current) {
-      toastShownRef.current = true;
-      toast.success("Holding deleted");
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
-    }
-  }, [formState, onSuccess]);
+  useOnSuccess(formState, onSuccess, "Holding deleted");
 
   useEffect(() => {
     if (formState?.message && !formState?.success) {
