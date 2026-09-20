@@ -1,5 +1,5 @@
-import { useActionState, useCallback, useEffect } from "react";
-import { CircleCheck } from "lucide-react";
+import { useActionState, useCallback, useEffect, useRef } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { SecurityBlock } from "@/components/dashboard/security-block";
@@ -80,13 +80,23 @@ export function HoldingsAddForm({
     mode: "onChange",
   });
 
+  const toastShownRef = useRef(false);
+
   useEffect(() => {
-    if (formState?.success) {
+    if (formState?.success && !toastShownRef.current) {
+      toastShownRef.current = true;
+      toast.success("Holding added");
       setTimeout(() => {
         onSuccess?.();
       }, 500);
     }
   }, [formState, onSuccess]);
+
+  useEffect(() => {
+    if (formState?.message && !formState?.success) {
+      toast.error(formState.message);
+    }
+  }, [formState]);
 
   return (
     <Form {...form}>
@@ -139,17 +149,10 @@ export function HoldingsAddForm({
           )}
         />
 
-        {formState?.message && (
-          <p className="text-sm text-red-500">{formState.message}</p>
-        )}
-
         <div className="flex flex-row gap-2 items-center">
           <Button disabled={isPending || formState?.success} type="submit">
             Confirm
           </Button>
-          {formState?.success && (
-            <CircleCheck size={20} className="text-profit" />
-          )}
         </div>
       </form>
     </Form>

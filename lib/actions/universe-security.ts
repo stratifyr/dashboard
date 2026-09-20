@@ -32,7 +32,7 @@ export async function createUniverseSecurity(
     });
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -66,7 +66,7 @@ export async function buyHolding(
     await patchUniverseSecurity(universeSecurityId, parsed.data);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -98,7 +98,7 @@ export async function editUniverseSecurity(
     await patchUniverseSecurity(universeSecurityId, parsed.data);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -132,7 +132,7 @@ export async function sellHolding(
     await patchUniverseSecurity(universeSecurityId, parsed.data);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -178,7 +178,7 @@ export async function replaceHolding(
     await patchUniverseSecurity(universeSecurityId, parsed.data);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -195,7 +195,7 @@ export async function removeHolding(
     await patchUniverseSecurity(id, { removeHolding: true });
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "Something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -213,7 +213,7 @@ export async function removeUniverseSecurity(
     await deleteUniverseSecurity(id);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "Something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 

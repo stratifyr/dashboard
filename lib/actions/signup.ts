@@ -39,7 +39,7 @@ export async function signupUser(
     });
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 

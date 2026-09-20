@@ -1,7 +1,7 @@
 "use client";
 
 import { z } from "zod";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { createPortfolio } from "@/lib/actions/portfolio";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/select";
 import * as React from "react";
 import { PortfolioCreate, PortfolioCreateSchema } from "@/lib/types/portfolio";
-import { CircleCheck } from "lucide-react";
+import { toast } from "sonner";
 import { Index } from "@/lib/types";
 
 type PortfolioFormProps = {
@@ -50,13 +50,23 @@ export function PortfolioForm({ indices, onSuccess }: PortfolioFormProps) {
     },
   });
 
+  const toastShownRef = useRef(false);
+
   useEffect(() => {
-    if (formState?.success) {
+    if (formState?.success && !toastShownRef.current) {
+      toastShownRef.current = true;
+      toast.success("Portfolio created");
       setTimeout(() => {
         onSuccess?.();
       }, 500);
     }
   }, [formState, onSuccess]);
+
+  useEffect(() => {
+    if (formState?.message && !formState?.success) {
+      toast.error(formState.message);
+    }
+  }, [formState]);
 
   return (
     <Form {...form}>
@@ -141,9 +151,6 @@ export function PortfolioForm({ indices, onSuccess }: PortfolioFormProps) {
             </FormItem>
           )}
         />
-        {formState?.message && (
-          <p className="text-sm text-red-500">{formState.message}</p>
-        )}
         <div className="flex flex-row gap-2 items-center">
           <Button
             disabled={
@@ -153,9 +160,6 @@ export function PortfolioForm({ indices, onSuccess }: PortfolioFormProps) {
           >
             Save
           </Button>
-          {formState?.success && (
-            <CircleCheck size={20} className="text-profit" />
-          )}
         </div>
       </form>
     </Form>

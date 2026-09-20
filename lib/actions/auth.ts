@@ -71,7 +71,7 @@ export async function login(
     portfolios = await getPortfolios();
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -163,7 +163,7 @@ export async function resetUserPassword(
     redirect("/login");
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 }

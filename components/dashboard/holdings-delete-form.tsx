@@ -1,5 +1,5 @@
-import { useActionState, useCallback, useEffect } from "react";
-import { CircleCheck } from "lucide-react";
+import { useActionState, useCallback, useEffect, useRef } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { SecurityBlock } from "@/components/dashboard/security-block";
@@ -28,13 +28,23 @@ export function HoldingsDeleteForm({
     undefined,
   );
 
+  const toastShownRef = useRef(false);
+
   useEffect(() => {
-    if (formState?.success) {
+    if (formState?.success && !toastShownRef.current) {
+      toastShownRef.current = true;
+      toast.success("Holding deleted");
       setTimeout(() => {
         onSuccess?.();
       }, 500);
     }
   }, [formState, onSuccess]);
+
+  useEffect(() => {
+    if (formState?.message && !formState?.success) {
+      toast.error(formState.message);
+    }
+  }, [formState]);
 
   return (
     <form action={formAction} className="space-y-4">
@@ -55,10 +65,6 @@ export function HoldingsDeleteForm({
         impact the alignment with your investment strategy.
       </p>
 
-      {formState?.message && (
-        <p className="text-sm text-red-500">{formState.message}</p>
-      )}
-
       <div className="flex flex-row gap-2 items-center">
         <Button
           disabled={isPending || formState?.success}
@@ -67,9 +73,6 @@ export function HoldingsDeleteForm({
         >
           Delete
         </Button>
-        {formState?.success && (
-          <CircleCheck size={20} className="text-profit" />
-        )}
       </div>
     </form>
   );

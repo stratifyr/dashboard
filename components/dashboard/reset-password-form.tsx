@@ -1,4 +1,5 @@
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { toast } from "sonner";
 
 import { resetUserPassword } from "@/lib/actions/auth";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,15 @@ export function ResetPasswordForm() {
     resetUserPassword,
     undefined,
   );
+
+  const toastShownRef = useRef(false);
+
+  useEffect(() => {
+    if (formState?.message && !formState?.errors && !toastShownRef.current) {
+      toastShownRef.current = true;
+      toast.error(formState.message);
+    }
+  }, [formState]);
 
   return (
     <form action={formAction} className="space-y-6">
@@ -42,10 +52,6 @@ export function ResetPasswordForm() {
           </p>
         )}
       </div>
-
-      {formState?.message && (
-        <p className="text-sm text-red-500">{formState.message}</p>
-      )}
 
       <Button type="submit" disabled={isPending} className="w-full">
         Reset

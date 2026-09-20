@@ -20,7 +20,7 @@ export async function createMarketDataJob(
     });
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
@@ -38,7 +38,7 @@ export async function removeMarketDataJob(
     await deleteMarketDataJob(marketDataJobId);
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "something went wrong!",
+      message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
