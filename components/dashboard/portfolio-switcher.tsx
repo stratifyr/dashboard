@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Box, Briefcase, ChevronsUpDown, Globe, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -22,7 +22,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Sidebar,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -33,9 +32,8 @@ import { Portfolio } from "@/lib/types/portfolio";
 import { User } from "@/lib/types/user";
 import { Index } from "@/lib/types";
 
-interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
+interface PortfolioSwitcherProps {
   activePortfolio: Portfolio | null;
-  setActivePortfolioAction: React.Dispatch<Portfolio | null>;
   portfolios: Portfolio[];
   indices: Index[];
   user: User;
@@ -43,58 +41,26 @@ interface PortfolioSwitcherProps extends React.ComponentProps<typeof Sidebar> {
 
 export function PortfolioSwitcher({
   activePortfolio,
-  setActivePortfolioAction,
   portfolios,
   indices,
   user,
 }: PortfolioSwitcherProps) {
-  const [createPortfolioDialogOpen, setCreatePortfolioDialogOpen] =
-    useState<boolean>(false);
   const { isMobile } = useSidebar();
   const router = useRouter();
-  const pathName = usePathname();
-  const searchParams = useSearchParams();
-  const search = searchParams.toString();
+  const pathname = usePathname();
+  const currentPage =
+    pathname.match(/\/portfolios(?:\/\d+)?\/([^/]+)/)?.[1] ?? "treemap";
 
-  const portfolioIdMatch = pathName.match(/\/portfolios\/(\d+)/);
-  const portfolioId = portfolioIdMatch ? portfolioIdMatch[1] : null;
+  const navigateToPortfolio = (portfolioId: number | null) => {
+    router.push(
+      portfolioId
+        ? `/portfolios/${portfolioId}/${currentPage}`
+        : `/portfolios/${currentPage}`,
+    );
+  };
 
-  // Reset active portfolio if URL has no portfolio id
-  useEffect(() => {
-    if (pathName.includes("portfolios") && !portfolioId) {
-      setActivePortfolioAction(null);
-    }
-  }, [pathName, portfolioId, setActivePortfolioAction]);
-
-  // Sync URL with activePortfolio
-  useEffect(() => {
-    const portfolioId = activePortfolio?.id;
-    if (!portfolioId) return;
-
-    const segments = pathName.split("/");
-
-    // Case: /portfolios/:id/:page
-    if (segments.length === 4) {
-      if (segments[2] !== portfolioId.toString()) {
-        segments[2] = portfolioId.toString();
-
-        const next = `${segments.join("/")}${search ? `?${search}` : ""}`;
-
-        router.push(next);
-      }
-    }
-
-    // Case: /portfolios/:page  → inject id
-    if (segments.length === 3 && segments[1] === "portfolios") {
-      const target = `/portfolios/${portfolioId}/${segments[2]}`;
-      const current = `${pathName}${search ? `?${search}` : ""}`;
-      const next = `${target}${search ? `?${search}` : ""}`;
-
-      if (current !== next) {
-        router.push(next);
-      }
-    }
-  }, [activePortfolio, pathName, search, router]);
+  const [createPortfolioDialogOpen, setCreatePortfolioDialogOpen] =
+    useState(false);
 
   return (
     <div>
@@ -165,17 +131,7 @@ export function PortfolioSwitcher({
               {portfolios.length >= 2 && (
                 <>
                   <DropdownMenuItem
-                    onClick={() => {
-                      setActivePortfolioAction(null);
-
-                      if (pathName.endsWith("holdings")) {
-                        router.push("/portfolios/holdings");
-                      } else if (pathName.endsWith("allocation")) {
-                        router.push("/portfolios/allocation");
-                      } else {
-                        router.push("/portfolios/treemap");
-                      }
-                    }}
+                    onClick={() => navigateToPortfolio(null)}
                     className="gap-1 p-1"
                   >
                     <div className="flex size-6 items-center justify-center rounded-md">
@@ -199,7 +155,7 @@ export function PortfolioSwitcher({
               {portfolios.map((p) => (
                 <DropdownMenuItem
                   key={p.name}
-                  onClick={() => setActivePortfolioAction(p)}
+                  onClick={() => navigateToPortfolio(p.id)}
                   className="gap-1 p-1"
                 >
                   <Avatar className="p-0 m-0 h-8 w-8 rounded-lg items-center justify-center">

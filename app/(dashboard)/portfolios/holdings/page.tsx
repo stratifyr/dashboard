@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidted-card";
@@ -7,10 +7,12 @@ import { HoldingsConsolidatedTable } from "@/components/dashboard/holdings-conso
 export default async function Page() {
   const portfolios = await getPortfolios();
 
-  if (portfolios == null) {
-    notFound();
+  if (!portfolios || portfolios.length === 0) {
+    redirect("/explore/nifty-indices");
+  }
 
-    return;
+  if (portfolios.length === 1) {
+    redirect(`/portfolios/${portfolios[0].id}/holdings`);
   }
 
   const aggregatedSecurities = portfolios.flatMap((p) => p.holdings ?? []);

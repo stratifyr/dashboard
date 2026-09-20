@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 import {
@@ -43,8 +42,7 @@ export async function createPortfolio(
     };
   }
 
-  revalidatePath("/");
-  redirect(`/portfolios/${portfolio?.id}/universe`);
+  return { success: true, redirect: `/portfolios/${portfolio?.id}/universe` };
 }
 
 export async function updatePortfolio(
@@ -99,6 +97,5 @@ export async function removePortfolio(
     };
   }
 
-  revalidatePath("/");
-  return { success: true };
+  return { success: true, redirect: "/portfolios/treemap" };
 }

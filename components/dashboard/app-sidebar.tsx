@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { usePathname } from "next/navigation";
 
 import {
@@ -30,33 +29,20 @@ export function AppSidebar({
   indices,
   ...props
 }: AppSidebarProps) {
-  const pathName = usePathname();
-  const portfolioIdMatch = pathName.match(/\/portfolios\/(\d+)/);
-  const portfolioId = portfolioIdMatch ? portfolioIdMatch[1] : null;
+  const pathname = usePathname();
+  const portfolioIdMatch = pathname.match(/\/portfolios\/(\d+)/);
+  const portfolioId = portfolioIdMatch ? Number(portfolioIdMatch[1]) : null;
 
-  let initialPortfolio: Portfolio | null =
-    portfolios.length > 0 && portfolioIdMatch ? portfolios[0] : null;
-
-  if (portfolioId) {
-    const portfolioFromPath: Portfolio | undefined = portfolios.find(
-      (p) => p.id.toString() == portfolioId,
-    );
-
-    if (portfolioFromPath) {
-      initialPortfolio = portfolioFromPath;
-    }
-  }
-
-  const [activePortfolio, setActivePortfolio] = useState<Portfolio | null>(
-    initialPortfolio,
-  );
+  const activePortfolio =
+    portfolioId !== null
+      ? (portfolios.find((p) => p.id === portfolioId) ?? null)
+      : null;
 
   return (
     <Sidebar collapsible="icon" {...props} variant="floating">
       <SidebarHeader>
         <PortfolioSwitcher
           activePortfolio={activePortfolio}
-          setActivePortfolioAction={setActivePortfolio}
           portfolios={portfolios}
           indices={indices}
           user={user}
