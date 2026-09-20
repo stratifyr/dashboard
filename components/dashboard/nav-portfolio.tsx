@@ -11,6 +11,7 @@ import {
   type LucideIcon,
   PanelsLeftBottom,
   PieChartIcon,
+  Radio,
 } from "lucide-react";
 
 import {
@@ -60,6 +61,11 @@ const navItems: {
     name: "Backtest",
     icon: HistoryIcon,
     path: "/portfolios/[id]/backtest",
+  },
+  {
+    name: "Connect",
+    icon: Radio,
+    path: "/portfolios/[id]/sync",
   },
 ];
 
