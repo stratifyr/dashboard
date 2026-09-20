@@ -1,10 +1,10 @@
-import { useActionState, useCallback, useEffect } from "react";
+import { useActionState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "sonner";
 
 import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 
 import { Input } from "@/components/ui/input";
 import { asINR } from "@/lib/utils";
@@ -56,12 +56,7 @@ export function HoldingsEditForm({
   });
 
   useOnSuccess(formState, onSuccess, "Holding updated");
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnError(formState);
 
   return (
     <Form {...form}>

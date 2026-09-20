@@ -1,10 +1,10 @@
-import { useActionState, useCallback, useEffect } from "react";
+import { useActionState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "sonner";
 
 import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -49,12 +49,7 @@ export function UniverseEditForm({
   });
 
   useOnSuccess(formState, onSuccess, "Universe updated");
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnError(formState);
 
   return (
     <Form {...form}>

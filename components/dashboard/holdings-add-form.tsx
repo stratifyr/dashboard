@@ -1,8 +1,8 @@
-import { useActionState, useCallback, useEffect } from "react";
-import { toast } from "sonner";
+import { useActionState, useCallback } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 import { SecurityBlock } from "@/components/dashboard/security-block";
 import { buyHolding } from "@/lib/actions/universe-security";
 import { Portfolio } from "@/lib/types/portfolio";
@@ -82,12 +82,7 @@ export function HoldingsAddForm({
   });
 
   useOnSuccess(formState, onSuccess, "Holding added");
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnError(formState);
 
   return (
     <Form {...form}>

@@ -1,8 +1,8 @@
-import { useActionState, useCallback, useEffect } from "react";
-import { toast } from "sonner";
+import { useActionState, useCallback } from "react";
 
 import { createMarketDataJob } from "@/lib/actions/market-data-job";
 import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -25,12 +25,7 @@ export function DataJobAddForm({ job, onSuccess }: DataJobAddFormProps) {
   );
 
   useOnSuccess(formState, onSuccess, "Data job created");
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnError(formState);
 
   return (
     <form action={formAction} className="space-y-4">

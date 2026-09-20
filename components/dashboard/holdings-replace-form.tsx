@@ -1,14 +1,14 @@
-import { useActionState, useCallback, useEffect } from "react";
+import { useActionState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { notFound } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ReplaceIcon } from "lucide-react";
-import { toast } from "sonner";
 
 import { Input } from "@/components/ui/input";
 import { asINR } from "@/lib/utils";
 import { useOnSuccess } from "@/lib/hooks/use-on-success";
+import { useOnError } from "@/lib/hooks/use-on-error";
 import { SecurityBlock } from "@/components/dashboard/security-block";
 import {
   Form,
@@ -95,12 +95,7 @@ export function HoldingsReplaceForm({
   });
 
   useOnSuccess(formState, onSuccess, "Holding replaced");
-
-  useEffect(() => {
-    if (formState?.message && !formState?.success) {
-      toast.error(formState.message);
-    }
-  }, [formState]);
+  useOnError(formState);
 
   return (
     <Form {...form}>
