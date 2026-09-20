@@ -22,6 +22,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { Portfolio } from "@/lib/types/portfolio";
+import { BrokerConnectDropdown } from "@/components/dashboard/broker-connect-dropdown";
 
 const navItems: {
   name: string;
@@ -96,6 +97,10 @@ export function NavPortfolio({
             portfolios.reduce((sum, portfolio) => sum + portfolio.invested, 0) >
             0;
           const showHoldings = portfolios.length > 0;
+
+          if (item.name === "Connect") {
+            return <BrokerConnectDropdown key={item.name} disabled={!target} />;
+          }
 
           return (
             <SidebarMenuItem
