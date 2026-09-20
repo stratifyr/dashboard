@@ -73,7 +73,7 @@ export function BrokerConnectDropdown({
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
-          className="min-w-45 rounded-lg"
+          className="min-w-40 rounded-lg"
           align="start"
           side={isMobile ? "bottom" : "right"}
           sideOffset={4}

@@ -98,7 +98,12 @@ export function NavPortfolio({
           const showHoldings = portfolios.length > 0;
 
           if (item.name === "Connect") {
-            return <BrokerConnectDropdown key={item.name} disabled={!target} />;
+            return (
+              <BrokerConnectDropdown
+                key={item.name}
+                disabled={!activePortfolio}
+              />
+            );
           }
 
           return (
