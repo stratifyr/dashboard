@@ -21,7 +21,7 @@ out of scope and unreadable (`external_directory: deny` in `.opencode/opencode.j
 - Backend envelope: success `{ data }`, failure `{ error: { message } }`
 - Backend paths are service-prefixed under API_HOST (`/api/portfolio-service/...`, `/api/account-service/...`)
 - Mutations: Server Actions in `lib/actions/*` — zod-parse FormData via schemas in `lib/types/*`, return `FormState` (`{ success?, message?, redirect? }` from `lib/types/form-state.ts`; OAuth flow returns `{ redirect }` for client-side nav)
-- Unauthenticated endpoints (OTP login, signup, payment) proxied in `app/api/*/route.tsx` handlers
+- Unauthenticated endpoints (OTP login, signup) proxied in `app/api/*/route.tsx` handlers
 - Post-login redirect depends on portfolio count (`lib/actions/auth.ts`): 0 -> /explore/securities, 1 -> /portfolios/[id]/treemap, else /portfolios/treemap
 
 ## Conventions

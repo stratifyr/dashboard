@@ -48,11 +48,6 @@ const navItems: {
     path: "/explore/data-jobs",
     role: "ADMIN",
   },
-  // {
-  //   name: "Plans",
-  //   icon: Layers,
-  //   path: "/explore/plans",
-  // },
 ];
 
 type NavExploreProps = {

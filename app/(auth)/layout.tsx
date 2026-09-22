@@ -14,12 +14,6 @@ export default function AuthLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      {/*<Link href="/signup" className="p-0">*/}
-      {/*  <div className="hidden lg:flex relative shimmer-border justify-center top-0 left-0 right-0 z-50 text-center text-sm font-semibold py-2 px-4 select-none border-b border-transparent hover:border-muted-foreground backdrop-blur-[2px]">*/}
-      {/*    Limited-time offer: Sign up now and unlock the Prime Plan for free!*/}
-      {/*  </div>*/}
-      {/*</Link>*/}
-
       <div className="min-h-screen bg-tech-grid grid grid-cols-1 lg:grid-cols-2">
         <div className="hidden lg:flex lg:flex-col px-6 pt-4">
           <Link href="/">
