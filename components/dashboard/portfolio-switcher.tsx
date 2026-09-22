@@ -28,6 +28,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { PortfolioForm } from "@/components/dashboard/portfolio-form";
+import { navItems } from "@/components/dashboard/nav-portfolio";
 import { Portfolio } from "@/lib/types/portfolio";
 import { User } from "@/lib/types/user";
 import { Index } from "@/lib/types";
@@ -51,11 +52,23 @@ export function PortfolioSwitcher({
   const currentPage =
     pathname.match(/\/portfolios(?:\/\d+)?\/([^/]+)/)?.[1] ?? "treemap";
 
+  const consolidatedPaths = new Set(
+    navItems
+      .map((item) => item.consolidatedPath)
+      .filter((path): path is string => path != null),
+  );
+
   const navigateToPortfolio = (portfolioId: number | null) => {
+    if (portfolioId) {
+      router.push(`/portfolios/${portfolioId}/${currentPage}`);
+      return;
+    }
+
+    const target = `/portfolios/${currentPage}`;
     router.push(
-      portfolioId
-        ? `/portfolios/${portfolioId}/${currentPage}`
-        : `/portfolios/${currentPage}`,
+      consolidatedPaths.has(target)
+        ? target
+        : (navItems[0].consolidatedPath ?? target),
     );
   };
 

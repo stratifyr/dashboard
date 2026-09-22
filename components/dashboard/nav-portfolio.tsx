@@ -24,7 +24,7 @@ import {
 import { Portfolio } from "@/lib/types/portfolio";
 import { BrokerConnectDropdown } from "@/components/dashboard/broker-connect-dropdown";
 
-const navItems: {
+export const navItems: {
   name: string;
   icon: LucideIcon;
   consolidatedPath?: string;
