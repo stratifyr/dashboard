@@ -6,6 +6,7 @@ import {
   type LucideIcon,
   DatabaseArrowUp,
   PanelsTopLeft,
+  CalendarX,
 } from "lucide-react";
 
 import {
@@ -41,6 +42,12 @@ const navItems: {
     icon: Sigma,
     path: "/explore/metrics",
     role: null,
+  },
+  {
+    name: "Holidays",
+    icon: CalendarX,
+    path: "/explore/holidays",
+    role: "ADMIN",
   },
   {
     name: "Ingestion",

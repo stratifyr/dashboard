@@ -102,6 +102,8 @@ export function PortfolioSwitcher({
                         ? "Select Universe"
                         : activePortfolio
                           ? activePortfolio?.universe.name
+                              .toLowerCase()
+                              .replace(/\b\w/g, (char) => char.toUpperCase())
                           : "Consolidated Holdings"}
                     </div>
                   </div>
@@ -179,7 +181,11 @@ export function PortfolioSwitcher({
                       {p ? p.name : "Select Portfolio"}
                     </div>
                     <div className="truncate text-xs text-muted-foreground pt-0.5">
-                      {p ? p.universe.name : "Select Universe"}
+                      {p
+                        ? p.universe.name
+                            .toLowerCase()
+                            .replace(/\b\w/g, (char) => char.toUpperCase())
+                        : "Select Universe"}
                     </div>
                   </div>
                 </DropdownMenuItem>
