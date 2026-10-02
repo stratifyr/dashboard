@@ -52,6 +52,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
   ): ColumnDef<Security>[] =>
     metrics.map((metric) => ({
       accessorKey: metric.name,
+      meta: { className: "hidden md:table-cell" },
       header: () => {
         const [name, subscript] = metric.name.split("_");
 
@@ -191,6 +192,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
     },
     {
       accessorKey: "industry",
+      meta: { className: "hidden md:table-cell" },
       header: ({ column }) => {
         const uniqueIndustries = Array.from(
           new Set(column.getFacetedUniqueValues().keys()),
@@ -422,7 +424,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-[calc(100vh-55px)] px-4">
+        <div className="flex flex-col h-auto md:h-[calc(100dvh-55px)] px-4">
           <div className="flex items-center justify-between pb-4">
             <Input
               placeholder="Search"

@@ -115,6 +115,7 @@ export function PortfolioMetricsTable({
     },
     {
       accessorKey: "normalization",
+      meta: { className: "hidden md:table-cell" },
       header: () => <span>Normalization</span>,
       cell: ({ row }) => {
         const n = row.original.period;
@@ -217,6 +218,7 @@ export function PortfolioMetricsTable({
     },
     {
       accessorKey: "zNormalization",
+      meta: { className: "hidden md:table-cell" },
       header: () => <span>ZNormalization</span>,
       cell: ({ row }) => {
         const n = row.original.period;
@@ -258,6 +260,7 @@ export function PortfolioMetricsTable({
     },
     {
       accessorKey: "interpretation",
+      meta: { className: "hidden md:table-cell" },
       header: "Interpretation",
       cell: ({ row }) => {
         const { type } = row.original;
@@ -324,7 +327,7 @@ export function PortfolioMetricsTable({
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-[calc(100vh-109px)]">
+        <div className="flex flex-col h-auto md:h-[calc(100dvh-109px)]">
           <div className="flex items-center justify-between pb-2 gap-1">
             <Input
               placeholder="Search"

@@ -75,6 +75,7 @@ export function UniverseTable({
   ): ColumnDef<UniverseSecurity>[] =>
     metrics.map((metric) => ({
       accessorKey: metric.name,
+      meta: { className: "hidden md:table-cell" },
       header: () => {
         const [name, subscript] = metric.name.split("_");
 
@@ -299,6 +300,7 @@ export function UniverseTable({
     },
     {
       accessorKey: "industry",
+      meta: { className: "hidden md:table-cell" },
       header: ({ column }) => {
         const uniqueIndustries = Array.from(
           new Set(column.getFacetedUniqueValues().keys()),
@@ -466,7 +468,7 @@ export function UniverseTable({
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full flex-col">
-        <div className="flex flex-col h-[calc(100vh-109px)]">
+        <div className="flex flex-col h-auto md:h-[calc(100dvh-109px)]">
           <div className="flex justify-between pb-2 gap-1">
             <Input
               placeholder="Search"
