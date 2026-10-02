@@ -16,7 +16,11 @@ export function useColumnVisibility(
             return hiddenColumns;
           }
           const parsed: unknown = JSON.parse(savedVisibility);
-          if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+          if (
+            parsed !== null &&
+            typeof parsed === "object" &&
+            !Array.isArray(parsed)
+          ) {
             return { ...hiddenColumns, ...(parsed as VisibilityState) };
           }
           return hiddenColumns;
