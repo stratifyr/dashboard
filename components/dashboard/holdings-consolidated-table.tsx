@@ -111,6 +111,7 @@ export function HoldingsConsolidatedTable({
     },
     {
       accessorKey: "industry",
+      meta: { className: "hidden md:table-cell" },
       header: ({ column }) => {
         const uniqueIndustries = Array.from(
           new Set(column.getFacetedUniqueValues().keys()),
@@ -365,6 +366,7 @@ export function HoldingsConsolidatedTable({
     },
     {
       accessorKey: "LTP",
+      meta: { className: "hidden md:table-cell" },
       header: ({ column }) => {
         return (
           <Button
@@ -473,7 +475,7 @@ export function HoldingsConsolidatedTable({
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-[calc(100vh-137px)]">
+        <div className="flex flex-col h-auto md:h-[calc(100dvh-137px)]">
           <div className="flex items-center justify-between pb-2 gap-1">
             <Input
               placeholder="Search"

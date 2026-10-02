@@ -20,7 +20,10 @@ export default function PortfoliosConsolidatedCard({
           <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
             <InfoBlock portfolios={portfolios} />
             <div className="flex flex-row sm:flex-row gap-2 md:gap-5 w-full justify-center">
-              <div className="hidden md:block md:flex md:flex-row md:gap-5">
+              <div className="hidden md:flex md:flex-row md:gap-5">
+                <InvestmentBlock portfolios={portfolios} />
+              </div>
+              <div className="md:hidden">
                 <InvestmentBlock portfolios={portfolios} />
               </div>
               <ValueBlock portfolios={portfolios} />

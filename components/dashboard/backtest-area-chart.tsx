@@ -169,7 +169,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
   );
 
   return (
-    <Card className="py-4 sm:py-0 w-full h-[calc(100vh-242px)] pb-2 gap-2">
+    <Card className="py-4 sm:py-0 w-full h-auto md:h-[calc(100dvh-242px)] pb-2 gap-2">
       <CardHeader className="px-6 py-4 flex flex-row gap-10 items-center justify-between">
         <div className="flex flex-col gap-1">
           <span className="font-semibold">Performance</span>
@@ -211,7 +211,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
       <CardContent className="">
         <ChartContainer
           config={chartConfig}
-          className="px-1 w-full h-[calc(100vh-380px)]"
+          className="px-1 w-full h-[50dvh] md:h-[calc(100dvh-380px)]"
         >
           <AreaChart data={chartData}>
             <CartesianGrid vertical={false} />

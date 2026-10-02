@@ -42,16 +42,16 @@ export default async function DashboardLayout({
       <SidebarInset>
         <header className="flex h-12 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex w-full items-center justify-between gap-2 pl-4 pr-1 md:pl-1">
-            <div className="flex flex-row items-center">
+            <div className="flex flex-row items-center min-w-0">
               <SidebarTrigger className="-ml-1" />
               <Separator
                 orientation="vertical"
                 className="mr-1 data-[orientation=vertical]:h-4"
               />
-              <PathLabel />
+              <div className="truncate"><PathLabel /></div>
             </div>
             <div className="flex flex-row gap-2 items-center">
-              <IndexLabel indices={indices} />
+              <div className="hidden md:block"><IndexLabel indices={indices} /></div>
               {user?.role === "PLAY" && (
                 <div className="flex flex-row items-center gap-2 text-muted-foreground">
                   <Gamepad2 />

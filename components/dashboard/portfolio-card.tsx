@@ -69,7 +69,10 @@ export default function PortfolioCard({ portfolio }: PortfolioCardProps) {
           <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
             <InfoBlock portfolio={portfolio} />
             <div className="flex flex-row sm:flex-row gap-2 md:gap-5 w-full justify-center">
-              <div className="hidden md:block md:flex md:flex-row md:gap-5">
+              <div className="hidden md:flex md:flex-row md:gap-5">
+                <InvestmentBlock portfolio={portfolio} />
+              </div>
+              <div className="md:hidden">
                 <InvestmentBlock portfolio={portfolio} />
               </div>
               <ValueBlock portfolio={portfolio} />

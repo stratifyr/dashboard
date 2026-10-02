@@ -173,7 +173,7 @@ export function UpdateStrategyForm({
                   />
                 </div>
                 <FormControl>
-                  <div className="flex flex-1 flex-col max-h-[calc(100vh-220px)] overflow-y-auto mb-2">
+                  <div className="flex flex-1 flex-col max-h-[calc(100dvh-220px)] overflow-y-auto mb-2">
                     {strategyMetrics.map((metric, index) => {
                       const [name, sub] = (
                         selectedMetrics.find(

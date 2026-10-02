@@ -24,7 +24,7 @@ export default async function Page() {
   );
 
   return (
-    <div className="grid grid-cols-2 gap-4 h-[calc(100vh-55px)] px-4 py-4">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 px-4 py-4 lg:h-[calc(100dvh-55px)]">
       <MarketHolidaysTable
         data={thisYearHolidays}
         title={`${currentYear} Holidays`}

@@ -51,7 +51,7 @@ export function DataTable<TData extends BaseEntity>({
                   <TableHead
                     key={header.id}
                     colSpan={header.colSpan}
-                    className="text-left px-4 py-2" // Adjust alignment here
+                    className={`text-left px-4 py-2 ${(header.column.columnDef.meta as { className?: string } | undefined)?.className ?? ""}`}
                   >
                     {header.isPlaceholder
                       ? null
@@ -81,7 +81,7 @@ export function DataTable<TData extends BaseEntity>({
                     {row.getVisibleCells().map((cell) => (
                       <TableCell
                         key={cell.id}
-                        className="py-2 text-left" // Adjust alignment here
+                        className={`py-2 text-left ${(cell.column.columnDef.meta as { className?: string } | undefined)?.className ?? ""}`}
                       >
                         {flexRender(
                           cell.column.columnDef.cell,

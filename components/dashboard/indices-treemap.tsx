@@ -322,13 +322,13 @@ export default function IndicesTreeMap({
   }
 
   return (
-    <div className="flex flex-col h-full w-full flex-col gap-4 pb-2">
-      <div className="grid grid-cols-3 items-center">
+    <div className="flex flex-col h-full w-full gap-4 pb-2">
+      <div className="flex flex-col gap-3 sm:grid sm:grid-cols-3 sm:items-center">
         <div className="justify-self-start">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                className="min-w-[245px] justify-start text-2xl font-bold sm:min-w-[300px]"
+                className="w-full justify-center text-xl font-bold sm:w-auto sm:min-w-[300px] sm:justify-start sm:text-2xl"
                 variant="ghost"
               >
                 {selectedIndex?.name ?? "Select Index"}
@@ -374,7 +374,7 @@ export default function IndicesTreeMap({
           </DropdownMenu>
         </div>
 
-        <div className="pl-15 flex items-baseline justify-self-center gap-2">
+        <div className="flex items-baseline justify-center sm:justify-self-center gap-2 sm:pl-15">
           <div className="text-2xl font-bold">
             {asINR(selectedIndex?.value || 0)}
           </div>
@@ -392,13 +392,12 @@ export default function IndicesTreeMap({
                 }`}
               >
                 <div className="flex flex-row items-center">
-                  (
                   {change > 0 ? (
                     <MoveUp size={15} strokeWidth={4} />
                   ) : change < 0 ? (
                     <MoveDown size={15} strokeWidth={4} />
                   ) : null}
-                  <span>{asPL(change)}</span>)
+                  <span>({asPL(change)})</span>
                 </div>
               </div>
             );
@@ -409,7 +408,7 @@ export default function IndicesTreeMap({
           <ToggleGroup
             type="single"
             variant="outline"
-            className="min-w-[200px]"
+            className="w-full [&>*]:flex-1 sm:w-auto sm:min-w-[200px]"
             value={sizeMetric}
             onValueChange={(value) => {
               if (value) {

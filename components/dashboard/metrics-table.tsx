@@ -90,6 +90,7 @@ export function MetricsTable({ data }: MetricsTableProps) {
     },
     {
       accessorKey: "normalization",
+      meta: { className: "hidden md:table-cell" },
       header: () => <span>Normalization</span>,
       cell: ({ row }) => {
         const n = row.original.period;
@@ -192,6 +193,7 @@ export function MetricsTable({ data }: MetricsTableProps) {
     },
     {
       accessorKey: "interpretation",
+      meta: { className: "hidden md:table-cell" },
       header: "Interpretation",
       cell: ({ row }) => {
         const { type } = row.original;
@@ -314,7 +316,7 @@ export function MetricsTable({ data }: MetricsTableProps) {
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-[calc(100vh-55px)] px-4">
+        <div className="flex flex-col h-auto md:h-[calc(100dvh-55px)] px-4">
           <div className="flex items-center justify-between pb-4">
             <Input
               placeholder="Search"

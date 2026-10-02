@@ -272,11 +272,11 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
 
   return (
     <div className="flex h-full flex-col gap-2">
-      <div className="flex justify-between gap-1">
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:gap-1">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
-              className="min-w-[245px] justify-between sm:min-w-[300px]"
+              className="w-full justify-between sm:w-auto sm:min-w-[300px]"
               variant="outline"
             >
               <span>{selectedIndustry}</span>
@@ -292,7 +292,7 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
 
           <DropdownMenuContent
             align="start"
-            className="min-w-[245px] sm:min-w-[300px]"
+            className="min-w-[200px] sm:min-w-[300px]"
           >
             <DropdownMenuItem
               onClick={() => setSelectedIndustry("All Sectors")}
@@ -320,7 +320,7 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
         <ToggleGroup
           type="single"
           variant="outline"
-          className="min-w-[200px]"
+          className="w-full sm:w-auto sm:min-w-[200px]"
           value={colorMetric}
           onValueChange={(v) =>
             v && setColorMetric(v as "ltpPercent" | "plPercentage")
