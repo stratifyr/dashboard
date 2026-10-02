@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { startOfDay } from "date-fns";
-
 import { getPortfolioByID } from "@/lib/api/portfolio";
-import { formatDate, parseYYYYMMDD } from "@/lib/utils";
-import { postBackTestPDF } from "@/lib/api/backtest";
+import {
+  buildBacktestPayload,
+  parseBacktestParams,
+  postBackTestPDF,
+} from "@/lib/api/backtest";
 
 export async function GET(
   req: NextRequest,
@@ -22,35 +23,17 @@ export async function GET(
       return NextResponse.json({ message: "not found" }, { status: 404 });
     }
 
-    const today = startOfDay(new Date());
-    const threeYearsAgo = startOfDay(new Date());
-    threeYearsAgo.setFullYear(today.getFullYear() - 3);
+    const range = parseBacktestParams(start ?? undefined, end ?? undefined);
 
-    const startDate = start && parseYYYYMMDD(start);
-    const endDate = end && parseYYYYMMDD(end);
-
-    const isInvalid =
-      !startDate ||
-      !endDate ||
-      isNaN(startDate.getTime()) ||
-      isNaN(endDate.getTime()) ||
-      startDate < threeYearsAgo ||
-      endDate > today ||
-      startDate > endDate;
-
-    if (isInvalid) {
+    if (!range) {
       return NextResponse.json({ message: "invalid params" }, { status: 400 });
     }
 
-    const payload = {
-      portfolioId: portfolio.id,
-      buffer:
-        (portfolio.strategy?.rebalanceInterval ?? 0) > 5
-          ? 0
-          : (portfolio.strategy?.noOfHoldings ?? 0),
-      startDate: formatDate(startDate),
-      endDate: formatDate(endDate),
-    };
+    const payload = buildBacktestPayload(
+      portfolio,
+      range.startDate,
+      range.endDate,
+    );
 
     const pdf = await postBackTestPDF(payload);
 

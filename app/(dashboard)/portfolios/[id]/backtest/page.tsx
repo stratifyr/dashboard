@@ -1,13 +1,16 @@
 import { notFound, redirect } from "next/navigation";
 
-import { formatDate, parseYYYYMMDD } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { getPortfolioByID } from "@/lib/api/portfolio";
-import { postBackTest } from "@/lib/api/backtest";
-import { BackTestCreate } from "@/lib/types/backtest";
+import {
+  buildBacktestPayload,
+  getBacktestBounds,
+  parseBacktestParams,
+  postBackTest,
+} from "@/lib/api/backtest";
 
 import PortfolioBackTestCard from "@/components/dashboard/portfolio-backtest-card";
 import { BackTestAreaChart } from "@/components/dashboard/backtest-area-chart";
-import { startOfDay } from "date-fns";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -18,25 +21,10 @@ export default async function Page({ params, searchParams }: PageProps) {
   const { id } = await params;
   const { start, end } = await searchParams;
 
-  const today = startOfDay(new Date());
-  const oneYearAgo = startOfDay(new Date());
-  oneYearAgo.setFullYear(today.getFullYear() - 1);
-  const threeYearsAgo = startOfDay(new Date());
-  threeYearsAgo.setFullYear(today.getFullYear() - 3);
+  const range = parseBacktestParams(start, end);
 
-  const startDate = start && parseYYYYMMDD(start);
-  const endDate = end && parseYYYYMMDD(end);
-
-  const isInvalid =
-    !startDate ||
-    !endDate ||
-    isNaN(startDate.getTime()) ||
-    isNaN(endDate.getTime()) ||
-    startDate < threeYearsAgo ||
-    endDate > today ||
-    startDate > endDate;
-
-  if (isInvalid) {
+  if (!range) {
+    const { today, oneYearAgo } = getBacktestBounds();
     redirect(
       `/portfolios/${id}/backtest?start=${formatDate(oneYearAgo)}&end=${formatDate(today)}`,
     );
@@ -48,16 +36,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     notFound();
   }
 
-  const payload: BackTestCreate = {
-    portfolioId: portfolio?.id,
-    buffer:
-      (portfolio?.strategy?.rebalanceInterval ?? 0) > 5
-        ? 0
-        : (portfolio?.strategy?.noOfHoldings ?? 0),
-    startDate: formatDate(startDate),
-    endDate: formatDate(endDate),
-  };
-
+  const payload = buildBacktestPayload(portfolio, range.startDate, range.endDate);
   const backTest = await postBackTest(payload);
 
   if (backTest == null) {
