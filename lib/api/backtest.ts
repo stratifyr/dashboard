@@ -25,11 +25,7 @@ export function isValidBacktestRange(
 
   const { today, threeYearsAgo } = getBacktestBounds();
 
-  return (
-    startDate >= threeYearsAgo &&
-    endDate <= today &&
-    startDate <= endDate
-  );
+  return startDate >= threeYearsAgo && endDate <= today && startDate <= endDate;
 }
 
 export function parseBacktestParams(

@@ -2,15 +2,9 @@ import { notFound, redirect } from "next/navigation";
 
 import { formatDate } from "@/lib/utils";
 import { getPortfolioByID } from "@/lib/api/portfolio";
-import {
-  buildBacktestPayload,
-  getBacktestBounds,
-  parseBacktestParams,
-  postBackTest,
-} from "@/lib/api/backtest";
+import { getBacktestBounds, parseBacktestParams } from "@/lib/api/backtest";
 
-import PortfolioBackTestCard from "@/components/dashboard/portfolio-backtest-card";
-import { BackTestAreaChart } from "@/components/dashboard/backtest-area-chart";
+import { BacktestView } from "@/components/dashboard/backtest-view";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -36,17 +30,12 @@ export default async function Page({ params, searchParams }: PageProps) {
     notFound();
   }
 
-  const payload = buildBacktestPayload(portfolio, range.startDate, range.endDate);
-  const backTest = await postBackTest(payload);
-
-  if (backTest == null) {
-    notFound();
-  }
-
   return (
-    <div className="h-full px-4 flex flex-col gap-2">
-      <PortfolioBackTestCard portfolio={portfolio} backTest={backTest} />
-      <BackTestAreaChart backtest={backTest} />
-    </div>
+    <BacktestView
+      portfolio={portfolio}
+      id={id}
+      start={formatDate(range.startDate)}
+      end={formatDate(range.endDate)}
+    />
   );
 }
