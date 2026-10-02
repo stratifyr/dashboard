@@ -46,7 +46,7 @@ export function UniverseAddSecurityCombobox({
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
           <Button
-            disabled={securities.length == 0}
+            disabled={securities.length === 0}
             variant="outline"
             role="combobox"
             aria-expanded={popoverOpen}

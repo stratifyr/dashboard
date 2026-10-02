@@ -31,7 +31,7 @@ export default async function Page({
   }
 
   return (
-    <div className="h-full px-4 flex flex-col gap-2 h-full">
+    <div className="h-full px-4 flex flex-col gap-2">
       <UniverseCard universe={universe} strategy={strategy} metrics={metrics} />
       <UniverseTable
         universe={universe}

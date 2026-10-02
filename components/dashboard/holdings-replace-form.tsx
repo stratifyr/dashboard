@@ -40,11 +40,11 @@ export function HoldingsReplaceForm({
   onSuccess,
 }: HoldingsReplaceFormProps) {
   const replacementID = security.suggestions?.find(
-    (s) => s.type == "REPLACE",
+    (s) => s.type === "REPLACE",
   )?.replacementId;
-  const replacement = securities.find((s) => s.id == replacementID);
+  const replacement = securities.find((s) => s.id === replacementID);
   const replacementQty = security.suggestions?.find(
-    (s) => s.type == "REPLACE",
+    (s) => s.type === "REPLACE",
   )?.quantity;
 
   if (!replacement) notFound();

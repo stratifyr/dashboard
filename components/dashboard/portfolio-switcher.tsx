@@ -91,14 +91,14 @@ export function PortfolioSwitcher({
                   </Avatar>
                   <div className="flex-1 text-left text-sm leading-tight">
                     <div className="truncate font-medium">
-                      {portfolios.length == 0
+                      {portfolios.length === 0
                         ? "Select Portfolio"
                         : activePortfolio
                           ? activePortfolio?.name
                           : "All Portfolios"}
                     </div>
                     <div className="truncate text-xs text-muted-foreground pt-0.5">
-                      {portfolios.length == 0
+                      {portfolios.length === 0
                         ? "Select Universe"
                         : activePortfolio
                           ? activePortfolio?.universe.name
@@ -169,7 +169,7 @@ export function PortfolioSwitcher({
               </DropdownMenuLabel>
               {portfolios.map((p) => (
                 <DropdownMenuItem
-                  key={p.name}
+                  key={p.id}
                   onClick={() => navigateToPortfolio(p.id)}
                   className="gap-1 p-1"
                 >
@@ -194,11 +194,11 @@ export function PortfolioSwitcher({
               <DropdownMenuItem
                 onClick={() => setCreatePortfolioDialogOpen(true)}
                 className={cn(
-                  portfolios.length == 0
+                  portfolios.length === 0
                     ? "animate-pulse border bg-muted gap-2 p-2"
                     : "gap-2 p-2",
                 )}
-                disabled={user.id == 1}
+                disabled={user.id === 1}
               >
                 <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                   <Plus className="size-4" />

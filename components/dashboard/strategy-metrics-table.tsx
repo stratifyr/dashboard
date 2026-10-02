@@ -22,7 +22,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 
-import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
+import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,13 +81,13 @@ export function PortfolioMetricsTable({
                 variant="outline"
               >
                 {row.original.indicator}
-                {row.original.indicator == "Trend" ? (
+                {row.original.indicator === "Trend" ? (
                   <TrendingUp className="size-3" />
-                ) : row.original.indicator == "Momentum" ? (
+                ) : row.original.indicator === "Momentum" ? (
                   <Gauge className="size-3" />
-                ) : row.original.indicator == "Volume" ? (
+                ) : row.original.indicator === "Volume" ? (
                   <Droplet className="size-3" />
-                ) : row.original.indicator == "Volatility" ? (
+                ) : row.original.indicator === "Volatility" ? (
                   <TrendingUpDown className="size-3" />
                 ) : (
                   <span />
@@ -121,7 +121,7 @@ export function PortfolioMetricsTable({
 
         return (
           <div className="w-[175px]">
-            {row.original.type == "SMA" ? (
+            {row.original.type === "SMA" ? (
               <div className="flex flex-col gap-1 items-center">
                 <div className="flex flex-col gap-1 items-center">
                   <span>
@@ -136,7 +136,7 @@ export function PortfolioMetricsTable({
                   P<sub>t</sub> : Last Traded Price (LTP){" "}
                 </span>
               </div>
-            ) : row.original.type == "EMA" ? (
+            ) : row.original.type === "EMA" ? (
               <div className="flex flex-col gap-1 items-center">
                 <div className="flex flex-col gap-1 items-center">
                   <span>
@@ -151,7 +151,7 @@ export function PortfolioMetricsTable({
                   P<sub>t</sub> : Last Traded Price (LTP){" "}
                 </span>
               </div>
-            ) : row.original.type == "RSI" ? (
+            ) : row.original.type === "RSI" ? (
               <div className="flex flex-col gap-1 items-center">
                 <div className="flex flex-col gap-1 items-center">
                   <span>
@@ -165,7 +165,7 @@ export function PortfolioMetricsTable({
                   <sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {`<`}30
                 </span>
               </div>
-            ) : row.original.type == "ROC" ? (
+            ) : row.original.type === "ROC" ? (
               <div className="flex flex-col gap-1 items-center">
                 <div className="flex flex-col gap-1 items-center">
                   <span>
@@ -178,7 +178,7 @@ export function PortfolioMetricsTable({
                   Normalize P/L % as (-1, 1)
                 </span>
               </div>
-            ) : row.original.type == "VMA" ? (
+            ) : row.original.type === "VMA" ? (
               <div className="flex flex-col gap-1 items-center">
                 <div className="flex flex-col gap-1 items-center">
                   <span>
@@ -193,7 +193,7 @@ export function PortfolioMetricsTable({
                   V<sub>t</sub> : Total volume on the last trading day{" "}
                 </span>
               </div>
-            ) : row.original.type == "ATR" ? (
+            ) : row.original.type === "ATR" ? (
               <div className="flex flex-col gap-1 items-center">
                 <div className="flex flex-col gap-1 items-center">
                   <span>
@@ -338,7 +338,7 @@ export function PortfolioMetricsTable({
                   <Button
                     variant="outline"
                     className={cn(
-                      strategy.name == "Random Strategy" &&
+                      strategy.name === "Random Strategy" &&
                         "animate-pulse border text-loss",
                     )}
                   >

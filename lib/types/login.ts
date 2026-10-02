@@ -80,7 +80,7 @@ export const ResetPasswordSchema = z
   .superRefine((data, ctx) => {
     const { newPassword, confirmPassword } = data;
 
-    if (newPassword != confirmPassword) {
+    if (newPassword !== confirmPassword) {
       ctx.addIssue({
         code: "custom",
         path: ["confirmPassword"],

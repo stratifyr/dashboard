@@ -34,7 +34,7 @@ export async function login(
     password: formData.get("password")?.toString() || "",
     email: formData.get("email")?.toString() || "",
     otp: formData.get("otp")?.toString() || "",
-    playUser: formData.get("playUser") == "true",
+    playUser: formData.get("playUser") === "true",
   });
 
   if (!parsed.success) {
@@ -76,7 +76,11 @@ export async function loginWithAuthProvider(
   prevState: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const provider = formData.get("provider") as string;
+  const provider = formData.get("provider");
+
+  if (typeof provider !== "string" || provider.length === 0) {
+    return { message: "Missing or invalid auth provider" };
+  }
 
   const params: Record<string, string> = {};
 

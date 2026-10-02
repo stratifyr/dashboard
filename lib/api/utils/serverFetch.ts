@@ -24,7 +24,7 @@ export async function serverFetch<T>(
     redirect("/login");
   }
 
-  if (resp.status == 404) {
+  if (resp.status === 404) {
     notFound();
   }
 
@@ -41,7 +41,7 @@ export async function serverFetch<T>(
     throw new Error(errorMessage);
   }
 
-  if (resp.status == 204) {
+  if (resp.status === 204) {
     return null;
   }
 
@@ -73,7 +73,7 @@ export async function serverFetchFile(
     redirect("/login");
   }
 
-  if (resp.status == 404) {
+  if (resp.status === 404) {
     notFound();
   }
 

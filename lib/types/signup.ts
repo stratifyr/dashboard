@@ -22,6 +22,12 @@ export const SignupSchema = z.object({
     .string()
     .nonempty("Please enter password")
     .min(8, "Must be more than 8 characters"),
-  email: z.string().nonempty("Please enter email").email(""),
-  otp: z.string().nonempty("Please enter otp").length(6, ""),
+  email: z
+    .string()
+    .nonempty("Please enter email")
+    .email("Please enter a valid email address"),
+  otp: z
+    .string()
+    .nonempty("Please enter otp")
+    .length(6, "OTP must be 6 digits"),
 });

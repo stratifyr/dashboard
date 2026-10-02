@@ -35,7 +35,7 @@ import { TableColumnSelect } from "@/components/TableColumnSelect";
 import { TableColumnSort } from "@/components/TableColumnSort";
 import { HoldingsEditForm } from "@/components/dashboard/holdings-edit-qty-form";
 import { DataTable } from "@/components/DataTable";
-import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
+import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { PortfolioHolding } from "@/lib/types/portfolio";
 import { Portfolio } from "@/lib/types/portfolio";
 

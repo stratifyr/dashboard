@@ -13,9 +13,17 @@ export async function updateStrategy(
   portfolioId?: number,
 ): Promise<FormState> {
   const strategyMetricsRaw = formData.getAll("strategyMetrics");
+
+  let strategyMetrics: unknown;
+  try {
+    strategyMetrics = JSON.parse(`[${strategyMetricsRaw.join(",")}]`);
+  } catch {
+    return { message: "Invalid strategy metrics format" };
+  }
+
   const parsed = StrategyUpdateSchema.safeParse({
     name: formData.get("name"),
-    strategyMetrics: JSON.parse(`[${strategyMetricsRaw.join(",")}]`),
+    strategyMetrics,
   });
 
   if (!parsed.success) {

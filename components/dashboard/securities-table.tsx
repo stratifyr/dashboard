@@ -18,7 +18,7 @@ import {
 } from "@tanstack/react-table";
 
 import { formatVolume } from "@/lib/utils";
-import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
+import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,13 +62,13 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
               <sub>{subscript}</sub>
             </span>
             <Badge className="p-1" variant="outline">
-              {metric.indicator == "Trend" ? (
+              {metric.indicator === "Trend" ? (
                 <TrendingUp className="size-3" />
-              ) : metric.indicator == "Momentum" ? (
+              ) : metric.indicator === "Momentum" ? (
                 <Gauge className="size-3" />
-              ) : metric.indicator == "Volume" ? (
+              ) : metric.indicator === "Volume" ? (
                 <Droplet className="size-3" />
-              ) : metric.indicator == "Volatility" ? (
+              ) : metric.indicator === "Volatility" ? (
                 <TrendingUpDown className="size-3" />
               ) : (
                 <span />
@@ -97,7 +97,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
         let colorClass = "text-foreground";
         let formattedValue: string;
 
-        if (type == "SMA" || type == "EMA") {
+        if (type === "SMA" || type === "EMA") {
           colorClass =
             Number(row.original.ltp) > numValue ? "text-profit" : "text-loss";
           formattedValue = new Intl.NumberFormat("en-IN", {

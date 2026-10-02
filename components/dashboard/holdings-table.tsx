@@ -50,7 +50,7 @@ import { HoldingsExitForm } from "@/components/dashboard/holdings-exit-form";
 import { HoldingsReplaceForm } from "@/components/dashboard/holdings-replace-form";
 import { DataTable } from "@/components/DataTable";
 import { cn } from "@/lib/utils";
-import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
+import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { PortfolioHolding } from "@/lib/types/portfolio";
 import { Portfolio } from "@/lib/types/portfolio";
 import { RankBadge } from "@/components/dashboard/rank-badge";
@@ -479,7 +479,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         const canAddUnits =
           Number(row.original.ltp) <= Number(portfolio.cashBalance);
         const canSellUnits = (row.original.quantity ?? 0) > 0;
-        const canDeleteHolding = row.original.quantity == 0;
+        const canDeleteHolding = row.original.quantity === 0;
         const hasBuySuggestion =
           row.original.suggestions &&
           row.original.suggestions.some((s) => s.type === "BUY");

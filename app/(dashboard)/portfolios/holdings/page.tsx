@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
-import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidted-card";
+import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidated-card";
 import { HoldingsConsolidatedTable } from "@/components/dashboard/holdings-consolidated-table";
 
 export default async function Page() {

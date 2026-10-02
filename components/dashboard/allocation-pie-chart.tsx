@@ -42,8 +42,8 @@ export function AllocationPieChart({
   topN = [],
   bottomN = [],
 }: AllocationPieChartProps) {
-  const theme = useTheme();
-  const colourTheme = "dark";
+  const { resolvedTheme } = useTheme();
+  const colourTheme = resolvedTheme === "dark" ? "dark" : "light";
   const isMobile = useIsMobile();
 
   const activeIndex = React.useMemo(
@@ -127,8 +127,8 @@ export function AllocationPieChart({
                   : normalizeIndustryKey(entry.name);
 
                 const config = chartConfig[key as keyof typeof chartConfig];
-                const fill = config?.theme?.[colourTheme] ?? "#8884d8";
-                const stroke = theme.theme === "dark" ? "black" : "white";
+                const fill = config?.theme?.[colourTheme] ?? "#6b7280";
+                const stroke = resolvedTheme === "dark" ? "black" : "white";
 
                 return (
                   <Cell
@@ -200,7 +200,7 @@ export function AllocationPieChart({
                 const key = normalizeIndustryKey(item.industry || item.name);
                 const config = chartConfig[key as keyof typeof chartConfig];
 
-                const color = config?.theme?.[colourTheme] ?? "#8884d8";
+                const color = config?.theme?.[colourTheme] ?? "#6b7280";
 
                 return (
                   <AllocationLegend
@@ -218,7 +218,7 @@ export function AllocationPieChart({
               {bottomN.map((item) => {
                 const key = normalizeIndustryKey(item.industry || item.name);
                 const config = chartConfig[key as keyof typeof chartConfig];
-                const color = config?.theme?.[colourTheme] ?? "#8884d8";
+                const color = config?.theme?.[colourTheme] ?? "#6b7280";
 
                 return (
                   <AllocationLegend

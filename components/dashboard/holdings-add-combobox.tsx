@@ -68,7 +68,7 @@ export function HoldingsAddCombobox({
                   <CommandItem
                     className={cn(
                       "w-full",
-                      index == 0 && "animate-pulse border bg-muted",
+                      index === 0 && "animate-pulse border bg-muted",
                     )}
                     key={security.id}
                     value={security.symbol.toString()}

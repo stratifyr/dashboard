@@ -38,8 +38,7 @@ type HoldingsTreeMapProps = {
 };
 
 export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
-  const { theme } = useTheme();
-  const colors = theme === "dark" ? themeColors.dark : themeColors.light;
+  const { resolvedTheme } = useTheme();
 
   const [selectedIndustry, setSelectedIndustry] =
     useState<string>("All Sectors");
@@ -155,7 +154,7 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
       value,
       colorMetric === "ltpPercent" ? maxValues.ltp : maxValues.pl,
       colorMetric === "ltpPercent" ? minValues.ltp : minValues.pl,
-      colors,
+      themeColors,
     );
 
     const area = width * height;
@@ -198,7 +197,7 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
           width={width}
           height={height}
           fill={fillColor}
-          stroke={theme === "dark" ? "black" : "white"}
+          stroke={resolvedTheme === "dark" ? "black" : "white"}
           strokeWidth={0.5}
         />
 
@@ -393,27 +392,18 @@ const getDynamicFontSize = (text: string, width: number, height: number) => {
 };
 
 const themeColors = {
-  light: {
-    neutral: "#a0a0a0",
-    posLight: "#7ddc91",
-    posDark: "#1f6f31",
-    negLight: "#e28080",
-    negDark: "#991B1B",
-  },
-  dark: {
-    neutral: "#a0a0a0",
-    posLight: "#7ddc91",
-    posDark: "#1f6f31",
-    negLight: "#e28080",
-    negDark: "#991B1B",
-  },
+  neutral: "#a0a0a0",
+  posLight: "#7ddc91",
+  posDark: "#1f6f31",
+  negLight: "#e28080",
+  negDark: "#991B1B",
 };
 
 const getColorShade = (
   value: number,
   max: number,
   min: number,
-  colors: typeof themeColors.light,
+  colors: typeof themeColors,
 ): string => {
   const { neutral, posLight, posDark, negLight, negDark } = colors;
 

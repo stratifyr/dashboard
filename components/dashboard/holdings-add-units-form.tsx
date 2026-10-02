@@ -36,7 +36,7 @@ export function HoldingsAddUnitsForm({
   onSuccess,
 }: HoldingsAddUnitsFormProps) {
   const suggestedQty =
-    security.suggestions?.find((s) => s.type == "BUY")?.quantity || 1;
+    security.suggestions?.find((s) => s.type === "BUY")?.quantity || 1;
   const cashBalance = Number(portfolio.cashBalance);
   const ltp = Number(security.ltp);
   const prevClose = Number(security.previousClose);

@@ -70,7 +70,7 @@ export function NavExplore({ user }: NavExploreProps) {
       <SidebarGroupLabel>Explore</SidebarGroupLabel>
       <SidebarMenu>
         {navItems.map((item) => {
-          const enabled = item.role ? item.role == user.role : true;
+          const enabled = item.role ? item.role === user.role : true;
 
           return (
             enabled && (
@@ -81,7 +81,7 @@ export function NavExplore({ user }: NavExploreProps) {
                 }}
               >
                 <SidebarMenuButton
-                  isActive={pathName == item.path}
+                  isActive={pathName === item.path}
                   tooltip={`Explore ${item.name}`}
                 >
                   {item.icon && <item.icon />}
