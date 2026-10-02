@@ -3,8 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { getPortfolioByID } from "@/lib/api/portfolio";
 
 import PortfolioCard from "@/components/dashboard/portfolio-card";
-import HoldingsAllocation from "@/components/dashboard/holdings-industry-allocation";
-import HoldingsIndustryAllocation from "@/components/dashboard/holdings-allocation";
+import HoldingsAllocation from "@/components/dashboard/holdings-allocation";
+import HoldingsIndustryAllocation from "@/components/dashboard/holdings-industry-allocation";
 
 export default async function Page({
   params,
@@ -29,11 +29,11 @@ export default async function Page({
     <div className="px-4 flex flex-col gap-2 h-full">
       <PortfolioCard portfolio={portfolio} />
       <div className="flex flex-row h-[calc(100vh-137px)] gap-2">
-        <HoldingsAllocation
+        <HoldingsIndustryAllocation
           className="w-1/2"
           securities={portfolio.holdings || []}
         />
-        <HoldingsIndustryAllocation
+        <HoldingsAllocation
           className="w-1/2"
           securities={portfolio.holdings || []}
         />
