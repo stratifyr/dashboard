@@ -42,7 +42,11 @@ export async function createPortfolio(
     };
   }
 
-  return { success: true, redirect: `/portfolios/${portfolio?.id}/universe` };
+  if (!portfolio?.id) {
+    return { message: "Portfolio was not created" };
+  }
+
+  return { success: true, redirect: `/portfolios/${portfolio.id}/universe` };
 }
 
 export async function updatePortfolio(
