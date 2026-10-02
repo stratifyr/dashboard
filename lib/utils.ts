@@ -16,6 +16,25 @@ export function asINR(value: number): string {
   return value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 }
 
+const inrFormatters = new Map<string, Intl.NumberFormat>();
+
+export function formatINR(
+  value: number,
+  opts?: Omit<Intl.NumberFormatOptions, "style" | "currency">,
+): string {
+  const key = JSON.stringify(opts ?? {});
+  let formatter = inrFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      ...opts,
+    });
+    inrFormatters.set(key, formatter);
+  }
+  return formatter.format(value);
+}
+
 export function capitalize(word: string) {
   return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 }

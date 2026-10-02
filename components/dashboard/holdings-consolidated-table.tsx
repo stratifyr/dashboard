@@ -38,6 +38,7 @@ import { DataTable } from "@/components/DataTable";
 import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { PortfolioHolding } from "@/lib/types/portfolio";
 import { Portfolio } from "@/lib/types/portfolio";
+import { formatINR } from "@/lib/utils";
 
 type HoldingsConsolidatedTableProps = {
   portfolios: Portfolio[];
@@ -80,10 +81,7 @@ export function HoldingsConsolidatedTable({
                   <Box />
                   {row.original.quantity}
                   <XIcon />
-                  {new Intl.NumberFormat("en-IN", {
-                    style: "currency",
-                    currency: "INR",
-                  }).format(Number(row.original.averagePrice))}
+                  {formatINR(Number(row.original.averagePrice))}
                 </Badge>
                 <Button
                   variant="ghost"
@@ -190,11 +188,9 @@ export function HoldingsConsolidatedTable({
         );
         const totalInvestment = totalInvestedValue + totalCashBalance;
 
-        const formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
+        const formattedValue = formatINR(invested, {
           maximumFractionDigits: 2,
-        }).format(invested);
+        });
 
         const percent = (invested / totalInvestment) * 100;
         const formattedPercent =
@@ -223,16 +219,10 @@ export function HoldingsConsolidatedTable({
         const value = row.original.marketValue;
         const percent = row.original.currentAllocation;
 
-        const formattedInvested = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
+        const formattedInvested = formatINR(invested, {
           maximumFractionDigits: 2,
-        }).format(invested);
-        const formattedValue = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(value);
+        });
+        const formattedValue = formatINR(value, { maximumFractionDigits: 2 });
 
         const formattedPercent =
           percent > 0 ? `${percent.toFixed(2)}%` : "0.00%";
@@ -269,11 +259,7 @@ export function HoldingsConsolidatedTable({
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedLTP = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(ltp);
+        const formattedLTP = formatINR(ltp, { maximumFractionDigits: 2 });
 
         const ltpPercent = ((ltp - prevClose) / prevClose) * 100;
 
@@ -285,11 +271,7 @@ export function HoldingsConsolidatedTable({
         const pl = row.original.pl;
         const invested = row.original.invested;
 
-        const formattedPL = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(pl);
+        const formattedPL = formatINR(pl, { maximumFractionDigits: 2 });
 
         const plPercent = (pl / invested) * 100;
 
@@ -384,11 +366,7 @@ export function HoldingsConsolidatedTable({
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedPrice = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(ltp);
+        const formattedPrice = formatINR(ltp, { maximumFractionDigits: 2 });
 
         const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
