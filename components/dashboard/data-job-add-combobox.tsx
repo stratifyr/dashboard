@@ -33,7 +33,7 @@ export function DataJobAddCombobox({ jobs }: DataJobAddComboboxProps) {
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
           <Button
-            disabled={jobs.length == 0}
+            disabled={jobs.length === 0}
             variant="outline"
             role="combobox"
             aria-expanded={popoverOpen}

@@ -65,7 +65,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   }
 
   return (
-    <div className="h-full px-4 flex flex-col gap-2 h-full">
+    <div className="h-full px-4 flex flex-col gap-2">
       <PortfolioBackTestCard portfolio={portfolio} backTest={backTest} />
       <BackTestAreaChart backtest={backTest} />
     </div>

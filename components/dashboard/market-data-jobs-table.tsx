@@ -79,9 +79,9 @@ export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
       cell: ({ row }) => {
         const badgeClass =
           "text-muted-foreground px-1.5 " +
-          (row.original.status == "COMPLETED"
+          (row.original.status === "COMPLETED"
             ? "badge-in-range"
-            : row.original.status == "CREATED"
+            : row.original.status === "CREATED"
               ? "badge-buffer-zone"
               : "badge-out-of-range");
         return (
@@ -107,10 +107,10 @@ export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
 
         return (
           <div className="flex flex-wrap gap-1 flex-col w-[200px]">
-            {visibleErrors.map((error, index) => (
+            {visibleErrors.map((error) => (
               <Label
                 className="text-muted-foreground max-w-[400px] truncate block"
-                key={index}
+                key={error}
               >
                 {error}
               </Label>

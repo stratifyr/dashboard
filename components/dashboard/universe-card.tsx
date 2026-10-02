@@ -93,7 +93,7 @@ export default function UniverseCard({
                   <Button
                     variant="ghost"
                     className={cn(
-                      strategy.name == "Random Strategy"
+                      strategy.name === "Random Strategy"
                         ? "w-5 h-5 text-muted-foreground animate-pulse border text-loss"
                         : "w-5 h-5 text-muted-foreground",
                     )}

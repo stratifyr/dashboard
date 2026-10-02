@@ -8,7 +8,7 @@ import { getMarketDataJobTypes } from "@/lib/api/market-data-job-types";
 
 export default async function Page() {
   const user = await getUser();
-  if (!user || user.role != "ADMIN") {
+  if (!user || user.role !== "ADMIN") {
     notFound();
   }
 

@@ -34,7 +34,7 @@ export async function login(
     password: formData.get("password")?.toString() || "",
     email: formData.get("email")?.toString() || "",
     otp: formData.get("otp")?.toString() || "",
-    playUser: formData.get("playUser") == "true",
+    playUser: formData.get("playUser") === "true",
   });
 
   if (!parsed.success) {

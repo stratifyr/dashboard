@@ -52,7 +52,7 @@ export default async function DashboardLayout({
             </div>
             <div className="flex flex-row gap-2 items-center">
               <IndexLabel indices={indices} />
-              {user?.role == "PLAY" && (
+              {user?.role === "PLAY" && (
                 <div className="flex flex-row items-center gap-2 text-muted-foreground">
                   <Gamepad2 />
                   <PlayzoneCountDown createdAt={user.createdAt} />

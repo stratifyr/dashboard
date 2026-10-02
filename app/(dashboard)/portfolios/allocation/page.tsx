@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 
-import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidted-card";
+import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidated-card";
 import HoldingsAllocation from "@/components/dashboard/holdings-allocation";
 import HoldingsIndustryAllocation from "@/components/dashboard/holdings-industry-allocation";
 

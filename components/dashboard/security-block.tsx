@@ -31,7 +31,7 @@ export function SecurityBlock({
   return (
     <div
       className={
-        variant == "compact"
+        variant === "compact"
           ? "flex flex-row justify-between items-center w-full"
           : "flex flex-row justify-between items-center pr-7"
       }
@@ -47,11 +47,11 @@ export function SecurityBlock({
           )}
           <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3">
             <span
-              className={variant == "compact" ? "" : "text-lg font-semibold"}
+              className={variant === "compact" ? "" : "text-lg font-semibold"}
             >
               {symbol}
             </span>
-            {qty != undefined && qty > 0 && averagePrice && (
+            {qty !== undefined && qty > 0 && averagePrice && (
               <Badge className="text-xs" variant="outline">
                 <Box />
                 {qty}
@@ -66,7 +66,7 @@ export function SecurityBlock({
         </div>
         <span
           className={
-            variant == "compact"
+            variant === "compact"
               ? "text-muted-foreground text-xs"
               : "text-muted-foreground hidden sm:block"
           }

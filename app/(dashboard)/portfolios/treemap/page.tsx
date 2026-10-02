@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 import HoldingsTreeMap from "@/components/dashboard/holdings-treemap";
-import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidted-card";
+import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidated-card";
 
 export default async function Page() {
   const portfolios = await getPortfolios();
