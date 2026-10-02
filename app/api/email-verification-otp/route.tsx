@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           message:
-            data.message || "Something went wrong! Please try again later.",
+            data.error?.message || "Something went wrong! Please try again later.",
         },
         { status: res.status },
       );
