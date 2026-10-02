@@ -18,7 +18,7 @@ import {
 } from "@tanstack/react-table";
 
 import { formatVolume } from "@/lib/utils";
-import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
+import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

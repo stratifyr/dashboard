@@ -32,7 +32,7 @@ import { Metric } from "@/lib/types/metric";
 import { TableColumnSelect } from "@/components/TableColumnSelect";
 import { DataTable } from "@/components/DataTable";
 
-import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
+import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 
 type MetricsTableProps = {
   data: Metric[];

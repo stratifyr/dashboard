@@ -29,7 +29,7 @@ import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { DialogHeader } from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
 
 import { formatVolume } from "@/lib/utils";
-import { useColumnVisibility } from "@/lib/hooks/use-column-visiblity";
+import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
