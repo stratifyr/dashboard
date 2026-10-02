@@ -76,7 +76,11 @@ export async function loginWithAuthProvider(
   prevState: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const provider = formData.get("provider") as string;
+  const provider = formData.get("provider");
+
+  if (typeof provider !== "string" || provider.length === 0) {
+    return { message: "Missing or invalid auth provider" };
+  }
 
   const params: Record<string, string> = {};
 
