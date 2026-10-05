@@ -3,6 +3,7 @@ import { Box, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { RankBadge } from "@/components/dashboard/rank-badge";
+import { formatINR } from "@/lib/utils";
 
 type SecurityBlockProps = {
   noOfHoldings?: number;
@@ -56,10 +57,7 @@ export function SecurityBlock({
                 <Box />
                 {qty}
                 <XIcon />
-                {new Intl.NumberFormat("en-IN", {
-                  style: "currency",
-                  currency: "INR",
-                }).format(Number(averagePrice))}
+                {formatINR(Number(averagePrice))}
               </Badge>
             )}
           </div>
@@ -80,11 +78,7 @@ export function SecurityBlock({
 }
 
 function LTPBlock({ ltp, prevClose }: { ltp: number; prevClose: number }) {
-  const formattedPrice = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(ltp);
+  const formattedPrice = formatINR(ltp, { maximumFractionDigits: 2 });
 
   let percentChange = 0;
   if (prevClose) {

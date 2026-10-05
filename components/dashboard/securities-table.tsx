@@ -17,7 +17,7 @@ import {
   SortingState,
 } from "@tanstack/react-table";
 
-import { formatVolume } from "@/lib/utils";
+import { formatINR, formatVolume } from "@/lib/utils";
 import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -101,11 +101,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
         if (type === "SMA" || type === "EMA") {
           colorClass =
             Number(row.original.ltp) > numValue ? "text-profit" : "text-loss";
-          formattedValue = new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            maximumFractionDigits: 2,
-          }).format(numValue);
+          formattedValue = formatINR(numValue, { maximumFractionDigits: 2 });
         } else if (type === "ROC") {
           formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
           colorClass = numValue > 0 ? "text-profit" : "text-loss";
@@ -122,11 +118,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
               ? "text-profit"
               : "text-loss";
         } else {
-          formattedValue = new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            maximumFractionDigits: 2,
-          }).format(numValue);
+          formattedValue = formatINR(numValue, { maximumFractionDigits: 2 });
         }
 
         return (
@@ -314,11 +306,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
         const ltp = parseFloat(row.original.ltp);
         const prevClose = parseFloat(row.original.previousClose);
 
-        const formattedPrice = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(ltp);
+        const formattedPrice = formatINR(ltp, { maximumFractionDigits: 2 });
 
         const percentChange = ((ltp - prevClose) / prevClose) * 100;
 

@@ -28,7 +28,7 @@ import {
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { DialogHeader } from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
 
-import { formatVolume } from "@/lib/utils";
+import { formatINR, formatVolume } from "@/lib/utils";
 import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -124,11 +124,7 @@ export function UniverseTable({
         if (type === "SMA" || type === "EMA") {
           colorClass =
             Number(row.original.ltp) > numValue ? "text-profit" : "text-loss";
-          formattedValue = new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            maximumFractionDigits: 2,
-          }).format(numValue);
+          formattedValue = formatINR(numValue, { maximumFractionDigits: 2 });
         } else if (type === "ROC") {
           formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
           colorClass = numValue > 0 ? "text-profit" : "text-loss";
@@ -148,11 +144,7 @@ export function UniverseTable({
               ? "text-profit"
               : "text-loss";
         } else {
-          formattedValue = new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            maximumFractionDigits: 2,
-          }).format(numValue);
+          formattedValue = formatINR(numValue, { maximumFractionDigits: 2 });
         }
 
         const formattedWeight = (weight / 100).toFixed(2);
@@ -278,10 +270,7 @@ export function UniverseTable({
                       <Box />
                       {portfolioSecurity.quantity}
                       <XIcon />
-                      {new Intl.NumberFormat("en-IN", {
-                        style: "currency",
-                        currency: "INR",
-                      }).format(Number(portfolioSecurity.averagePrice))}
+                      {formatINR(Number(portfolioSecurity.averagePrice))}
                     </Badge>
                   </div>
                 )}
@@ -359,11 +348,7 @@ export function UniverseTable({
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedPrice = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2,
-        }).format(ltp);
+        const formattedPrice = formatINR(ltp, { maximumFractionDigits: 2 });
 
         const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
