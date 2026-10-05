@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { getMetrics } from "@/lib/api/metric";
 import { getStrategyByPortfolioID } from "@/lib/api/strategy";
 import StrategyCard from "@/components/dashboard/strategy-card";
 import { PortfolioMetricsTable } from "@/components/dashboard/strategy-metrics-table";
+import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
 
 export default async function Page({
   params,
@@ -12,6 +14,14 @@ export default async function Page({
 }) {
   const { id } = await params;
 
+  return (
+    <Suspense fallback={<DashboardLoadingSkeleton />}>
+      <StrategyContent id={id} />
+    </Suspense>
+  );
+}
+
+async function StrategyContent({ id }: { id: string }) {
   const [strategy, metrics] = await Promise.all([
     getStrategyByPortfolioID(Number(id)),
     getMetrics(),
