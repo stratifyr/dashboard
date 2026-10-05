@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import { CircleCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ export function AuthProviderForm({ provider, params }: AuthProviderFormProps) {
     initialState,
   );
 
+  const router = useRouter();
   const hasSubmittedRef = useRef(false);
 
   useEffect(() => {
@@ -51,14 +52,14 @@ export function AuthProviderForm({ provider, params }: AuthProviderFormProps) {
   useEffect(() => {
     if (formState?.message && !formState?.success) {
       toast.error(formState.message);
+
+      const timer = setTimeout(() => {
+        router.replace("/login");
+      }, 1000);
+
+      return () => clearTimeout(timer);
     }
-
-    const timer = setTimeout(() => {
-      redirect("/login");
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, [formState]);
+  }, [formState, router]);
 
   return (
     <>
