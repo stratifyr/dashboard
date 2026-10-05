@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DashboardLoadingSkeleton() {
   return (
-    <div className="flex h-full flex-col gap-6 px-4 pb-4">
+    <div className="flex h-full flex-col gap-6 px-4 pb-2">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="rounded-xl border bg-card p-5">
