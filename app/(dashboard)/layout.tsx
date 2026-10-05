@@ -48,10 +48,14 @@ export default async function DashboardLayout({
                 orientation="vertical"
                 className="mr-1 data-[orientation=vertical]:h-4"
               />
-              <div className="truncate"><PathLabel /></div>
+              <div className="truncate">
+                <PathLabel />
+              </div>
             </div>
             <div className="flex flex-row gap-2 items-center">
-              <div className="hidden md:block"><IndexLabel indices={indices} /></div>
+              <div className="hidden md:block">
+                <IndexLabel indices={indices} />
+              </div>
               {user?.role === "PLAY" && (
                 <div className="flex flex-row items-center gap-2 text-muted-foreground">
                   <Gamepad2 />

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 
 import { getPortfolioByID } from "@/lib/api/portfolio";
@@ -5,6 +6,7 @@ import { getPortfolioByID } from "@/lib/api/portfolio";
 import PortfolioCard from "@/components/dashboard/portfolio-card";
 import HoldingsAllocation from "@/components/dashboard/holdings-allocation";
 import HoldingsIndustryAllocation from "@/components/dashboard/holdings-industry-allocation";
+import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
 
 export default async function Page({
   params,
@@ -13,6 +15,14 @@ export default async function Page({
 }) {
   const { id } = await params;
 
+  return (
+    <Suspense fallback={<DashboardLoadingSkeleton />}>
+      <AllocationContent id={id} />
+    </Suspense>
+  );
+}
+
+async function AllocationContent({ id }: { id: string }) {
   const portfolio = await getPortfolioByID(Number(id));
 
   if (!portfolio) {
