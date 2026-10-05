@@ -137,11 +137,11 @@ export async function resetUserPassword(
 
     const cookieStore = await cookies();
     cookieStore.delete("token");
-
-    redirect("/login");
   } catch (error) {
     return {
       message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
+
+  redirect("/login");
 }
