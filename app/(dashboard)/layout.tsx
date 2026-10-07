@@ -24,9 +24,11 @@ export const metadata: Metadata = {
 export default async function DashboardLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const user = await getUser();
-  const portfolios = await getPortfolios();
-  const indices = await getIndices();
+  const [user, portfolios, indices] = await Promise.all([
+    getUser(),
+    getPortfolios(),
+    getIndices(),
+  ]);
 
   if (!user) {
     notFound();
