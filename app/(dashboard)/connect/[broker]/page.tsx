@@ -4,10 +4,16 @@ import { Empty, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserBrokerForm } from "@/components/dashboard/user-broker-form";
 import { getUser } from "@/lib/api/me";
+import type { Metadata } from "next";
 
 type PageProps = {
   params: Promise<{ broker: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export const metadata: Metadata = {
+  title: "Connect Broker",
+  description: "Connect a brokerage account to your portfolio",
 };
 
 export default async function Page({ params, searchParams }: PageProps) {

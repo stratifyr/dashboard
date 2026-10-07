@@ -10,10 +10,16 @@ import { BackTestCreate } from "@/lib/types/backtest";
 import PortfolioBackTestCard from "@/components/dashboard/portfolio-backtest-card";
 import { BackTestAreaChart } from "@/components/dashboard/backtest-area-chart";
 import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
+import type { Metadata } from "next";
 
 type PageProps = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ start: string; end: string }>;
+};
+
+export const metadata: Metadata = {
+  title: "Backtest",
+  description: "Backtest results for this portfolio",
 };
 
 export default async function Page({ params, searchParams }: PageProps) {

@@ -6,6 +6,12 @@ import { getStrategyByPortfolioID } from "@/lib/api/strategy";
 import StrategyCard from "@/components/dashboard/strategy-card";
 import { PortfolioMetricsTable } from "@/components/dashboard/strategy-metrics-table";
 import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Strategy",
+  description: "Strategy and metrics for this portfolio",
+};
 
 export default async function Page({
   params,

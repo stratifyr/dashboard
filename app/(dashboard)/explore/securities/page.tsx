@@ -5,6 +5,12 @@ import { getMetrics } from "@/lib/api/metric";
 import { getUser } from "@/lib/api/me";
 import { SecuritiesTable } from "@/components/dashboard/securities-table";
 import { getIndices } from "@/lib/api";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Securities",
+  description: "Explore securities across indices",
+};
 
 export default async function Page() {
   const user = await getUser();

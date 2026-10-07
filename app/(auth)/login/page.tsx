@@ -1,4 +1,10 @@
 import { LoginForm } from "@/components/auth/login-form";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Log In",
+  description: "Log in to your Stratifyr account",
+};
 
 export default function LoginPage() {
   return (

@@ -5,6 +5,12 @@ import { getPortfolios } from "@/lib/api/portfolio";
 import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidated-card";
 import HoldingsAllocation from "@/components/dashboard/holdings-allocation";
 import HoldingsIndustryAllocation from "@/components/dashboard/holdings-industry-allocation";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Portfolio Allocation",
+  description: "Asset allocation across all your portfolios",
+};
 
 export default async function Page() {
   const portfolios = await getPortfolios();

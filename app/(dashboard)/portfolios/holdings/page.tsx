@@ -3,6 +3,12 @@ import { redirect } from "next/navigation";
 import { getPortfolios } from "@/lib/api/portfolio";
 import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidated-card";
 import { HoldingsConsolidatedTable } from "@/components/dashboard/holdings-consolidated-table";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Portfolio Holdings",
+  description: "Holdings across all your portfolios",
+};
 
 export default async function Page() {
   const portfolios = await getPortfolios();

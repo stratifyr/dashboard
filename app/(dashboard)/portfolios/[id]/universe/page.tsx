@@ -8,6 +8,12 @@ import { getMetrics } from "@/lib/api/metric";
 import { getStrategyByPortfolioID } from "@/lib/api/strategy";
 import { getUniverseByPortfolioID } from "@/lib/api/universe";
 import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Universe",
+  description: "Securities in this portfolio's universe",
+};
 
 export default async function Page({
   params,
