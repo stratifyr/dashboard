@@ -6,6 +6,12 @@ import PortfolioCard from "@/components/dashboard/portfolio-card";
 import { HoldingsTable } from "@/components/dashboard/holdings-table";
 import { getUniverseByPortfolioID } from "@/lib/api/universe";
 import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Holdings",
+  description: "Holdings of this portfolio",
+};
 
 export default async function Page({
   params,

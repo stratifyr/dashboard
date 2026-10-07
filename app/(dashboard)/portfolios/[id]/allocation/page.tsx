@@ -7,6 +7,12 @@ import PortfolioCard from "@/components/dashboard/portfolio-card";
 import HoldingsAllocation from "@/components/dashboard/holdings-allocation";
 import HoldingsIndustryAllocation from "@/components/dashboard/holdings-industry-allocation";
 import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Allocation",
+  description: "Asset allocation for this portfolio",
+};
 
 export default async function Page({
   params,

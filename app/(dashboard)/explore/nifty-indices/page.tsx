@@ -3,6 +3,12 @@ import { notFound } from "next/navigation";
 import { getIndices } from "@/lib/api";
 import IndicesTreeMap from "@/components/dashboard/indices-treemap";
 import { getPortfolios } from "@/lib/api/portfolio";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Nifty Indices",
+  description: "Explore NIFTY indices and their constituents",
+};
 
 export default async function Page() {
   const portfolios = await getPortfolios();

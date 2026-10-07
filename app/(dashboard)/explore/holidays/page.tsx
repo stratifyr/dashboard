@@ -4,6 +4,12 @@ import { getUser } from "@/lib/api/me";
 import { getMarketHolidays } from "@/lib/api/market-holidays";
 
 import { MarketHolidaysTable } from "@/components/dashboard/market-holidays-table";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Market Holidays",
+  description: "Upcoming market holidays",
+};
 
 export default async function Page() {
   const user = await getUser();

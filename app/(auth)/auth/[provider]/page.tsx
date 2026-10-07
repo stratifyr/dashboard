@@ -1,10 +1,16 @@
 import { Empty, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AuthProviderForm } from "@/components/dashboard/auth-provider-form";
+import type { Metadata } from "next";
 
 type PageProps = {
   params: Promise<{ provider: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export const metadata: Metadata = {
+  title: "Authenticate",
+  description: "Complete sign-in with your connected provider",
 };
 
 export default async function Page({ params, searchParams }: PageProps) {
