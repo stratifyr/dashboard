@@ -115,7 +115,9 @@ export function LoginForm() {
                   <FormLabel>Email</FormLabel>
                   <FormControl>
                     <Input
-                      type="text"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
                       placeholder="user@example.com"
                       {...field}
                     />
