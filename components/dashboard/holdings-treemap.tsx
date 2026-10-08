@@ -190,7 +190,10 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
       : 0;
 
     return (
-      <g>
+      <g
+        role="img"
+        aria-label={`${name}: ${colorMetric === "ltpPercent" ? "LTP change" : "P&L"} ${colorMetric === "ltpPercent" ? ltpPercent : plPercentage}%`}
+      >
         <rect
           x={x}
           y={y}
@@ -225,6 +228,9 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
                 colorMetric === "ltpPercent" ? ltpPercent : plPercentage
               }`}
             >
+              <span className="sr-only">
+                {`${symbol ?? name}: ${colorMetric === "ltpPercent" ? "LTP change" : "P&L"} ${colorMetric === "ltpPercent" ? ltpPercent : plPercentage}%`}
+              </span>
               <Avatar
                 style={{
                   width: avatarSize,
