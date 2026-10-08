@@ -612,7 +612,12 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       <Tabs defaultValue="outline" className="w-full h-full">
         <div className="flex flex-col h-auto md:h-[calc(100dvh-137px)]">
           <div className="flex items-center justify-between pb-2 gap-1">
+            <Label htmlFor="holdings-search" className="sr-only">
+              Search holdings
+            </Label>
             <Input
+              id="holdings-search"
+              type="search"
               placeholder="Search"
               value={(table.getState().globalFilter as string) ?? ""}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
@@ -628,9 +633,10 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               <div className="hidden sm:block">
                 <Button
                   variant="outline"
+                  aria-label={showDetails ? "Hide details" : "Show details"}
                   onClick={() => setShowDetails(!showDetails)}
                 >
-                  <Eye />
+                  <Eye aria-hidden="true" />
                 </Button>
               </div>
             </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { Box, Briefcase, ChevronsUpDown, Globe, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -47,7 +48,6 @@ export function PortfolioSwitcher({
   user,
 }: PortfolioSwitcherProps) {
   const { isMobile } = useSidebar();
-  const router = useRouter();
   const pathname = usePathname();
   const currentPage =
     pathname.match(/\/portfolios(?:\/\d+)?\/([^/]+)/)?.[1] ?? "treemap";
@@ -58,18 +58,15 @@ export function PortfolioSwitcher({
       .filter((path): path is string => path != null),
   );
 
-  const navigateToPortfolio = (portfolioId: number | null) => {
+  const portfolioHref = (portfolioId: number | null) => {
     if (portfolioId) {
-      router.push(`/portfolios/${portfolioId}/${currentPage}`);
-      return;
+      return `/portfolios/${portfolioId}/${currentPage}`;
     }
 
     const target = `/portfolios/${currentPage}`;
-    router.push(
-      consolidatedPaths.has(target)
-        ? target
-        : (navItems[0].consolidatedPath ?? target),
-    );
+    return consolidatedPaths.has(target)
+      ? target
+      : (navItems[0].consolidatedPath ?? target);
   };
 
   const [createPortfolioDialogOpen, setCreatePortfolioDialogOpen] =
@@ -145,21 +142,22 @@ export function PortfolioSwitcher({
             >
               {portfolios.length >= 2 && (
                 <>
-                  <DropdownMenuItem
-                    onClick={() => navigateToPortfolio(null)}
-                    className="gap-1 p-1"
-                  >
-                    <div className="flex size-6 items-center justify-center rounded-md">
-                      <Avatar className="p-0 m-0 h-8 w-8 rounded-lg p-1">
-                        <Briefcase />
-                      </Avatar>
-                    </div>
-                    <div className="flex-1 text-left text-sm leading-tight">
-                      <div className="truncate font-medium">All Portfolios</div>
-                      <div className="truncate text-xs text-muted-foreground pt-0.5">
-                        Consolidated Holdings
+                  <DropdownMenuItem asChild className="gap-1 p-1">
+                    <Link href={portfolioHref(null)}>
+                      <div className="flex size-6 items-center justify-center rounded-md">
+                        <Avatar className="p-0 m-0 h-8 w-8 rounded-lg p-1">
+                          <Briefcase />
+                        </Avatar>
                       </div>
-                    </div>
+                      <div className="flex-1 text-left text-sm leading-tight">
+                        <div className="truncate font-medium">
+                          All Portfolios
+                        </div>
+                        <div className="truncate text-xs text-muted-foreground pt-0.5">
+                          Consolidated Holdings
+                        </div>
+                      </div>
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                 </>
@@ -168,26 +166,24 @@ export function PortfolioSwitcher({
                 Portfolios
               </DropdownMenuLabel>
               {portfolios.map((p) => (
-                <DropdownMenuItem
-                  key={p.id}
-                  onClick={() => navigateToPortfolio(p.id)}
-                  className="gap-1 p-1"
-                >
-                  <Avatar className="p-0 m-0 h-8 w-8 rounded-lg items-center justify-center">
-                    <Briefcase />
-                  </Avatar>
-                  <div className="flex-1 text-left text-sm leading-tight">
-                    <div className="truncate font-medium">
-                      {p ? p.name : "Select Portfolio"}
+                <DropdownMenuItem asChild key={p.id} className="gap-1 p-1">
+                  <Link href={portfolioHref(p.id)}>
+                    <Avatar className="p-0 m-0 h-8 w-8 rounded-lg items-center justify-center">
+                      <Briefcase />
+                    </Avatar>
+                    <div className="flex-1 text-left text-sm leading-tight">
+                      <div className="truncate font-medium">
+                        {p ? p.name : "Select Portfolio"}
+                      </div>
+                      <div className="truncate text-xs text-muted-foreground pt-0.5">
+                        {p
+                          ? p.universe.name
+                              .toLowerCase()
+                              .replace(/\b\w/g, (char) => char.toUpperCase())
+                          : "Select Universe"}
+                      </div>
                     </div>
-                    <div className="truncate text-xs text-muted-foreground pt-0.5">
-                      {p
-                        ? p.universe.name
-                            .toLowerCase()
-                            .replace(/\b\w/g, (char) => char.toUpperCase())
-                        : "Select Universe"}
-                    </div>
-                  </div>
+                  </Link>
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />

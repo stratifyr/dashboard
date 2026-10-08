@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { startOfDay } from "date-fns";
 import { formatDate } from "@/lib/utils";
 import {
@@ -81,7 +82,6 @@ export function NavPortfolio({
   portfolios,
   activePortfolio,
 }: NavPortfolioProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -124,42 +124,48 @@ export function NavPortfolio({
             (item.name === "Overview" && !hasInvested) ||
             (item.name === "Holdings" && !hasPortfolios);
 
+          if (disabled) {
+            return (
+              <SidebarMenuItem key={item.name}>
+                <SidebarMenuButton
+                  disabled
+                  isActive={isActive}
+                  tooltip={`Portfolio ${item.name}`}
+                >
+                  <item.icon />
+                  <span>{item.name}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          }
+
+          let href = target!;
+          if (item.name === "Backtest") {
+            const today = startOfDay(new Date());
+            const start =
+              searchParams.get("start") ??
+              formatDate(
+                new Date(
+                  today.getFullYear() - 1,
+                  today.getMonth(),
+                  today.getDate(),
+                ),
+              );
+            const end = searchParams.get("end") ?? formatDate(today);
+            href = `${target}?start=${start}&end=${end}`;
+          }
+
           return (
             <SidebarMenuItem key={item.name}>
               <SidebarMenuButton
-                disabled={disabled}
+                asChild
                 isActive={isActive}
                 tooltip={`Portfolio ${item.name}`}
-                onClick={() => {
-                  if (!target) {
-                    router.push("/explore/nifty-indices");
-                    return;
-                  }
-
-                  if (item.name === "Backtest") {
-                    const today = startOfDay(new Date());
-
-                    const start =
-                      searchParams.get("start") ??
-                      formatDate(
-                        new Date(
-                          today.getFullYear() - 1,
-                          today.getMonth(),
-                          today.getDate(),
-                        ),
-                      );
-
-                    const end = searchParams.get("end") ?? formatDate(today);
-
-                    router.push(`${target}?start=${start}&end=${end}`);
-                    return;
-                  }
-
-                  router.push(target);
-                }}
               >
-                <item.icon />
-                <span>{item.name}</span>
+                <Link href={href}>
+                  <item.icon />
+                  <span>{item.name}</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           );
