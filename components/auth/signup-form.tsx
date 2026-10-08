@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 
-import { signupUser } from "@/lib/actions/signup";
+import { sendEmailVerificationOtp, signupUser } from "@/lib/actions/signup";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -74,17 +74,13 @@ export function SignupForm() {
     }
 
     try {
-      const res = await fetch("/api/email-verification-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-
+      const result = await sendEmailVerificationOtp(email);
       setIsLoading(false);
 
-      if (!res.ok) {
-        const data = await res.json();
-        toast.error("Failed to send OTP", { description: data.message });
+      if (!result?.success) {
+        toast.error("Failed to send OTP", {
+          description: result?.message,
+        });
         return;
       }
 

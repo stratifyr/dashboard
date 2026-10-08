@@ -88,6 +88,27 @@ export async function loginAsPlayUser(): Promise<string> {
   return res.data.token;
 }
 
+export async function requestLoginOtp(email: string): Promise<void> {
+  const resp = await fetch(
+    `${process.env.API_HOST}/api/account-service/otp/login`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email }),
+    },
+  );
+
+  if (!resp.ok) {
+    const res: { error?: { message?: string } } = await resp.json();
+
+    throw new Error(
+      res.error?.message || "Something went wrong! Please try again later.",
+    );
+  }
+}
+
 export async function resetPassword(
   payload: ResetPassword,
 ): Promise<void | null> {

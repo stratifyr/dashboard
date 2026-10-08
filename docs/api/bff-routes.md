@@ -1,9 +1,9 @@
 # BFF Proxy Routes
 
-Unauthenticated endpoints proxied through `app/api/` for client-side use.
+Authenticated endpoints proxied through `app/api/` for client-side use.
+Unauthenticated OTP endpoints (login, email verification) are Server Actions
+in `lib/actions/*` — they get automatic CSRF protection.
 
 | Method | Local Path | Proxies To | Route |
 |--------|-----------|------------|-------|
-| POST | `/api/login-otp` | `account-service/otp/login` | `/login` |
-| POST | `/api/email-verification-otp` | `account-service/otp/email-verification` | `/signup` |
 | GET | `/api/portfolios/[id]/backtest` | `portfolio-service/back-tests/pdf` + `portfolio-service/portfolios/{id}` | PDF download trigger |

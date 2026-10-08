@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 
-import { signup } from "@/lib/api/signup";
+import { requestEmailVerificationOtp, signup } from "@/lib/api/signup";
 import { FormState } from "@/lib/types/form-state";
 import { SignupSchema } from "@/lib/types/signup";
 
@@ -44,4 +44,18 @@ export async function signupUser(
   }
 
   redirect("/explore/securities");
+}
+
+export async function sendEmailVerificationOtp(
+  email: string,
+): Promise<FormState> {
+  try {
+    await requestEmailVerificationOtp(email);
+
+    return { success: true, message: "OTP sent successfully" };
+  } catch (error) {
+    return {
+      message: error instanceof Error ? error.message : "Something went wrong",
+    };
+  }
 }

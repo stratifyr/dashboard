@@ -7,6 +7,7 @@ import {
   loginAsPlayUser,
   loginUsingAuthProvider,
   loginWithCredentials,
+  requestLoginOtp,
   resetPassword,
 } from "@/lib/api/login";
 import { LoginSchema, ResetPasswordSchema } from "@/lib/types/login";
@@ -116,6 +117,18 @@ export async function logout() {
   cookieStore.delete("token");
 
   redirect("/login");
+}
+
+export async function sendLoginOtp(email: string): Promise<FormState> {
+  try {
+    await requestLoginOtp(email);
+
+    return { success: true, message: "OTP sent successfully" };
+  } catch (error) {
+    return {
+      message: error instanceof Error ? error.message : "Something went wrong",
+    };
+  }
 }
 
 export async function resetUserPassword(

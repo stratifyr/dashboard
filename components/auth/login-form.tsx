@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import Link from "next/link";
 
-import { login } from "@/lib/actions/auth";
+import { login, sendLoginOtp } from "@/lib/actions/auth";
 import {
   Form,
   FormControl,
@@ -72,17 +72,13 @@ export function LoginForm() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("/api/login-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await res.json();
+      const result = await sendLoginOtp(email);
       setIsLoading(false);
 
-      if (!res.ok) {
-        toast.error(data.message);
+      if (!result?.success) {
+        toast.error(
+          result?.message || "Something went wrong while sending OTP.",
+        );
         return;
       }
 
