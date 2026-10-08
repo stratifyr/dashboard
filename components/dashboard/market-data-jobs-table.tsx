@@ -154,8 +154,9 @@ export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
               className="h-8 w-8"
               disabled={!logs}
               onClick={downloadLogs}
+              aria-label="Download logs"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
         );
@@ -171,9 +172,10 @@ export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
+                  aria-label="Row actions"
                   className="flex size-8 text-muted-foreground data-[state=open]:bg-muted w-6.5 h-6.5"
                 >
-                  <MoreVerticalIcon />
+                  <MoreVerticalIcon aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">

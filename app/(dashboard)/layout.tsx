@@ -60,7 +60,7 @@ export default async function DashboardLayout({
               </div>
               {user?.role === "PLAY" && (
                 <div className="flex flex-row items-center gap-2 text-muted-foreground">
-                  <Gamepad2 />
+                  <Gamepad2 aria-hidden="true" />
                   <PlayzoneCountDown createdAt={user.createdAt} />
                 </div>
               )}
