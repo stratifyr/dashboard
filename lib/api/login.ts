@@ -1,4 +1,4 @@
-import { serverFetch } from "@/lib/api/utils/serverFetch";
+import { publicServerFetch, serverFetch } from "@/lib/api/utils/serverFetch";
 import { Login, ResetPassword } from "@/lib/types/login";
 
 export async function loginWithCredentials(
@@ -7,106 +7,74 @@ export async function loginWithCredentials(
   email?: string,
   otp?: string,
 ): Promise<string> {
-  const resp = await fetch(
-    `${process.env.API_HOST}/api/account-service/login`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        userName: userName,
-        password: password,
-        email: email,
-        otp: otp,
-      }),
+  const res = await publicServerFetch<Login>("/api/account-service/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({
+      userName: userName,
+      password: password,
+      email: email,
+      otp: otp,
+    }),
+  });
 
-  if (!resp.ok) {
-    const res: { error: { message: string } } = await resp.json();
-
-    throw new Error(res.error.message);
+  if (!res) {
+    throw new Error("something went wrong!");
   }
 
-  const res: { data: Login } = await resp.json();
-
-  return res.data.token;
+  return res.token;
 }
 
 export async function loginUsingAuthProvider(
   provider: string,
   providerParams: Record<string, string>,
 ): Promise<string> {
-  const resp = await fetch(
-    `${process.env.API_HOST}/api/account-service/login`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        authProvider: provider.toUpperCase(),
-        authProviderParams: providerParams,
-      }),
+  const res = await publicServerFetch<Login>("/api/account-service/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({
+      authProvider: provider.toUpperCase(),
+      authProviderParams: providerParams,
+    }),
+  });
 
-  if (!resp.ok) {
-    const res: { error: { message: string } } = await resp.json();
-
-    throw new Error(res.error.message);
+  if (!res) {
+    throw new Error("something went wrong!");
   }
 
-  const res: { data: Login } = await resp.json();
-
-  return res.data.token;
+  return res.token;
 }
 
 export async function loginAsPlayUser(): Promise<string> {
-  const resp = await fetch(
-    `${process.env.API_HOST}/api/account-service/login`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        playUser: true,
-      }),
+  const res = await publicServerFetch<Login>("/api/account-service/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({
+      playUser: true,
+    }),
+  });
 
-  if (!resp.ok) {
-    const res: { error: { message: string } } = await resp.json();
-
-    throw new Error(res.error.message);
+  if (!res) {
+    throw new Error("something went wrong!");
   }
 
-  const res: { data: Login } = await resp.json();
-
-  return res.data.token;
+  return res.token;
 }
 
 export async function requestLoginOtp(email: string): Promise<void> {
-  const resp = await fetch(
-    `${process.env.API_HOST}/api/account-service/otp/login`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email }),
+  await publicServerFetch("/api/account-service/otp/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
-
-  if (!resp.ok) {
-    const res: { error?: { message?: string } } = await resp.json();
-
-    throw new Error(
-      res.error?.message || "Something went wrong! Please try again later.",
-    );
-  }
+    body: JSON.stringify({ email }),
+  });
 }
 
 export async function resetPassword(

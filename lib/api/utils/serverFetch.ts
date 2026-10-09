@@ -1,31 +1,39 @@
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
-async function authedFetch(
+type FetchOptions = Omit<RequestInit, "headers"> & { headers?: HeadersInit };
+
+async function coreFetch(
   path: string,
-  options: Omit<RequestInit, "headers"> & { headers?: HeadersInit },
+  options: FetchOptions,
+  auth: boolean,
 ): Promise<Response | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
-
-  if (!token) {
-    redirect("/login");
-  }
-
   const headers = new Headers(options.headers || {});
-  headers.set("Authorization", `Bearer ${token}`);
+
+  if (auth) {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("token")?.value;
+
+    if (!token) {
+      redirect("/login");
+    }
+
+    headers.set("Authorization", `Bearer ${token}`);
+  }
 
   const resp = await fetch(`${process.env.API_HOST}${path}`, {
     ...options,
     headers,
   });
 
-  if (resp.status === 401) {
-    redirect("/login");
-  }
+  if (auth) {
+    if (resp.status === 401) {
+      redirect("/login");
+    }
 
-  if (resp.status === 404) {
-    notFound();
+    if (resp.status === 404) {
+      notFound();
+    }
   }
 
   if (!resp.ok) {
@@ -48,26 +56,43 @@ async function authedFetch(
   return resp;
 }
 
-export async function serverFetch<T>(
-  path: string,
-  options: Omit<RequestInit, "headers"> & { headers?: HeadersInit } = {},
-): Promise<T | null> {
-  const resp = await authedFetch(path, options);
-
+async function unwrapData<T>(resp: Response | null): Promise<T | null> {
   if (resp === null) {
     return null;
   }
 
-  const res = await resp.json();
+  const text = await resp.text();
 
-  return res.data;
+  if (!text) {
+    return null;
+  }
+
+  return JSON.parse(text).data;
+}
+
+export async function serverFetch<T>(
+  path: string,
+  options: FetchOptions = {},
+): Promise<T | null> {
+  const resp = await coreFetch(path, options, true);
+
+  return await unwrapData<T>(resp);
+}
+
+export async function publicServerFetch<T>(
+  path: string,
+  options: FetchOptions = {},
+): Promise<T | null> {
+  const resp = await coreFetch(path, options, false);
+
+  return await unwrapData<T>(resp);
 }
 
 export async function serverFetchFile(
   path: string,
-  options: Omit<RequestInit, "headers"> & { headers?: HeadersInit } = {},
+  options: FetchOptions = {},
 ): Promise<ArrayBuffer | null> {
-  const resp = await authedFetch(path, options);
+  const resp = await coreFetch(path, options, true);
 
   if (resp === null) {
     return null;
