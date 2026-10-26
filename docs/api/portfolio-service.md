@@ -141,8 +141,9 @@ type BackTest = {
   investment: string;
   value: string;
   pl: string;
-  benchMarks: { name: string; symbol: string; quantity: number; invested: string; value: string; pl: string }[];
-  snapshots: { date: string; cashBalance: string; stt: string; invested: string; value: string; pl: string; benchMarks: { name: string; symbol: string; quantity: number; invested: string; value: string; pl: string }[] }[];
+  nav: string;
+  benchMarks: { name: string; symbol: string; quantity: number; invested: string; value: string; pl: string; nav: string }[];
+  snapshots: { date: string; cashBalance: string; stt: string; invested: string; value: string; pl: string; nav: string; benchMarks: { name: string; symbol: string; quantity: number; invested: string; value: string; pl: string; nav: string }[] }[];
 };
 ```
 

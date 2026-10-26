@@ -7,6 +7,7 @@ export type BackTest = {
   investment: string;
   value: string;
   pl: string;
+  nav: string;
   benchMarks: BenchMark[];
   snapshots: SnapShot[];
 };
@@ -18,6 +19,7 @@ export type BenchMark = {
   invested: string;
   value: string;
   pl: string;
+  nav: string;
 };
 
 export type SnapShot = {
@@ -27,6 +29,7 @@ export type SnapShot = {
   invested: string;
   value: string;
   pl: string;
+  nav: string;
   benchMarks: BenchMark[];
 };
 
