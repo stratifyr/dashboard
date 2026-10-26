@@ -33,34 +33,17 @@ const BENCHMARK_COLOR_MAP: Record<string, string> = {
 
 type NameMap = Record<string, string>;
 
-function buildNavData(
-  initialInvestment: number,
-  snapshots: SnapShot[],
-): ChartPoint[] {
-  if (!snapshots.length) return [];
-
-  const base = initialInvestment;
-
-  return snapshots.map((s, i) => {
-    const isFirst = i === 0;
-
-    const portfolio = isFirst
-      ? 100
-      : Number(
-          (((Number(s.value) + Number(s.cashBalance)) / base) * 100).toFixed(2),
-        );
-
+function buildNavData(snapshots: SnapShot[]): ChartPoint[] {
+  return snapshots.map((s) => {
     const benchmarks: Record<string, number> = {};
 
     s.benchMarks.forEach((b) => {
-      benchmarks[b.symbol] = isFirst
-        ? 100
-        : Number(((Number(b.value) / base) * 100).toFixed(2));
+      benchmarks[b.symbol] = Number(b.nav);
     });
 
     return {
       date: s.date,
-      portfolio: portfolio,
+      portfolio: Number(s.nav),
       benchmarks,
     };
   });
@@ -118,8 +101,8 @@ function CustomTooltip({ active, payload, label }: any) {
 
 export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
   const chartData = useMemo(
-    () => buildNavData(Number(backtest.investment), backtest.snapshots),
-    [backtest.investment, backtest.snapshots],
+    () => buildNavData(backtest.snapshots),
+    [backtest.snapshots],
   );
 
   const nameMap: NameMap = useMemo(() => {
