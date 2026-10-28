@@ -8,12 +8,14 @@ import { asINR, asPL, formatLongDate, formatShortDate } from "@/lib/utils";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import {
   ChartContainer,
   ChartTooltip,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { BackTestMonteCarloChart } from "@/components/dashboard/backtest-monte-carlo-chart";
 
 type ChartPoint = {
   date: string;
@@ -100,6 +102,8 @@ function CustomTooltip({ active, payload, label }: any) {
 }
 
 export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
+  const [view, setView] = useState<"equity" | "monte-carlo">("equity");
+
   const chartData = useMemo(
     () => buildNavData(backtest.snapshots),
     [backtest.snapshots],
@@ -153,14 +157,36 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
 
   return (
     <Card className="py-4 sm:py-0 w-full h-auto md:h-[calc(100dvh-242px)] pb-2 gap-2">
-      <CardHeader className="px-6 py-4 flex flex-row gap-10 items-center justify-between">
+      <CardHeader className="px-6 py-4 flex flex-col gap-3 lg:flex-row lg:gap-10 lg:items-center lg:justify-between">
         <div className="flex flex-col gap-1">
-          <span className="font-semibold">Performance</span>
-          <span className="text-muted-foreground">
-            {" "}
-            Portfolio NAV vs Benchmarks
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-semibold">Performance</span>
+          </div>
+
+          <span className="text-sm text-muted-foreground w-[200px]">
+            {view === "equity"
+              ? "Portfolio NAV vs Benchmarks"
+              : "Resampling with Replacement"}
           </span>
         </div>
+
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          value={view}
+          onValueChange={(value) =>
+            value && setView(value as "equity" | "monte-carlo")
+          }
+          className="h-8"
+        >
+          <ToggleGroupItem value="equity" className="text-xs px-3">
+            Equity Curve
+          </ToggleGroupItem>
+          <ToggleGroupItem value="monte-carlo" className="text-xs px-3">
+            Monte Carlo
+          </ToggleGroupItem>
+        </ToggleGroup>
         <div className="flex flex-col text-sm w-[175px]">
           <div className="flex flex-row justify-between items-center">
             <div className="flex flex-row gap-2 items-center">
@@ -192,91 +218,109 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
         </div>
       </CardHeader>
       <CardContent className="">
-        <ChartContainer
-          config={chartConfig}
-          className="px-1 w-full h-[50dvh] md:h-[calc(100dvh-380px)]"
-        >
-          <AreaChart data={chartData}>
-            <CartesianGrid vertical={false} />
-            <defs>
-              <linearGradient id="portfolioUp" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#16a34a" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#16a34a" stopOpacity={0} />
-              </linearGradient>
+        {view === "equity" ? (
+          <>
+            <ChartContainer
+              config={chartConfig}
+              className="px-1 w-full h-[50dvh] md:h-[calc(100dvh-380px)]"
+            >
+              <AreaChart data={chartData}>
+                <CartesianGrid vertical={false} />
+                <defs>
+                  <linearGradient id="portfolioUp" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#16a34a" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#16a34a" stopOpacity={0} />
+                  </linearGradient>
 
-              <linearGradient id="portfolioDown" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#dc2626" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#dc2626" stopOpacity={0} />
-              </linearGradient>
+                  <linearGradient
+                    id="portfolioDown"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="5%" stopColor="#dc2626" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#dc2626" stopOpacity={0} />
+                  </linearGradient>
 
-              <linearGradient
-                id="benchmarkGradient"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop
-                  offset="5%"
-                  stopColor={selectedColor}
-                  stopOpacity={0.35}
+                  <linearGradient
+                    id="benchmarkGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor={selectedColor}
+                      stopOpacity={0.35}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor={selectedColor}
+                      stopOpacity={0}
+                    />
+                  </linearGradient>
+                </defs>
+
+                <XAxis
+                  dataKey="date"
+                  stroke="var(--primary)"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                  minTickGap={30}
+                  tickFormatter={formatShortDate}
                 />
-                <stop offset="95%" stopColor={selectedColor} stopOpacity={0} />
-              </linearGradient>
-            </defs>
 
-            <XAxis
-              dataKey="date"
-              stroke="var(--primary)"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={10}
-              minTickGap={30}
-              tickFormatter={formatShortDate}
+                <YAxis
+                  stroke="var(--primary)"
+                  tickLine={false}
+                  axisLine={false}
+                  tickCount={10}
+                  domain={[(min: number) => min - 2, (max: number) => max + 2]}
+                  tickFormatter={(value: number) => `₹${Math.round(value)}`}
+                />
+
+                <ChartTooltip content={<CustomTooltip />} />
+
+                <Area
+                  dataKey="portfolio"
+                  type="linear"
+                  name="Portfolio"
+                  stroke={portfolioColour}
+                  fill={
+                    isPortfolioUp ? "url(#portfolioUp)" : "url(#portfolioDown)"
+                  }
+                  fillOpacity={1}
+                  strokeWidth={2}
+                  dot={false}
+                />
+
+                {benchmark && (
+                  <Area
+                    dataKey={`benchmarks.${benchmark}`}
+                    type="linear"
+                    name={chartConfig[benchmark]?.label as string}
+                    stroke={selectedColor}
+                    fill="url(#benchmarkGradient)"
+                    fillOpacity={1}
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                )}
+              </AreaChart>
+            </ChartContainer>
+            <CustomLegend
+              chartConfig={chartConfig}
+              benchmarkKeys={benchmarkKeys}
+              selected={benchmark}
+              onSelect={setBenchmark}
             />
-
-            <YAxis
-              stroke="var(--primary)"
-              tickLine={false}
-              axisLine={false}
-              tickCount={10}
-              domain={[(min: number) => min - 2, (max: number) => max + 2]}
-              tickFormatter={(value: number) => `₹${Math.round(value)}`}
-            />
-
-            <ChartTooltip content={<CustomTooltip />} />
-
-            <Area
-              dataKey="portfolio"
-              type="linear"
-              name="Portfolio"
-              stroke={portfolioColour}
-              fill={isPortfolioUp ? "url(#portfolioUp)" : "url(#portfolioDown)"}
-              fillOpacity={1}
-              strokeWidth={2}
-              dot={false}
-            />
-
-            {benchmark && (
-              <Area
-                dataKey={`benchmarks.${benchmark}`}
-                type="linear"
-                name={chartConfig[benchmark]?.label as string}
-                stroke={selectedColor}
-                fill="url(#benchmarkGradient)"
-                fillOpacity={1}
-                strokeWidth={2}
-                dot={false}
-              />
-            )}
-          </AreaChart>
-        </ChartContainer>
-        <CustomLegend
-          chartConfig={chartConfig}
-          benchmarkKeys={benchmarkKeys}
-          selected={benchmark}
-          onSelect={setBenchmark}
-        />
+          </>
+        ) : (
+          <BackTestMonteCarloChart snapshots={backtest.snapshots} />
+        )}
       </CardContent>
     </Card>
   );
