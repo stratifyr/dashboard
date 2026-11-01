@@ -32,13 +32,8 @@ export function EditCashBalanceForm({
 }: EditCashBalanceFormFormProps) {
   const updatePortfolioAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      updatePortfolio(
-        prevState,
-        formData,
-        portfolio.id,
-        Number(portfolio.cashBalance),
-      ),
-    [portfolio],
+      updatePortfolio(prevState, formData, portfolio.id),
+    [portfolio.id],
   );
 
   const [formState, formAction, isPending] = useActionState(
@@ -46,10 +41,8 @@ export function EditCashBalanceForm({
     undefined,
   );
 
-  const schema = PortfolioUpdateSchema(Number(portfolio.cashBalance));
-
-  const form = useForm<z.infer<typeof schema>>({
-    resolver: zodResolver(schema),
+  const form = useForm<z.infer<typeof PortfolioUpdateSchema>>({
+    resolver: zodResolver(PortfolioUpdateSchema),
     defaultValues: {
       cashBalance: Number(portfolio.cashBalance),
     },

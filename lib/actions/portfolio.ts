@@ -53,18 +53,11 @@ export async function updatePortfolio(
   prevState: FormState,
   formData: FormData,
   id: number,
-  cashBalance: number,
 ): Promise<FormState> {
-  const parsed = PortfolioUpdateSchema(cashBalance).safeParse({
+  const parsed = PortfolioUpdateSchema.safeParse({
     name: formData.get("name") ? formData.get("name") : undefined,
     cashBalance: formData.get("cashBalance")
       ? Number(formData.get("cashBalance"))
-      : undefined,
-    addFunds: formData.get("addFunds")
-      ? Number(formData.get("addFunds"))
-      : undefined,
-    withdrawFunds: formData.get("withdrawFunds")
-      ? Number(formData.get("withdrawFunds"))
       : undefined,
   });
 
