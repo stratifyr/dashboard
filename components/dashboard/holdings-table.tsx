@@ -18,7 +18,6 @@ import { IconChevronDown } from "@tabler/icons-react";
 import {
   ArrowUpDown,
   Box,
-  Eye,
   MoreVerticalIcon,
   SquarePen,
   XIcon,
@@ -62,7 +61,6 @@ type HoldingsTableProps = {
 };
 
 export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
-  const [showDetails, setShowDetails] = useState(true);
   const columns: ColumnDef<PortfolioHolding>[] = [
     {
       accessorKey: "Rank",
@@ -106,17 +104,15 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       header: () => <span className="pl-15">Name</span>,
       cell: ({ row }) => (
         <div className="flex flex-row items-center">
-          {showDetails && (
-            <Avatar className="hidden sm:block mx-3">
-              <AvatarImage
-                src={`/securities/${row.original.symbol}.svg`}
-                alt={row.original.name}
-              />
-              <AvatarFallback className="rounded-lg">
-                {row.original.name.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-          )}
+          <Avatar className="hidden sm:block mx-3">
+            <AvatarImage
+              src={`/securities/${row.original.symbol}.svg`}
+              alt={row.original.name}
+            />
+            <AvatarFallback className="rounded-lg">
+              {row.original.name.charAt(0).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
 
           <div className="flex flex-col gap-2 sm:pl-2">
             <div className="flex flex-col sm:flex-row gap-1 sm:gap-1 items-start">
@@ -151,11 +147,9 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               </div>
             </div>
 
-            {showDetails && (
-              <Label className="text-muted-foreground small hidden sm:block">
-                {row.original.name}
-              </Label>
-            )}
+            <Label className="text-muted-foreground small hidden sm:block">
+              {row.original.name}
+            </Label>
           </div>
         </div>
       ),
@@ -246,7 +240,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         return (
           <div className="flex flex-col gap-2 pl-3">
             <Label>{formattedValue}</Label>
-            {showDetails && <Badge variant="ghost">{formattedPercent}</Badge>}
+            <Badge variant="ghost">{formattedPercent}</Badge>
           </div>
         );
       },
@@ -281,14 +275,12 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               <span>({formattedPercent})</span>
             </div>
 
-            {showDetails && (
-              <div className="flex flex-row items-center justify-end text-xs gap-1">
-                <div className="flex items-center gap-1">
-                  <span className="text-muted-foreground">Invested </span>
-                  <span>{formattedInvested}</span>
-                </div>
+            <div className="flex flex-row items-center justify-end text-xs gap-1">
+              <div className="flex items-center gap-1">
+                <span className="text-muted-foreground">Invested </span>
+                <span>{formattedInvested}</span>
               </div>
-            )}
+            </div>
           </div>
         );
       },
@@ -354,22 +346,9 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               </span>
             </div>
 
-            {showDetails && (
-              <div className="flex flex-row items-center justify-end text-xs gap-1">
-                <div className="flex items-center gap-1">
-                  <span className="text-muted-foreground">LTP</span>
-                  <span
-                    className={
-                      ltpPercent
-                        ? ltpPercent >= 0
-                          ? "text-profit"
-                          : "text-loss"
-                        : ""
-                    }
-                  >
-                    {formattedLTP}
-                  </span>
-                </div>
+            <div className="flex flex-row items-center justify-end text-xs gap-1">
+              <div className="flex items-center gap-1">
+                <span className="text-muted-foreground">LTP</span>
                 <span
                   className={
                     ltpPercent
@@ -379,10 +358,21 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                       : ""
                   }
                 >
-                  ({formattedLTPPercent})
+                  {formattedLTP}
                 </span>
               </div>
-            )}
+              <span
+                className={
+                  ltpPercent
+                    ? ltpPercent >= 0
+                      ? "text-profit"
+                      : "text-loss"
+                    : ""
+                }
+              >
+                ({formattedLTPPercent})
+              </span>
+            </div>
           </div>
         );
       },
@@ -630,15 +620,6 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               />
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
-              <div className="hidden sm:block">
-                <Button
-                  variant="outline"
-                  aria-label={showDetails ? "Hide details" : "Show details"}
-                  onClick={() => setShowDetails(!showDetails)}
-                >
-                  <Eye aria-hidden="true" />
-                </Button>
-              </div>
             </div>
           </div>
           <TabsContent

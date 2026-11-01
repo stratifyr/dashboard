@@ -20,8 +20,6 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { AddFundsForm } from "@/components/dashboard/portfolio-add-funds-form";
-import { WithdrawFundsForm } from "@/components/dashboard/portfolio-withdraw-funds-form";
 import { DeletePortfolioForm } from "@/components/dashboard/portfolio-delete-form";
 import { EditCashBalanceForm } from "@/components/dashboard/portfolio-edit-cash-balance-form";
 import { Portfolio } from "@/lib/types/portfolio";
@@ -31,8 +29,6 @@ type PortfolioCardProps = {
 };
 
 export default function PortfolioCard({ portfolio }: PortfolioCardProps) {
-  const [addFundsDialogOpen, setAddFundsDialogOpen] = useState(false);
-  const [withdrawFundsDialogOpen, setWithdrawFundsDialogOpen] = useState(false);
   const [deletePortfolioDialogOpen, setDeletePortfolioDialogOpen] =
     useState(false);
 
@@ -50,14 +46,6 @@ export default function PortfolioCard({ portfolio }: PortfolioCardProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setAddFundsDialogOpen(true)}>
-                Add Funds
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => setWithdrawFundsDialogOpen(true)}
-              >
-                Withdraw Funds
-              </DropdownMenuItem>
               <DropdownMenuItem
                 variant="destructive"
                 onClick={() => setDeletePortfolioDialogOpen(true)}
@@ -81,31 +69,6 @@ export default function PortfolioCard({ portfolio }: PortfolioCardProps) {
           </CardContent>
         </Card>
       </div>
-      <Dialog open={addFundsDialogOpen} onOpenChange={setAddFundsDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
-          <DialogHeader>
-            <DialogTitle>Add Funds</DialogTitle>
-          </DialogHeader>
-          <AddFundsForm
-            portfolio={portfolio}
-            onSuccess={() => setAddFundsDialogOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
-      <Dialog
-        open={withdrawFundsDialogOpen}
-        onOpenChange={setWithdrawFundsDialogOpen}
-      >
-        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
-          <DialogHeader>
-            <DialogTitle>Withdraw Funds</DialogTitle>
-          </DialogHeader>
-          <WithdrawFundsForm
-            portfolio={portfolio}
-            onSuccess={() => setWithdrawFundsDialogOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
       <Dialog
         open={deletePortfolioDialogOpen}
         onOpenChange={setDeletePortfolioDialogOpen}

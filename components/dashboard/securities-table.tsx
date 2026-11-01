@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { IconChevronDown } from "@tabler/icons-react";
-import { Droplet, Eye, Gauge, TrendingUp, TrendingUpDown } from "lucide-react";
+import { Droplet, Gauge, TrendingUp, TrendingUpDown } from "lucide-react";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -44,12 +44,7 @@ type SecuritiesTableProps = {
 };
 
 export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
-  const [showDetails, setShowDetails] = useState(true);
-
-  const metricColumns = (
-    metrics: Metric[],
-    showDetails: boolean,
-  ): ColumnDef<Security>[] =>
+  const metricColumns = (metrics: Metric[]): ColumnDef<Security>[] =>
     metrics.map((metric) => ({
       accessorKey: metric.name,
       meta: { className: "hidden md:table-cell" },
@@ -124,11 +119,9 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
         return (
           <div className="flex flex-col gap-2 pl-4">
             <Label className={colorClass}>{formattedValue}</Label>
-            {showDetails && (
-              <Badge variant="ghost" className={colorClass}>
-                {normalizedValue.toFixed(2)}
-              </Badge>
-            )}
+            <Badge variant="ghost" className={colorClass}>
+              {normalizedValue.toFixed(2)}
+            </Badge>
           </div>
         );
       },
@@ -153,17 +146,15 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
       header: () => <span className="pl-15">Name</span>,
       cell: ({ row }) => (
         <div className="flex flex-row items-center">
-          {showDetails && (
-            <Avatar className="hidden sm:block mx-3">
-              <AvatarImage
-                src={`/securities/${row.original.symbol}.svg`}
-                alt={row.original.name}
-              />
-              <AvatarFallback className="rounded-lg">
-                {row.original.name.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-          )}
+          <Avatar className="hidden sm:block mx-3">
+            <AvatarImage
+              src={`/securities/${row.original.symbol}.svg`}
+              alt={row.original.name}
+            />
+            <AvatarFallback className="rounded-lg">
+              {row.original.name.charAt(0).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
 
           <div className="flex flex-col gap-2 sm:pl-2">
             <div className="flex flex-col sm:flex-row gap-1 sm:gap-1 items-start">
@@ -171,11 +162,9 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
                 <Label>{row.original.symbol}</Label>
               </div>
             </div>
-            {showDetails && (
-              <Label className="text-muted-foreground max-w-[250px] truncate block">
-                {row.original.name}
-              </Label>
-            )}
+            <Label className="text-muted-foreground max-w-[250px] truncate block">
+              {row.original.name}
+            </Label>
           </div>
         </div>
       ),
@@ -268,16 +257,14 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
                   <Label>N/A</Label>
                 )}
 
-                {showDetails && (
-                  <Badge variant="ghost" className="pl-2 text-muted-foreground">
-                    Turnover:{" "}
-                    {turnover > 0 ? (
-                      <Label>₹{formattedTurnover}</Label>
-                    ) : (
-                      <Label>N/A</Label>
-                    )}
-                  </Badge>
-                )}
+                <Badge variant="ghost" className="pl-2 text-muted-foreground">
+                  Turnover:{" "}
+                  {turnover > 0 ? (
+                    <Label>₹{formattedTurnover}</Label>
+                  ) : (
+                    <Label>N/A</Label>
+                  )}
+                </Badge>
               </div>
             </div>
           </div>
@@ -328,20 +315,18 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
             >
               {formattedPrice}
             </Label>
-            {showDetails && (
-              <Badge
-                className={
-                  percentChange
-                    ? percentChange >= 0
-                      ? "text-profit"
-                      : "text-loss"
-                    : ""
-                }
-                variant="ghost"
-              >
-                {formattedChange}
-              </Badge>
-            )}
+            <Badge
+              className={
+                percentChange
+                  ? percentChange >= 0
+                    ? "text-profit"
+                    : "text-loss"
+                  : ""
+              }
+              variant="ghost"
+            >
+              {formattedChange}
+            </Badge>
           </div>
         );
       },
@@ -361,7 +346,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
       enableSorting: true,
       enableHiding: false,
     },
-    ...metricColumns(metrics, showDetails),
+    ...metricColumns(metrics),
   ];
 
   const columns = allColumns;
@@ -423,12 +408,6 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
             <div className="flex flex-row gap-1">
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
-              <Button
-                variant="outline"
-                onClick={() => setShowDetails(!showDetails)}
-              >
-                <Eye />
-              </Button>
             </div>
           </div>
           <TabsContent

@@ -19,7 +19,6 @@ import {
   Box,
   CircleX,
   Droplet,
-  Eye,
   Gauge,
   TrendingUp,
   TrendingUpDown,
@@ -67,12 +66,7 @@ export function UniverseTable({
   strategy,
   securities,
 }: UniverseTableProps) {
-  const [showDetails, setShowDetails] = useState(true);
-
-  const metricColumns = (
-    metrics: Metric[],
-    showDetails: boolean,
-  ): ColumnDef<UniverseSecurity>[] =>
+  const metricColumns = (metrics: Metric[]): ColumnDef<UniverseSecurity>[] =>
     metrics.map((metric) => ({
       accessorKey: metric.name,
       meta: { className: "hidden md:table-cell" },
@@ -153,11 +147,9 @@ export function UniverseTable({
         return (
           <div className="flex flex-col gap-2 pl-4">
             <Label className={colorClass}>{formattedValue}</Label>
-            {showDetails && (
-              <Badge variant="ghost" className={colorClass}>
-                {formattedWeight} x {formattedZNormalizedValue}
-              </Badge>
-            )}
+            <Badge variant="ghost" className={colorClass}>
+              {formattedWeight} x {formattedZNormalizedValue}
+            </Badge>
           </div>
         );
       },
@@ -228,17 +220,15 @@ export function UniverseTable({
 
         return (
           <div className="flex flex-row items-center">
-            {showDetails && (
-              <Avatar className="hidden sm:block sm:ml-3 sm:mr-1">
-                <AvatarImage
-                  src={`/securities/${row.original.symbol}.svg`}
-                  alt={row.original.image}
-                />
-                <AvatarFallback className="rounded-lg">
-                  {row.original.name.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-            )}
+            <Avatar className="hidden sm:block sm:ml-3 sm:mr-1">
+              <AvatarImage
+                src={`/securities/${row.original.symbol}.svg`}
+                alt={row.original.image}
+              />
+              <AvatarFallback className="rounded-lg">
+                {row.original.name.charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
             <div className="flex flex-col gap-2 sm:pl-2">
               <div className="flex flex-row gap-1 items-start">
                 {/* Row with zRank and Symbol */}
@@ -275,11 +265,9 @@ export function UniverseTable({
                   </div>
                 )}
               </div>
-              {showDetails && (
-                <Label className="text-muted-foreground max-w-[250px] truncate block">
-                  {row.original.name}
-                </Label>
-              )}
+              <Label className="text-muted-foreground max-w-[250px] truncate block">
+                {row.original.name}
+              </Label>
             </div>
           </div>
         );
@@ -370,20 +358,18 @@ export function UniverseTable({
             >
               {formattedPrice}
             </Label>
-            {showDetails && (
-              <Badge
-                className={
-                  percentChange
-                    ? percentChange >= 0
-                      ? "text-profit"
-                      : "text-loss"
-                    : ""
-                }
-                variant="ghost"
-              >
-                {formattedChange}
-              </Badge>
-            )}
+            <Badge
+              className={
+                percentChange
+                  ? percentChange >= 0
+                    ? "text-profit"
+                    : "text-loss"
+                  : ""
+              }
+              variant="ghost"
+            >
+              {formattedChange}
+            </Badge>
           </div>
         );
       },
@@ -403,7 +389,7 @@ export function UniverseTable({
       enableSorting: true,
       enableHiding: false,
     },
-    ...metricColumns(strategy.strategyMetrics, showDetails),
+    ...metricColumns(strategy.strategyMetrics),
   ];
 
   const [sorting, setSorting] = useState<SortingState>([
@@ -468,12 +454,6 @@ export function UniverseTable({
               />
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
-              <Button
-                variant="outline"
-                onClick={() => setShowDetails(!showDetails)}
-              >
-                <Eye />
-              </Button>
             </div>
           </div>
           <TabsContent

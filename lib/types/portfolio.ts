@@ -86,27 +86,15 @@ export const PortfolioCreateSchema = z.object({
 export type PortfolioUpdate = {
   name?: string;
   cashBalance?: number;
-  addFunds?: number;
-  withdrawFunds?: number;
 };
 
-export const PortfolioUpdateSchema = (cashBalance: number) =>
-  z.object({
-    name: z
-      .string()
-      .min(3, { message: "Name must be at least 3 characters." })
-      .optional(),
-    cashBalance: z
-      .number()
-      .nonnegative({ message: "Must be valid amount" })
-      .optional(),
-    addFunds: z
-      .number()
-      .positive({ message: "Fund addition must be a positive value." })
-      .optional(),
-    withdrawFunds: z
-      .number()
-      .positive({ message: "Withdrawal must be a positive amount." })
-      .max(cashBalance, { message: "Insufficient cash balance." })
-      .optional(),
-  });
+export const PortfolioUpdateSchema = z.object({
+  name: z
+    .string()
+    .min(3, { message: "Name must be at least 3 characters." })
+    .optional(),
+  cashBalance: z
+    .number()
+    .nonnegative({ message: "Must be valid amount" })
+    .optional(),
+});
