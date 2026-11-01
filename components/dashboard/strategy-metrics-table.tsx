@@ -31,12 +31,12 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { TableColumnSelect } from "@/components/TableColumnSelect";
 import { DataTable } from "@/components/DataTable";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { UpdateStrategyForm } from "@/components/dashboard/strategy-update-form";
 import { Metric } from "@/lib/types/metric";
 import { Strategy, StrategyMetric } from "@/lib/types/strategy";
@@ -298,7 +298,7 @@ export function PortfolioMetricsTable({
     "strategy-metrics",
     hiddenColumns,
   );
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [editStrategyDialogOpen, setEditStrategyDialogOpen] = useState(false);
   const table = useReactTable({
     data: strategy.strategyMetrics,
     columns,
@@ -336,8 +336,11 @@ export function PortfolioMetricsTable({
               className="max-w-[300px]"
             />
             <div className="flex flex-row gap-1">
-              <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-                <SheetTrigger asChild>
+              <Dialog
+                open={editStrategyDialogOpen}
+                onOpenChange={setEditStrategyDialogOpen}
+              >
+                <DialogTrigger asChild>
                   <Button
                     variant="outline"
                     className={cn(
@@ -348,22 +351,20 @@ export function PortfolioMetricsTable({
                     <Pencil />
                     Edit Strategy
                   </Button>
-                </SheetTrigger>
-                <SheetContent>
-                  <SheetHeader className="pb-0">
-                    <SheetTitle>Edit Strategy</SheetTitle>
-                  </SheetHeader>
-                  <div className="px-4 py-0">
-                    <UpdateStrategyForm
-                      strategy={strategy}
-                      metrics={metrics}
-                      onSuccess={() => {
-                        setSheetOpen(false);
-                      }}
-                    />
-                  </div>
-                </SheetContent>
-              </Sheet>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px] sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Edit Strategy</DialogTitle>
+                  </DialogHeader>
+                  <UpdateStrategyForm
+                    strategy={strategy}
+                    metrics={metrics}
+                    onSuccess={() => {
+                      setEditStrategyDialogOpen(false);
+                    }}
+                  />
+                </DialogContent>
+              </Dialog>
               <TableColumnSelect table={table} />
             </div>
           </div>

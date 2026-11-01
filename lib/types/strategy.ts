@@ -24,6 +24,8 @@ export type StrategyMetric = {
 
 export type StrategyUpdate = {
   name?: string;
+  rebalanceInterval?: number;
+  noOfHoldings?: number;
   strategyMetrics?: {
     metricId: number;
     weight: number;
@@ -32,6 +34,16 @@ export type StrategyUpdate = {
 
 export const StrategyUpdateSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters.").optional(),
+  rebalanceInterval: z
+    .number({ invalid_type_error: "Enter a valid number." })
+    .min(2, "Must be greater than 1 (T+1 settlement).")
+    .max(365, "Choose a value lesser than 365.")
+    .optional(),
+  noOfHoldings: z
+    .number({ invalid_type_error: "Enter a valid number." })
+    .min(1, "Strategy should have at least one stock.")
+    .max(500, "Strategy should not have more than 500 stocks.")
+    .optional(),
   strategyMetrics: z
     .array(
       z.object({

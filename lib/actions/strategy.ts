@@ -6,6 +6,10 @@ import { patchStrategy } from "@/lib/api/strategy";
 import { FormState } from "@/lib/types/form-state";
 import { StrategyUpdateSchema } from "@/lib/types/strategy";
 
+function toOptionalNumber(value: FormDataEntryValue | null) {
+  return value === null || value === "" ? undefined : Number(value);
+}
+
 export async function updateStrategy(
   prevState: FormState,
   formData: FormData,
@@ -13,6 +17,8 @@ export async function updateStrategy(
   portfolioId?: number,
 ): Promise<FormState> {
   const strategyMetricsRaw = formData.getAll("strategyMetrics");
+  const rebalanceIntervalRaw = formData.get("rebalanceInterval");
+  const noOfHoldingsRaw = formData.get("noOfHoldings");
 
   let strategyMetrics: unknown;
   try {
@@ -23,6 +29,8 @@ export async function updateStrategy(
 
   const parsed = StrategyUpdateSchema.safeParse({
     name: formData.get("name"),
+    rebalanceInterval: toOptionalNumber(rebalanceIntervalRaw),
+    noOfHoldings: toOptionalNumber(noOfHoldingsRaw),
     strategyMetrics,
   });
 
@@ -43,6 +51,7 @@ export async function updateStrategy(
   if (portfolioId) {
     revalidatePath(`/portfolios/${portfolioId}/holdings`);
     revalidatePath(`/portfolios/${portfolioId}/universe`);
+    revalidatePath(`/portfolios/${portfolioId}/strategy`);
   }
 
   return { success: true };

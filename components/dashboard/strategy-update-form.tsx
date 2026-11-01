@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type KeyboardEvent,
   useActionState,
   useCallback,
   useEffect,
@@ -52,6 +53,16 @@ type StrategyUpdateFormProps = {
   onSuccess?: () => void;
 };
 
+function numberInputValue(valueAsNumber: number): number | "" {
+  return Number.isNaN(valueAsNumber) ? "" : valueAsNumber;
+}
+
+function blockInvalidNumberKeys(e: KeyboardEvent<HTMLInputElement>) {
+  if (["-", "+", "e", "E"].includes(e.key)) {
+    e.preventDefault();
+  }
+}
+
 export function UpdateStrategyForm({
   strategy,
   metrics,
@@ -82,6 +93,8 @@ export function UpdateStrategyForm({
     resolver: zodResolver(StrategyUpdateSchema),
     defaultValues: {
       name: strategy.name,
+      rebalanceInterval: strategy.rebalanceInterval,
+      noOfHoldings: strategy.noOfHoldings,
       strategyMetrics: selectedMetrics.map((m) => ({
         metricId: m.metricId,
         weight: m.weight,
@@ -157,6 +170,54 @@ export function UpdateStrategyForm({
               </FormItem>
             )}
           />
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="noOfHoldings"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>No. of Holdings</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={500}
+                      placeholder="20"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(numberInputValue(e.target.valueAsNumber))
+                      }
+                      onKeyDown={blockInvalidNumberKeys}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="rebalanceInterval"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Rebalance Interval (Days)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={2}
+                      max={365}
+                      placeholder="5"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(numberInputValue(e.target.valueAsNumber))
+                      }
+                      onKeyDown={blockInvalidNumberKeys}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
           <FormField
             control={form.control}
             name="strategyMetrics"
@@ -173,7 +234,7 @@ export function UpdateStrategyForm({
                   />
                 </div>
                 <FormControl>
-                  <div className="flex flex-1 flex-col max-h-[calc(100dvh-220px)] overflow-y-auto mb-2">
+                  <div className="flex flex-1 flex-col max-h-[45dvh] overflow-y-auto mb-2">
                     {strategyMetrics.map((metric, index) => {
                       const [name, sub] = (
                         selectedMetrics.find(
@@ -310,13 +371,13 @@ export function AddMetricsComboboxDemo({
   }, [metrics, search]);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
         <Button variant="outline" role="combobox" aria-expanded={open}>
           <Plus /> Add More Metrics
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="max-h-60 overflow-y-auto w-[185px] p-0">
+      <PopoverContent className="w-[180px] p-0" align="center">
         <Command>
           <CommandInput
             placeholder="Search metrics..."
@@ -324,7 +385,7 @@ export function AddMetricsComboboxDemo({
             onValueChange={(text) => setSearch(text)}
             autoFocus
           />
-          <CommandList>
+          <CommandList className="max-h-60">
             <CommandEmpty>No metrics found.</CommandEmpty>
             <CommandGroup>
               {filteredMetrics.map((m) => (

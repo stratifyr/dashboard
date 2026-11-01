@@ -15,7 +15,7 @@ Portfolios, holdings, universes, strategies, and backtests.
 | 9 | PATCH | `/api/portfolio-service/universe-securities/{id}` | Path: `id`. Body: `{ quantity?, averagePrice?, buyQty?, buyPrice?, sellQty?, sellPrice?, exitPrice?, replacementSecurityId?, replacementQty?, replacementPrice? }` | `UniverseSecurity \| null` | Server Action | `/portfolios/[id]/holdings`, `/portfolios/holdings` |
 | 10 | DELETE | `/api/portfolio-service/universe-securities/{id}` | Path: `id` | `null` (204) | Server Action | `/portfolios/[id]/universe`, `/portfolios/[id]/holdings` |
 | 11 | PATCH | `/api/portfolio-service/universes/{id}` | Path: `id`. Body: `{ name }` | `Universe \| null` | Server Action | `/portfolios/[id]/universe` |
-| 12 | PATCH | `/api/portfolio-service/strategies/{id}` | Path: `id`. Body: `{ name?, strategyMetrics?: { metricId, weight }[] }` | `Strategy \| null` | Server Action | `/portfolios/[id]/strategy`, `/portfolios/[id]/universe` |
+| 12 | PATCH | `/api/portfolio-service/strategies/{id}` | Path: `id`. Body: `{ name?, rebalanceInterval?, noOfHoldings?, strategyMetrics?: { metricId, weight }[] }` | `Strategy \| null` | Server Action | `/portfolios/[id]/strategy`, `/portfolios/[id]/universe` |
 | 13 | POST | `/api/portfolio-service/back-tests` | Body: `{ portfolioId, rebalanceInterval, noOfHoldings, buffer, startDate, endDate }` | `BackTest \| null` | RSC | `/portfolios/[id]/backtest` |
 | 14 | POST | `/api/portfolio-service/back-tests/pdf` | Body: `{ portfolioId, rebalanceInterval, noOfHoldings, buffer, startDate, endDate }` | `ArrayBuffer \| null` (binary PDF) | Route Handler | `GET /api/portfolios/[id]/backtest` |
 

@@ -9,21 +9,19 @@ import {
   TrendingUp,
   TrendingUpDown,
 } from "lucide-react";
-import { DialogHeader } from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { UniverseEditForm } from "@/components/dashboard/universe-edit-form";
 import { cn } from "@/lib/utils";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { UpdateStrategyForm } from "@/components/dashboard/strategy-update-form";
 import { Metric } from "@/lib/types/metric";
 import { Strategy } from "@/lib/types/strategy";
@@ -42,7 +40,7 @@ export default function UniverseCard({
 }: UniverseCardProps) {
   const [editUniverseNameDialogOpen, setEditUniverseNameDialogOpen] =
     useState(false);
-  const [editStrategySheetOpen, setEditStrategySheetOpen] = useState(false);
+  const [editStrategyDialogOpen, setEditStrategyDialogOpen] = useState(false);
   const trendWeight = strategy.strategyMetrics
     .filter((m) => m.indicator === "Trend")
     .reduce((sum, m) => sum + m.weight, 0);
@@ -85,11 +83,11 @@ export default function UniverseCard({
               <h2 className="text-base md:text-lg font-semibold truncate">
                 {strategy.name}
               </h2>
-              <Sheet
-                open={editStrategySheetOpen}
-                onOpenChange={setEditStrategySheetOpen}
+              <Dialog
+                open={editStrategyDialogOpen}
+                onOpenChange={setEditStrategyDialogOpen}
               >
-                <SheetTrigger asChild>
+                <DialogTrigger asChild>
                   <Button
                     variant="ghost"
                     className={cn(
@@ -100,22 +98,20 @@ export default function UniverseCard({
                   >
                     <SquarePen />
                   </Button>
-                </SheetTrigger>
-                <SheetContent>
-                  <SheetHeader className="pb-0">
-                    <SheetTitle>Edit Strategy</SheetTitle>
-                  </SheetHeader>
-                  <div className="px-4 py-0">
-                    <UpdateStrategyForm
-                      strategy={strategy}
-                      metrics={metrics}
-                      onSuccess={() => {
-                        setEditStrategySheetOpen(false);
-                      }}
-                    />
-                  </div>
-                </SheetContent>
-              </Sheet>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px] sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Edit Strategy</DialogTitle>
+                  </DialogHeader>
+                  <UpdateStrategyForm
+                    strategy={strategy}
+                    metrics={metrics}
+                    onSuccess={() => {
+                      setEditStrategyDialogOpen(false);
+                    }}
+                  />
+                </DialogContent>
+              </Dialog>
               <Badge
                 variant="outline"
                 className="flex items-center gap-2 text-xs"
