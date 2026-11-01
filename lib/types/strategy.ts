@@ -24,6 +24,8 @@ export type StrategyMetric = {
 
 export type StrategyUpdate = {
   name?: string;
+  rebalanceInterval?: number;
+  noOfHoldings?: number;
   strategyMetrics?: {
     metricId: number;
     weight: number;
@@ -32,6 +34,16 @@ export type StrategyUpdate = {
 
 export const StrategyUpdateSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters.").optional(),
+  rebalanceInterval: z
+    .number({ invalid_type_error: "" })
+    .min(2, "")
+    .max(200, "")
+    .optional(),
+  noOfHoldings: z
+    .number({ invalid_type_error: "" })
+    .min(1, "")
+    .max(500, "")
+    .optional(),
   strategyMetrics: z
     .array(
       z.object({
