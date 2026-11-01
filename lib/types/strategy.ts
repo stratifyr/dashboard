@@ -35,14 +35,14 @@ export type StrategyUpdate = {
 export const StrategyUpdateSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters.").optional(),
   rebalanceInterval: z
-    .number({ invalid_type_error: "Enter a valid number." })
-    .min(2, "Must be greater than 1 (T+1 settlement).")
-    .max(365, "Choose a value lesser than 365.")
+    .number({ invalid_type_error: "" })
+    .min(2, "")
+    .max(200, "")
     .optional(),
   noOfHoldings: z
-    .number({ invalid_type_error: "Enter a valid number." })
-    .min(1, "Strategy should have at least one stock.")
-    .max(500, "Strategy should not have more than 500 stocks.")
+    .number({ invalid_type_error: "" })
+    .min(1, "")
+    .max(500, "")
     .optional(),
   strategyMetrics: z
     .array(
