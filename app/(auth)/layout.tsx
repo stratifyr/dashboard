@@ -2,7 +2,6 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 import { ModeToggle } from "@/components/dashboard/mode-toggle";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
 export const metadata: Metadata = {
@@ -47,22 +46,6 @@ export default function AuthLayout({
 
         <div className="flex flex-col min-h-screen">
           <header className="flex items-center justify-end px-4 pt-2 text-sm">
-            <Link
-              href="/login"
-              className="hover:underline text-muted-foreground"
-            >
-              <Button variant="outline" className="rounded-full w-[100px] h-8">
-                Log In
-              </Button>
-            </Link>
-            <Link
-              href="/signup"
-              className="hover:underline text-muted-foreground mx-4"
-            >
-              <Button variant="default" className="rounded-full w-[100px] h-8">
-                Sign Up
-              </Button>
-            </Link>
             <ModeToggle />
           </header>
 

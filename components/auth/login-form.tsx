@@ -4,9 +4,9 @@ import { useActionState, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 
-import { login, sendLoginOtp } from "@/lib/actions/auth";
+import { login } from "@/lib/actions/auth";
 import {
   Form,
   FormControl,
@@ -17,21 +17,20 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PlayButton from "@/components/auth/playzone-button";
 import { LoginSchema } from "@/lib/types/login";
 
+const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${
+  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
+}&redirect_uri=${encodeURIComponent(
+  process.env.NEXT_PUBLIC_GOOGLE_REDIRECT_URI ?? "",
+)}&response_type=code&scope=${encodeURIComponent(
+  "openid email profile",
+)}&state=abc&access_type=offline&prompt=consent`;
+
 export function LoginForm() {
   const [formState, formAction, isPending] = useActionState(login, undefined);
-  const [otpSent, setOtpSent] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [resendTimer, setResendTimer] = useState(0);
+  const [showPassword, setShowPassword] = useState(false);
   const [isPlayUser, setIsPlayUser] = useState(false);
 
   const form = useForm({
@@ -39,16 +38,10 @@ export function LoginForm() {
     defaultValues: {
       username: "",
       password: "",
-      email: "",
-      otp: "",
       playUser: false,
     },
     mode: "onChange",
   });
-
-  const email = form.watch("email");
-  const emailError = form.getFieldState("email").error;
-  const isEmailValid = email && !emailError;
 
   useEffect(() => {
     if (formState?.message && !formState?.success) {
@@ -56,151 +49,58 @@ export function LoginForm() {
     }
   }, [formState]);
 
-  useEffect(() => {
-    if (resendTimer > 0) {
-      const timer = setTimeout(() => setResendTimer(resendTimer - 1), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [resendTimer]);
-
-  const handleSendOtp = async () => {
-    if (!isEmailValid) {
-      toast.error("Please enter a valid email.");
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const result = await sendLoginOtp(email);
-      setIsLoading(false);
-
-      if (!result?.success) {
-        toast.error(
-          result?.message || "Something went wrong while sending OTP.",
-        );
-        return;
-      }
-
-      setOtpSent(true);
-      setResendTimer(30);
-      toast.success("OTP sent", {
-        description: `Sent to ${email}.`,
-      });
-    } catch {
-      setIsLoading(false);
-      toast.error("Something went wrong while sending OTP.");
-    }
-  };
-
   return (
     <Form {...form}>
       <form action={formAction} className="space-y-6 max-w-sm mx-auto">
-        <Tabs defaultValue="password" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-4">
-            <TabsTrigger value="password">Password</TabsTrigger>
-            <TabsTrigger value="otp">OTP</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="password" className="space-y-4">
-            <FormField
-              control={form.control}
-              name="username"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      placeholder="user@example.com"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </TabsContent>
-
-          <TabsContent value="otp" className="space-y-4">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="email"
-                      placeholder="user@example.com"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="otp"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>One-Time Password</FormLabel>
-                  <FormControl>
-                    <div className="flex items-center gap-2">
-                      <InputOTP
-                        maxLength={6}
-                        {...field}
-                        pattern={REGEXP_ONLY_DIGITS}
-                      >
-                        <InputOTPGroup>
-                          {[...Array(6)].map((_, i) => (
-                            <InputOTPSlot key={i} index={i} />
-                          ))}
-                        </InputOTPGroup>
-                      </InputOTP>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        disabled={!isEmailValid || isLoading || resendTimer > 0}
-                        onClick={handleSendOtp}
-                      >
-                        {isLoading ? (
-                          <span className="flex items-center gap-1">
-                            <div className="w-3 h-3 animate-spin border-2 border-muted-foreground border-t-transparent rounded-full" />
-                            Sending...
-                          </span>
-                        ) : resendTimer > 0 ? (
-                          `Resend in ${resendTimer}s`
-                        ) : otpSent ? (
-                          "Resend"
-                        ) : (
-                          "Send OTP"
-                        )}
-                      </Button>
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </TabsContent>
-        </Tabs>
+        <FormField
+          control={form.control}
+          name="username"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="user@example.com"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Password</FormLabel>
+              <div className="relative">
+                <FormControl>
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    className="pr-10"
+                    {...field}
+                  />
+                </FormControl>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                >
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </Button>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <Button type="submit" disabled={isPending} className="w-full">
           {isPending && !isPlayUser ? (
@@ -209,7 +109,7 @@ export function LoginForm() {
               Logging in...
             </div>
           ) : (
-            "Login"
+            "Log in"
           )}
         </Button>
         <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
@@ -224,16 +124,7 @@ export function LoginForm() {
             className="w-full"
             disabled={isPending}
             onClick={() => {
-              const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!;
-              const redirectUri = encodeURIComponent(
-                process.env.NEXT_PUBLIC_GOOGLE_REDIRECT_URI!,
-              );
-              const scope = encodeURIComponent("openid email profile");
-              const state = "abc";
-              const accessType = "offline";
-              const prompt = "consent";
-
-              window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=${state}&access_type=${accessType}&prompt=${prompt}`;
+              window.location.href = googleAuthUrl;
             }}
           >
             <svg
@@ -275,9 +166,9 @@ export function LoginForm() {
 
         <div className="flex flex-row gap-2 text-sm justify-center">
           <span className="text-muted-foreground">New to Stratifyr?</span>
-          <Link href="/signup" className="hover:underline">
+          <a href={googleAuthUrl} className="hover:underline">
             Create an account
-          </Link>
+          </a>
         </div>
       </form>
     </Form>

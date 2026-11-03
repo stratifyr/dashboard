@@ -7,44 +7,15 @@ import {
   loginAsPlayUser,
   loginUsingAuthProvider,
   loginWithCredentials,
-  requestLoginOtp,
-  resetPassword,
 } from "@/lib/api/login";
-import { LoginSchema, ResetPasswordSchema } from "@/lib/types/login";
+import { LoginSchema } from "@/lib/types/login";
 import { FormState } from "@/lib/types/form-state";
-
-export type formState =
-  | {
-      errors?: {
-        username?: string[];
-        password?: string[];
-        oldPassword?: string[];
-        newPassword?: string[];
-        confirmPassword?: string[];
-      };
-      message?: string;
-    }
-  | undefined;
 
 export async function login(
   prevState: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const parsed = LoginSchema.safeParse({
-    username: formData.get("username")?.toString() || "",
-    password: formData.get("password")?.toString() || "",
-    email: formData.get("email")?.toString() || "",
-    otp: formData.get("otp")?.toString() || "",
-    playUser: formData.get("playUser") === "true",
-  });
-
-  if (!parsed.success) {
-    return {
-      message: parsed.error.errors[0].message,
-    };
-  }
-
-  const { username, password, email, otp, playUser } = parsed.data;
+  const playUser = formData.get("playUser") === "true";
 
   try {
     let token: string;
@@ -52,7 +23,21 @@ export async function login(
     if (playUser) {
       token = await loginAsPlayUser();
     } else {
-      token = await loginWithCredentials(username, password, email, otp);
+      const parsed = LoginSchema.safeParse({
+        username: formData.get("username")?.toString() || "",
+        password: formData.get("password")?.toString() || "",
+      });
+
+      if (!parsed.success) {
+        return {
+          message: parsed.error.errors[0].message,
+        };
+      }
+
+      token = await loginWithCredentials(
+        parsed.data.username,
+        parsed.data.password,
+      );
     }
 
     const cookieStore = await cookies();
@@ -115,46 +100,6 @@ export async function loginWithAuthProvider(
 export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete("token");
-
-  redirect("/login");
-}
-
-export async function sendLoginOtp(email: string): Promise<FormState> {
-  try {
-    await requestLoginOtp(email);
-
-    return { success: true, message: "OTP sent successfully" };
-  } catch (error) {
-    return {
-      message: error instanceof Error ? error.message : "Something went wrong",
-    };
-  }
-}
-
-export async function resetUserPassword(
-  prevState: formState,
-  formData: FormData,
-): Promise<formState> {
-  const parsed = ResetPasswordSchema.safeParse({
-    oldPassword: formData.get("oldPassword"),
-    newPassword: formData.get("newPassword"),
-    confirmPassword: formData.get("confirmPassword"),
-  });
-
-  if (!parsed.success) {
-    return { errors: parsed.error.flatten().fieldErrors };
-  }
-
-  try {
-    await resetPassword(parsed.data);
-
-    const cookieStore = await cookies();
-    cookieStore.delete("token");
-  } catch (error) {
-    return {
-      message: error instanceof Error ? error.message : "Something went wrong",
-    };
-  }
 
   redirect("/login");
 }
