@@ -11,7 +11,7 @@ export default function LoginPage() {
     <div className="w-full max-w-sm mx-auto p-8">
       <div className="space-y-4">
         <h2 className="text-2xl font-bold text-center pb-1 mb-5">
-          Login to your account
+          Welcome back
         </h2>
         <LoginForm />
       </div>
