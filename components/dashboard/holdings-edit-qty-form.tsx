@@ -70,6 +70,7 @@ export function HoldingsEditForm({
         prevClose={Number(security.previousClose)}
         qty={security.quantity}
         averagePrice={Number(security.averagePrice)}
+        currency={security.currency}
       />
       <form action={formAction} className="space-y-4">
         <FormField

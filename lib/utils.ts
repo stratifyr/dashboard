@@ -17,6 +17,13 @@ export function asINR(value: number): string {
 }
 
 const inrFormatters = new Map<string, Intl.NumberFormat>();
+const usdFormatters = new Map<string, Intl.NumberFormat>();
+
+export function formatCurrency(value: number, currency: "USD" | "INR"): string {
+  return currency === "USD"
+    ? formatUSD(value, { maximumFractionDigits: 2 })
+    : formatINR(value, { maximumFractionDigits: 2 });
+}
 
 export function formatINR(
   value: number,
@@ -32,6 +39,27 @@ export function formatINR(
     });
     inrFormatters.set(key, formatter);
   }
+  return formatter.format(value);
+}
+
+export function formatUSD(
+  value: number,
+  opts?: Omit<Intl.NumberFormatOptions, "style" | "currency">,
+): string {
+  const key = JSON.stringify(opts ?? {});
+
+  let formatter = usdFormatters.get(key);
+
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      ...opts,
+    });
+
+    usdFormatters.set(key, formatter);
+  }
+
   return formatter.format(value);
 }
 

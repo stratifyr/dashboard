@@ -46,6 +46,7 @@ export function UniverseSecurityDeleteForm({
         name={security.name}
         ltp={Number(security.ltp)}
         prevClose={Number(security.previousClose)}
+        currency={security.currency}
       />
       <p className="text-sm text-gray-600">
         This action will remove the stock from your universe and exclude it from

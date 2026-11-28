@@ -9,6 +9,9 @@ export type Security = {
   volume: number;
   freeFloatShares: number;
   previousClose: string;
+  exchange: "NSE" | "NASDAQ";
+  currency: "INR" | "USD";
+  forexRate: number;
   createdAt: string;
   updatedAt: string;
   marketData?: {

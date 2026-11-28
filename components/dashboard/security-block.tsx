@@ -3,7 +3,7 @@ import { Box, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { RankBadge } from "@/components/dashboard/rank-badge";
-import { formatINR } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 
 type SecurityBlockProps = {
   noOfHoldings?: number;
@@ -15,6 +15,7 @@ type SecurityBlockProps = {
   prevClose: number;
   qty?: number;
   averagePrice?: number;
+  currency: "USD" | "INR";
 };
 
 export function SecurityBlock({
@@ -27,6 +28,7 @@ export function SecurityBlock({
   prevClose,
   qty,
   averagePrice,
+  currency,
   variant = "default",
 }: SecurityBlockProps & { variant?: "default" | "compact" }) {
   return (
@@ -57,7 +59,7 @@ export function SecurityBlock({
                 <Box />
                 {qty}
                 <XIcon />
-                {formatINR(Number(averagePrice))}
+                {formatCurrency(Number(averagePrice), currency)}
               </Badge>
             )}
           </div>
@@ -72,13 +74,21 @@ export function SecurityBlock({
           {name}
         </span>
       </div>
-      <LTPBlock ltp={ltp} prevClose={prevClose} />
+      <LTPBlock ltp={ltp} prevClose={prevClose} currency={currency} />
     </div>
   );
 }
 
-function LTPBlock({ ltp, prevClose }: { ltp: number; prevClose: number }) {
-  const formattedPrice = formatINR(ltp, { maximumFractionDigits: 2 });
+function LTPBlock({
+  ltp,
+  prevClose,
+  currency,
+}: {
+  ltp: number;
+  prevClose: number;
+  currency: "USD" | "INR";
+}) {
+  const formattedPrice = formatCurrency(ltp, currency);
 
   let percentChange = 0;
   if (prevClose) {

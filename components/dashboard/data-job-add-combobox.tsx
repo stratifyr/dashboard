@@ -44,7 +44,7 @@ export function DataJobAddCombobox({ jobs }: DataJobAddComboboxProps) {
         <PopoverContent className="p-0" align="start">
           <Command>
             <CommandInput placeholder="Search" className="h-9" />
-            <CommandList>
+            <CommandList className="max-h-[1000px]">
               <CommandEmpty>Not found.</CommandEmpty>
               <CommandGroup>
                 {jobs.map((job) => (

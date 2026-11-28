@@ -27,7 +27,7 @@ import {
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { DialogHeader } from "next/dist/client/components/react-dev-overlay/ui/components/dialog";
 
-import { formatINR, formatVolume } from "@/lib/utils";
+import { formatCurrency, formatVolume } from "@/lib/utils";
 import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -118,7 +118,7 @@ export function UniverseTable({
         if (type === "SMA" || type === "EMA") {
           colorClass =
             Number(row.original.ltp) > numValue ? "text-profit" : "text-loss";
-          formattedValue = formatINR(numValue, { maximumFractionDigits: 2 });
+          formattedValue = formatCurrency(numValue, row.original.currency);
         } else if (type === "ROC") {
           formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
           colorClass = numValue > 0 ? "text-profit" : "text-loss";
@@ -138,7 +138,7 @@ export function UniverseTable({
               ? "text-profit"
               : "text-loss";
         } else {
-          formattedValue = formatINR(numValue, { maximumFractionDigits: 2 });
+          formattedValue = formatCurrency(numValue, row.original.currency);
         }
 
         const formattedWeight = (weight / 100).toFixed(2);
@@ -260,7 +260,10 @@ export function UniverseTable({
                       <Box />
                       {portfolioSecurity.quantity}
                       <XIcon />
-                      {formatINR(Number(portfolioSecurity.averagePrice))}
+                      {formatCurrency(
+                        Number(portfolioSecurity.averagePrice),
+                        portfolioSecurity.currency,
+                      )}
                     </Badge>
                   </div>
                 )}
@@ -336,8 +339,7 @@ export function UniverseTable({
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedPrice = formatINR(ltp, { maximumFractionDigits: 2 });
-
+        const formattedPrice = formatCurrency(ltp, row.original.currency);
         const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
         const formattedChange =

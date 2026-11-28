@@ -78,6 +78,7 @@ export function SellUnitsForm({
         prevClose={Number(portfolioSecurity.previousClose)}
         qty={portfolioSecurity.quantity}
         averagePrice={Number(portfolioSecurity.averagePrice)}
+        currency={portfolioSecurity.currency}
       />
       <form action={formAction} className="space-y-4">
         <FormField
