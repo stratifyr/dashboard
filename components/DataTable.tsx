@@ -34,9 +34,13 @@ export function DataTable<TData extends BaseEntity>({
   columns,
   skipPagination,
 }: DataTableProps<TData>) {
+  const rows = skipPagination
+    ? table.getPrePaginationRowModel().rows
+    : table.getRowModel().rows;
+
   const dataIds = useMemo<UniqueIdentifier[]>(
-    () => table.getRowModel().rows.map((row) => row.id),
-    [table],
+    () => rows.map((row) => row.id),
+    [rows],
   );
 
   return (
@@ -67,12 +71,12 @@ export function DataTable<TData extends BaseEntity>({
 
           {/* Table Body */}
           <TableBody>
-            {table.getRowModel().rows?.length ? (
+            {rows.length ? (
               <SortableContext
                 items={dataIds}
                 strategy={verticalListSortingStrategy}
               >
-                {table.getRowModel().rows.map((row) => (
+                {rows.map((row) => (
                   <TableRow
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}

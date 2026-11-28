@@ -6,9 +6,11 @@ import {
   MarketHolidayUpdate,
 } from "@/lib/types/market-holidays";
 
-export async function getMarketHolidays(): Promise<MarketHoliday[] | null> {
+export async function getMarketHolidays(
+  exchange: string,
+): Promise<MarketHoliday[] | null> {
   return await serverFetch(
-    "/api/security-service/market-holidays?page=1&perPage=1000",
+    `/api/security-service/market-holidays?exchange=${exchange}&page=1&perPage=1000`,
     { method: "GET" },
   );
 }

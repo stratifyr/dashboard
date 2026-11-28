@@ -31,10 +31,14 @@ import { MarketHolidayCreateSchema } from "@/lib/types/market-holidays";
 import { FormState } from "@/lib/types/form-state";
 
 type MarketHolidayAddFormProps = {
+  exchange: "NSE" | "NASDAQ";
   onSuccess?: () => void;
 };
 
-export function MarketHolidayAddForm({ onSuccess }: MarketHolidayAddFormProps) {
+export function MarketHolidayAddForm({
+  exchange,
+  onSuccess,
+}: MarketHolidayAddFormProps) {
   const schema = MarketHolidayCreateSchema;
   const createMarketHolidayAction = useCallback(
     (prevState: FormState, formData: FormData) =>
@@ -54,6 +58,7 @@ export function MarketHolidayAddForm({ onSuccess }: MarketHolidayAddFormProps) {
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
+      exchange,
       date: "",
       description: "",
     },
@@ -66,6 +71,7 @@ export function MarketHolidayAddForm({ onSuccess }: MarketHolidayAddFormProps) {
   return (
     <Form {...form}>
       <form action={formAction} className="space-y-4">
+        <input type="hidden" name="exchange" value={exchange} />
         <FormField
           control={form.control}
           name="date"
@@ -104,6 +110,12 @@ export function MarketHolidayAddForm({ onSuccess }: MarketHolidayAddFormProps) {
                   </PopoverContent>
                 </Popover>
               </FormControl>
+              <Input
+                type="hidden"
+                name="date"
+                value={field.value ?? ""}
+                readOnly
+              />
               <FormMessage />
             </FormItem>
           )}
@@ -116,7 +128,7 @@ export function MarketHolidayAddForm({ onSuccess }: MarketHolidayAddFormProps) {
             <FormItem>
               <FormLabel>Description</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. Republic Day" {...field} />
+                <Input placeholder="e.g. Christmas" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

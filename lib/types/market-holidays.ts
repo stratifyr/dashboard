@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export type MarketHoliday = {
   id: number;
+  exchange: "NSE" | "NASDAQ";
   date: string;
   description: string;
   createdAt: string;
@@ -9,6 +10,7 @@ export type MarketHoliday = {
 };
 
 export type MarketHolidayCreate = {
+  exchange: "NSE" | "NASDAQ";
   date: string;
   description: string;
 };
@@ -18,6 +20,9 @@ export type MarketHolidayUpdate = {
 };
 
 export const MarketHolidayCreateSchema = z.object({
+  exchange: z.enum(["NSE", "NASDAQ"], {
+    message: "Exchange is required.",
+  }),
   date: z.string().min(1, { message: "Date is required." }),
   description: z.string().min(1, { message: "Description is required." }),
 });

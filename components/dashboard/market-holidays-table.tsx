@@ -20,7 +20,6 @@ import {
 } from "@tanstack/react-table";
 
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { DataTable } from "@/components/DataTable";
 import { Button } from "@/components/ui/button";
 import { MarketHolidayAddForm } from "@/components/dashboard/market-holiday-add-form";
@@ -38,6 +37,7 @@ import { MarketHoliday } from "@/lib/types/market-holidays";
 type MarketHolidaysTableProps = {
   data: MarketHoliday[];
   title: string;
+  exchange: "NSE" | "NASDAQ";
   dimPast?: boolean;
   canManage?: boolean;
 };
@@ -45,6 +45,7 @@ type MarketHolidaysTableProps = {
 export function MarketHolidaysTable({
   data,
   title,
+  exchange,
   dimPast,
   canManage,
 }: MarketHolidaysTableProps) {
@@ -177,17 +178,11 @@ export function MarketHolidaysTable({
   return (
     <>
       <div className="flex flex-col gap-2 min-h-0">
-        <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
         <div className="flex items-center gap-2 justify-between">
-          <Input
-            placeholder="Search"
-            value={(table.getState().globalFilter as string) ?? ""}
-            onChange={(event) => table.setGlobalFilter(event.target.value)}
-            className="max-w-[300px]"
-          />
+          <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
           {canManage && (
             <Button variant="outline" onClick={() => setAddDialogOpen(true)}>
-              <Plus /> Add Holiday
+              <Plus /> Add
             </Button>
           )}
         </div>
@@ -201,9 +196,12 @@ export function MarketHolidaysTable({
       <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
         <DialogContent className="sm:rounded-lg">
           <VisuallyHidden>
-            <DialogTitle>Add Holiday</DialogTitle>
+            <DialogTitle>Add {exchange} Holiday</DialogTitle>
           </VisuallyHidden>
-          <MarketHolidayAddForm onSuccess={() => setAddDialogOpen(false)} />
+          <MarketHolidayAddForm
+            exchange={exchange}
+            onSuccess={() => setAddDialogOpen(false)}
+          />
         </DialogContent>
       </Dialog>
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>

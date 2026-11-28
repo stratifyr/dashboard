@@ -19,6 +19,7 @@ export async function createMarketHoliday(
   formData: FormData,
 ): Promise<FormState> {
   const parsed = MarketHolidayCreateSchema.safeParse({
+    exchange: formData.get("exchange"),
     date: formData.get("date"),
     description: formData.get("description"),
   });
