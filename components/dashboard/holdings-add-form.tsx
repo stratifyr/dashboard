@@ -42,9 +42,13 @@ export function HoldingsAddForm({
     (portfolio.marketValue + portfolio.cashBalance);
 
   // ideal quantity needed to match the ideal allocation
-  let suggestedQty = Math.floor(idealAlloc / security.ltp);
+  let suggestedQty = Math.floor(
+    idealAlloc / (security.ltp * security.forexRate),
+  );
 
-  const possibleQty = Math.floor(portfolio.cashBalance / security.ltp);
+  const possibleQty = Math.floor(
+    portfolio.cashBalance / (security.ltp * security.forexRate),
+  );
   if (suggestedQty > possibleQty) {
     suggestedQty = possibleQty;
   }
@@ -94,6 +98,7 @@ export function HoldingsAddForm({
         name={security.name}
         ltp={Number(security.ltp)}
         prevClose={Number(security.previousClose)}
+        currency={security.currency}
       />
       <form action={formAction} className="space-y-4">
         <FormField
@@ -123,7 +128,11 @@ export function HoldingsAddForm({
           name="buyPrice"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Buy Price (₹)</FormLabel>
+              {security.currency === "USD" ? (
+                <FormLabel>Buy Price ($)</FormLabel>
+              ) : (
+                <FormLabel>Buy Price (₹)</FormLabel>
+              )}
               <FormControl>
                 <CurrencyInput
                   placeholder={asINR(field.value || 0)}

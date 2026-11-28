@@ -47,6 +47,7 @@ export function UniverseAddSecurityForm({
         name={security.name}
         ltp={Number(security.ltp)}
         prevClose={Number(security.previousClose)}
+        currency={security.currency}
       />
       <p className="text-sm text-gray-600">
         Please confirm to add this stock to your universe.

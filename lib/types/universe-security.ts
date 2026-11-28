@@ -14,6 +14,9 @@ export type UniverseSecurity = {
   zScore: number;
   quantity: number | null;
   averagePrice: number | null;
+  exchange: "NSE" | "NASDAQ";
+  currency: "INR" | "USD";
+  forexRate: number;
   createdAt: string;
   updatedAt: string;
   metrics?: {

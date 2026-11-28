@@ -110,6 +110,7 @@ export function HoldingsReplaceForm({
           prevClose={Number(security.previousClose)}
           qty={security.quantity}
           averagePrice={Number(security.averagePrice)}
+          currency={security.currency}
         />
         <FormField
           control={form.control}
@@ -138,6 +139,7 @@ export function HoldingsReplaceForm({
           name={replacement.name}
           ltp={Number(replacement.ltp)}
           prevClose={Number(replacement.previousClose)}
+          currency={replacement.currency}
         />
         <FormField
           control={form.control}

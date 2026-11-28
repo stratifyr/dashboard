@@ -37,6 +37,9 @@ export type PortfolioHolding = {
   zScore: number;
   quantity: number;
   averagePrice: number;
+  exchange: "NSE" | "NASDAQ";
+  currency: "INR" | "USD";
+  forexRate: number;
   idealAllocation: number;
   currentAllocation: number;
   invested: number;

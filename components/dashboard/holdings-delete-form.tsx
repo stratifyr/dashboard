@@ -44,6 +44,7 @@ export function HoldingsDeleteForm({
         prevClose={Number(security.previousClose)}
         qty={security.quantity}
         averagePrice={Number(security.averagePrice)}
+        currency={security.currency}
       />
       <p className="text-sm text-gray-600">
         Your portfolio is structured to maintain{" "}

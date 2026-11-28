@@ -85,6 +85,7 @@ export function HoldingsAddCombobox({
                       name={security.name}
                       ltp={Number(security.ltp)}
                       prevClose={Number(security.previousClose)}
+                      currency={security.currency}
                       variant="compact"
                     />
                   </CommandItem>

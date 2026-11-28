@@ -76,6 +76,7 @@ export function UniverseAddSecurityCombobox({
                       ltp={Number(security.ltp)}
                       prevClose={Number(security.previousClose)}
                       variant="compact"
+                      currency={security.currency}
                     />
                   </CommandItem>
                 ))}

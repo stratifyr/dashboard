@@ -48,7 +48,7 @@ import { SellUnitsForm } from "@/components/dashboard/holdings-sell-units-form";
 import { HoldingsExitForm } from "@/components/dashboard/holdings-exit-form";
 import { HoldingsReplaceForm } from "@/components/dashboard/holdings-replace-form";
 import { DataTable } from "@/components/DataTable";
-import { cn, formatINR } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { PortfolioHolding } from "@/lib/types/portfolio";
 import { Portfolio } from "@/lib/types/portfolio";
@@ -132,7 +132,10 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                   <Box />
                   {row.original.quantity}
                   <XIcon />
-                  {formatINR(Number(row.original.averagePrice))}
+                  {formatCurrency(
+                    Number(row.original.averagePrice),
+                    row.original.currency,
+                  )}
                 </Badge>
                 <Button
                   variant="ghost"
@@ -226,14 +229,15 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       cell: ({ row }) => {
-        const invested = row.original.invested;
+        const investedINR = row.original.invested * row.original.forexRate;
         const totalInvestment = portfolio.invested + portfolio.cashBalance;
 
-        const formattedValue = formatINR(invested, {
-          maximumFractionDigits: 2,
-        });
+        const formattedValue = formatCurrency(
+          row.original.invested,
+          row.original.currency,
+        );
 
-        const percent = (invested / totalInvestment) * 100;
+        const percent = (investedINR / totalInvestment) * 100;
         const formattedPercent =
           totalInvestment > 0 ? `${percent.toFixed(2)}%` : "N/A";
 
@@ -245,8 +249,8 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         );
       },
       sortingFn: (rowA, rowB) => {
-        const valueA = rowA.original.invested;
-        const valueB = rowB.original.invested;
+        const valueA = rowA.original.invested * rowA.original.forexRate;
+        const valueB = rowB.original.invested * rowB.original.forexRate;
         return valueA - valueB;
       },
       enableSorting: true,
@@ -256,14 +260,16 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       accessorKey: "value",
       header: () => <span className="pl-15">Value</span>,
       cell: ({ row }) => {
-        const invested = row.original.invested;
-        const value = row.original.marketValue;
         const percent = row.original.currentAllocation;
 
-        const formattedInvested = formatINR(invested, {
-          maximumFractionDigits: 2,
-        });
-        const formattedValue = formatINR(value, { maximumFractionDigits: 2 });
+        const formattedInvested = formatCurrency(
+          row.original.invested,
+          row.original.currency,
+        );
+        const formattedValue = formatCurrency(
+          row.original.marketValue,
+          row.original.currency,
+        );
 
         const formattedPercent =
           percent > 0 ? `${percent.toFixed(2)}%` : "0.00%";
@@ -298,7 +304,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedLTP = formatINR(ltp, { maximumFractionDigits: 2 });
+        const formattedLTP = formatCurrency(ltp, row.original.currency);
 
         const ltpPercent = ((ltp - prevClose) / prevClose) * 100;
 
@@ -310,7 +316,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         const pl = row.original.pl;
         const invested = row.original.invested;
 
-        const formattedPL = formatINR(pl, { maximumFractionDigits: 2 });
+        const formattedPL = formatCurrency(pl, row.original.currency);
 
         const plPercent = (pl / invested) * 100;
 
@@ -403,7 +409,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedPrice = formatINR(ltp, { maximumFractionDigits: 2 });
+        const formattedPrice = formatCurrency(ltp, row.original.currency);
 
         const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
