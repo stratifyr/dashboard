@@ -130,7 +130,7 @@ export default function PortfolioBackTestCard({
 
               <div className=" p-2">
                 <div className="flex flex-row justify-between px-10 items-center text-xs">
-                  {backTest.benchMarks.map((b) => (
+                  {backTest.benchMarks?.map((b) => (
                     <div
                       key={b.name}
                       className="flex flex-row gap-2 items-center justify-center"
