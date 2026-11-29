@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { BackTest, SnapShot } from "@/lib/types/backtest";
 import { asINR, asPL, formatLongDate, formatShortDate } from "@/lib/utils";
@@ -37,7 +37,7 @@ function buildNavData(snapshots: SnapShot[]): ChartPoint[] {
   return snapshots.map((s) => {
     const benchmarks: Record<string, number> = {};
 
-    s.benchMarks.forEach((b) => {
+    s.benchMarks?.forEach((b) => {
       benchmarks[b.symbol] = Number(b.nav);
     });
 
@@ -107,9 +107,11 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
 
   const nameMap: NameMap = useMemo(() => {
     const map: NameMap = {};
-    backtest.snapshots[0]?.benchMarks.forEach((b) => {
+
+    backtest.snapshots[0]?.benchMarks?.forEach((b) => {
       map[b.symbol] = b.name;
     });
+
     return map;
   }, [backtest.snapshots]);
 
@@ -119,8 +121,17 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
   );
 
   const [benchmark, setBenchmark] = useState<string | null>(
-    backtest.benchMarks[0].symbol,
+    backtest.benchMarks?.[0]?.symbol ?? null,
   );
+
+  // Keep benchmark selection valid when backtest changes.
+  useEffect(() => {
+    setBenchmark((current) =>
+      current && benchmarkKeys.includes(current)
+        ? current
+        : (benchmarkKeys[0] ?? null),
+    );
+  }, [benchmarkKeys]);
 
   const chartConfig: ChartConfig = useMemo(() => {
     const config: ChartConfig = {
@@ -144,10 +155,12 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
   const portfolioEnd = chartData[chartData.length - 1]?.portfolio ?? 100;
   const isPortfolioUp = portfolioEnd >= portfolioStart;
   const portfolioColour = isPortfolioUp ? "#16a34a" : "#dc2626";
+
   const selectedColor = benchmark
-    ? BENCHMARK_COLOR_MAP[benchmark]
+    ? (BENCHMARK_COLOR_MAP[benchmark] ?? "var(--primary)")
     : "var(--primary)";
-  const selectedBenchmark = backtest.benchMarks.find(
+
+  const selectedBenchmark = backtest.benchMarks?.find(
     (b) => b.symbol === benchmark,
   );
 
@@ -157,10 +170,10 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
         <div className="flex flex-col gap-1">
           <span className="font-semibold">Performance</span>
           <span className="text-muted-foreground">
-            {" "}
             Portfolio NAV vs Benchmarks
           </span>
         </div>
+
         <div className="flex flex-col text-sm w-[175px]">
           <div className="flex flex-row justify-between items-center">
             <div className="flex flex-row gap-2 items-center">
@@ -173,7 +186,8 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
 
             <span className="font-semibold">{asPL(Number(backtest.pl))}</span>
           </div>
-          {benchmark && (
+
+          {selectedBenchmark && (
             <div className="flex flex-row justify-between items-center">
               <div className="flex flex-row gap-2 items-center">
                 <span
@@ -181,23 +195,26 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
                   style={{ backgroundColor: selectedColor }}
                 />
                 <span className="text-muted-foreground">
-                  {selectedBenchmark?.name}
+                  {selectedBenchmark.name}
                 </span>
               </div>
+
               <span className="font-semibold">
-                {asPL(Number(selectedBenchmark?.pl))}
+                {asPL(Number(selectedBenchmark.pl))}
               </span>
             </div>
           )}
         </div>
       </CardHeader>
-      <CardContent className="">
+
+      <CardContent>
         <ChartContainer
           config={chartConfig}
           className="px-1 w-full h-[50dvh] md:h-[calc(100dvh-380px)]"
         >
           <AreaChart data={chartData}>
             <CartesianGrid vertical={false} />
+
             <defs>
               <linearGradient id="portfolioUp" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#16a34a" stopOpacity={0.4} />
@@ -209,20 +226,26 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
                 <stop offset="95%" stopColor="#dc2626" stopOpacity={0} />
               </linearGradient>
 
-              <linearGradient
-                id="benchmarkGradient"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop
-                  offset="5%"
-                  stopColor={selectedColor}
-                  stopOpacity={0.35}
-                />
-                <stop offset="95%" stopColor={selectedColor} stopOpacity={0} />
-              </linearGradient>
+              {benchmark && (
+                <linearGradient
+                  id="benchmarkGradient"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="5%"
+                    stopColor={selectedColor}
+                    stopOpacity={0.35}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor={selectedColor}
+                    stopOpacity={0}
+                  />
+                </linearGradient>
+              )}
             </defs>
 
             <XAxis
@@ -271,12 +294,15 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
             )}
           </AreaChart>
         </ChartContainer>
-        <CustomLegend
-          chartConfig={chartConfig}
-          benchmarkKeys={benchmarkKeys}
-          selected={benchmark}
-          onSelect={setBenchmark}
-        />
+
+        {benchmarkKeys.length > 0 && (
+          <CustomLegend
+            chartConfig={chartConfig}
+            benchmarkKeys={benchmarkKeys}
+            selected={benchmark}
+            onSelect={setBenchmark}
+          />
+        )}
       </CardContent>
     </Card>
   );
@@ -291,24 +317,27 @@ function CustomLegend({
   chartConfig: ChartConfig;
   benchmarkKeys: string[];
   selected: string | null;
-  onSelect: (key: string) => void;
+  onSelect: (key: string | null) => void;
 }) {
   return (
-    <div className="flex flex-row justify-center gap-8 px-10 items-center text-xs w-full pt-5">
+    <div className="flex flex-row justify-center gap-8 px-10 items-center text-xs w-full pt-5 flex-wrap">
       {benchmarkKeys.map((key) => {
         const active = selected === key;
 
         return (
           <button
             key={key}
-            onClick={() => onSelect(active ? "" : key)}
+            type="button"
+            onClick={() => onSelect(active ? null : key)}
             className={`flex items-center gap-2 transition ${
               active ? "opacity-100" : "opacity-50 hover:opacity-80"
             }`}
           >
             <span
               className="h-2 w-2 rounded-xs"
-              style={{ backgroundColor: BENCHMARK_COLOR_MAP[key] }}
+              style={{
+                backgroundColor: BENCHMARK_COLOR_MAP[key] ?? "var(--primary)",
+              }}
             />
             <span>{chartConfig[key]?.label ?? key}</span>
           </button>

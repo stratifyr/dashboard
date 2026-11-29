@@ -8,7 +8,7 @@ export type BackTest = {
   value: string;
   pl: string;
   nav: string;
-  benchMarks: BenchMark[];
+  benchMarks?: BenchMark[];
   snapshots: SnapShot[];
 };
 
@@ -30,7 +30,7 @@ export type SnapShot = {
   value: string;
   pl: string;
   nav: string;
-  benchMarks: BenchMark[];
+  benchMarks?: BenchMark[];
 };
 
 export type BackTestCreate = {
