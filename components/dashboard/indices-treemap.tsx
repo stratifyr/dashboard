@@ -12,10 +12,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import { Index } from "@/lib/types";
-import { Box, ChevronDown, MoveDown, MoveUp } from "lucide-react";
+import {
+  Box,
+  ProportionsIcon,
+  ChevronDown,
+  Layers,
+  MoveDown,
+  MoveUp,
+} from "lucide-react";
 import { Portfolio } from "@/lib/types/portfolio";
 import { asINR, asPL, getPctChange } from "@/lib/utils";
 
@@ -24,12 +30,27 @@ interface TreeMapNode {
   image?: string;
   symbol?: string;
   size: number;
-  ltpPercent: number;
-  isPortfolioHolding: boolean;
+  ltpPercent?: number;
+  isPortfolioHolding?: boolean;
+  industry?: string;
+  change?: number;
+  children?: TreeMapNode[];
   [key: string]: unknown;
 }
 
 type SizeMetric = "turnover" | "marketCap";
+
+type GroupBy = "none" | "industry";
+
+const UNKNOWN_INDUSTRY = "Other";
+
+// Inset applied to each side of an industry group, leaving a visible gutter
+// between neighbouring groups instead of letting them touch.
+const GROUP_GAP = 0.5;
+
+// Fixed header row so every industry label sits on the same height.
+const GROUP_HEADER_HEIGHT = 20;
+const GROUP_HEADER_FONT_SIZE = 11;
 
 type IndicesTreeMapProps = {
   indices: Index[];
@@ -49,6 +70,8 @@ export default function IndicesTreeMap({
   );
 
   const [sizeMetric, setSizeMetric] = useState<SizeMetric>("marketCap");
+
+  const [groupBy, setGroupBy] = useState<GroupBy>("industry");
 
   const portfolioHoldingSymbols = useMemo(() => {
     if (!portfolios?.length) {
@@ -74,53 +97,97 @@ export default function IndicesTreeMap({
     let maxLTP = -Infinity;
     let minLTP = Infinity;
 
-    const data: TreeMapNode[] = selectedIndex.constituents
-      .map((s) => {
-        const ltp = Number(s.ltp) || 0;
-        const volume = Number(s.volume) || 0;
-        const freeFloatShares = Number(s.freeFloatShares) || 0;
-        const previousClose = Number(s.previousClose) || 0;
+    const leaves: TreeMapNode[] = selectedIndex.constituents.map((s) => {
+      const ltp = Number(s.ltp) || 0;
+      const volume = Number(s.volume) || 0;
+      const freeFloatShares = Number(s.freeFloatShares) || 0;
+      const previousClose = Number(s.previousClose) || 0;
 
-        const turnover = ltp * volume;
-        const marketCap = ltp * freeFloatShares;
+      const turnover = ltp * volume;
+      const marketCap = ltp * freeFloatShares;
 
-        const ltpPercent =
-          previousClose > 0 ? ((ltp - previousClose) / previousClose) * 100 : 0;
+      const ltpPercent =
+        previousClose > 0 ? ((ltp - previousClose) / previousClose) * 100 : 0;
 
-        maxLTP = Math.max(maxLTP, ltpPercent);
-        minLTP = Math.min(minLTP, ltpPercent);
+      maxLTP = Math.max(maxLTP, ltpPercent);
+      minLTP = Math.min(minLTP, ltpPercent);
 
-        return {
-          name: s.name,
-          image: s.image,
-          symbol: s.symbol,
-          size: sizeMetric === "turnover" ? turnover : marketCap,
-          ltpPercent,
-          isPortfolioHolding: portfolioHoldingSymbols.has(s.symbol),
-        };
-      })
-      .sort((a, b) => b.size - a.size);
+      return {
+        name: s.name,
+        image: s.image,
+        symbol: s.symbol,
+        industry: s.industry,
+        size: sizeMetric === "turnover" ? turnover : marketCap,
+        ltpPercent,
+        isPortfolioHolding: portfolioHoldingSymbols.has(s.symbol),
+      };
+    });
+
+    const data =
+      groupBy === "industry"
+        ? groupConstituentsByIndustry(leaves)
+        : leaves.sort((a, b) => b.size - a.size);
 
     return {
       data,
       maxLTP: maxLTP === -Infinity ? 0 : maxLTP,
       minLTP: minLTP === Infinity ? 0 : minLTP,
     };
-  }, [portfolioHoldingSymbols, selectedIndex, sizeMetric]);
+  }, [groupBy, portfolioHoldingSymbols, selectedIndex, sizeMetric]);
 
   const CustomContent = memo((props: any) => {
     CustomContent.displayName = "CustomContent";
 
     const {
-      x,
-      y,
-      width,
-      height,
+      depth,
       name,
       symbol,
       ltpPercent,
       isPortfolioHolding,
+      change,
+      children,
+      root,
     } = props;
+
+    if (depth === 0) {
+      return null;
+    }
+
+    if (children?.length) {
+      return (
+        <GroupContent
+          x={props.x}
+          y={props.y}
+          width={props.width}
+          height={props.height}
+          name={name}
+          change={Number(change) || 0}
+          isDark={theme === "dark"}
+        />
+      );
+    }
+
+    const group =
+      depth === 2 && root?.depth === depth - 1 && root?.children?.length
+        ? (root as RechartsTreeNode)
+        : undefined;
+    const bounds = group ? getGroupInnerBounds(group) : undefined;
+    const headerBottom = bounds
+      ? bounds.top + getGroupHeaderHeight(bounds.height, bounds.width)
+      : -Infinity;
+
+    const x = bounds ? Math.max(props.x, bounds.left) : props.x;
+    const y = Math.max(props.y, headerBottom);
+    const width = bounds
+      ? Math.min(props.x + props.width, bounds.right) - x
+      : props.width;
+    const height = bounds
+      ? Math.min(props.y + props.height, bounds.bottom) - y
+      : props.height;
+
+    if (width < 1 || height < 1) {
+      return null;
+    }
 
     const value = Number(ltpPercent) || 0;
 
@@ -197,7 +264,6 @@ export default function IndicesTreeMap({
           })()}
 
         {symbol && showImageAndPL ? (
-          // Image + P/L
           <foreignObject
             x={x + 2}
             y={y + 2}
@@ -296,7 +362,6 @@ export default function IndicesTreeMap({
             </div>
           </foreignObject>
         ) : (
-          // Nothing visible, but still hoverable
           <foreignObject
             x={x}
             y={y}
@@ -404,21 +469,62 @@ export default function IndicesTreeMap({
           })()}
         </div>
 
-        <div className="justify-self-end">
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            className="w-full [&>*]:flex-1 sm:w-auto sm:min-w-[200px]"
-            value={sizeMetric}
-            onValueChange={(value) => {
-              if (value) {
-                setSizeMetric(value as SizeMetric);
-              }
-            }}
-          >
-            <ToggleGroupItem value="marketCap">Market Cap</ToggleGroupItem>
-            <ToggleGroupItem value="turnover">Turnover</ToggleGroupItem>
-          </ToggleGroup>
+        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:justify-self-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="justify-between gap-2 sm:w-auto"
+              >
+                <Layers />
+                <span>{groupBy === "industry" ? "Industry" : "No group"}</span>
+                <ChevronDown className="ml-auto opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem
+                inset={true}
+                onClick={() => setGroupBy("industry")}
+              >
+                Industry
+              </DropdownMenuItem>
+              <DropdownMenuItem inset={true} onClick={() => setGroupBy("none")}>
+                No group
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="justify-between gap-2 sm:w-auto"
+              >
+                <ProportionsIcon />
+                <span>
+                  {sizeMetric === "marketCap" ? "Market Cap" : "Turnover"}
+                </span>
+                <ChevronDown className="ml-auto opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0"
+            >
+              <DropdownMenuItem
+                inset={true}
+                onClick={() => setSizeMetric("marketCap")}
+              >
+                Market Cap
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                inset={true}
+                onClick={() => setSizeMetric("turnover")}
+              >
+                Turnover
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -440,6 +546,168 @@ export default function IndicesTreeMap({
 const formatPercent = (value: number) => {
   return `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
 };
+
+const groupConstituentsByIndustry = (leaves: TreeMapNode[]): TreeMapNode[] => {
+  const groups = new Map<string, TreeMapNode[]>();
+
+  for (const leaf of leaves) {
+    const industry = leaf.industry?.trim() || UNKNOWN_INDUSTRY;
+    const siblings = groups.get(industry);
+
+    if (siblings) {
+      siblings.push(leaf);
+    } else {
+      groups.set(industry, [leaf]);
+    }
+  }
+
+  return Array.from(groups.entries())
+    .map(([industry, children]) => {
+      const sortedChildren = [...children].sort((a, b) => b.size - a.size);
+      const size = sortedChildren.reduce((sum, child) => sum + child.size, 0);
+
+      const change =
+        size > 0
+          ? sortedChildren.reduce(
+              (sum, child) => sum + (child.ltpPercent ?? 0) * child.size,
+              0,
+            ) / size
+          : 0;
+
+      return {
+        name: industry,
+        industry,
+        size,
+        change,
+        children: sortedChildren,
+      };
+    })
+    .sort((a, b) => b.size - a.size);
+};
+
+const getGroupHeaderHeight = (groupHeight: number, groupWidth: number) => {
+  if (groupHeight < GROUP_HEADER_HEIGHT * 3 || groupWidth <= 48) {
+    return 0;
+  }
+
+  return GROUP_HEADER_HEIGHT;
+};
+
+type RechartsTreeNode = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  depth?: number;
+  children?: RechartsTreeNode[];
+};
+
+type GroupBounds = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+};
+
+const getGroupInnerBounds = (group: RechartsTreeNode): GroupBounds => {
+  const left = group.x + GROUP_GAP;
+  const top = group.y + GROUP_GAP;
+  const width = Math.max(group.width - GROUP_GAP * 2, 0);
+  const height = Math.max(group.height - GROUP_GAP * 2, 0);
+
+  return {
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    width,
+    height,
+  };
+};
+
+type GroupContentProps = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  name: string;
+  change: number;
+  isDark: boolean;
+};
+
+function GroupContent({
+  x,
+  y,
+  width,
+  height,
+  name,
+  change,
+  isDark,
+}: GroupContentProps) {
+  const bounds = getGroupInnerBounds({ x, y, width, height });
+  const headerHeight = getGroupHeaderHeight(bounds.height, bounds.width);
+  const showLabel = headerHeight > 0;
+
+  return (
+    <g>
+      <rect
+        x={bounds.left}
+        y={bounds.top}
+        width={bounds.width}
+        height={bounds.height}
+        fill={isDark ? "#000000" : "#ffffff"}
+      />
+
+      {showLabel && (
+        <foreignObject
+          x={bounds.left}
+          y={bounds.top}
+          width={bounds.width}
+          height={headerHeight}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              boxSizing: "border-box",
+              height: "100%",
+              padding: "0 6px",
+              overflow: "hidden",
+              whiteSpace: "nowrap",
+              fontSize: GROUP_HEADER_FONT_SIZE,
+              lineHeight: 1,
+              fontWeight: 350,
+              color: isDark ? "#ffffff" : "#000000",
+            }}
+            title={`${name} • ${formatPercent(change)}`}
+          >
+            <span
+              style={{
+                minWidth: 0,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {name}
+            </span>
+
+            <span
+              style={{ flexShrink: 0 }}
+              className={
+                change > 0 ? "text-profit" : change < 0 ? "text-loss" : ""
+              }
+            >
+              {formatPercent(change)}
+            </span>
+          </div>
+        </foreignObject>
+      )}
+    </g>
+  );
+}
 
 const getDynamicFontSize = (text: string, width: number, height: number) => {
   const padding = 4;
