@@ -22,13 +22,12 @@ type ChartPoint = {
 };
 
 const BENCHMARK_COLOR_MAP: Record<string, string> = {
-  NIFTYBEES: "#3B82F6",
-  NEXT50IETF: "#EC4899",
-  MIDCAPETF: "#F59E0B",
-  HDFCSML250: "#8B5CF6",
-  GOLDBEES: "#D4AF37",
-  SILVERBEES: "#C0C0C0",
-  LIQUIDCASE: "#06B6D4",
+  "Nifty 50": "#3B82F6",
+  "Nifty Next 50": "#EC4899",
+  "Nifty Midcap 150": "#F59E0B",
+  "Nifty Small Cap 250": "#8B5CF6",
+  "Nifty 500": "#06B6D4",
+  "Nasdaq 100": "#3B82F6",
 };
 
 type NameMap = Record<string, string>;
@@ -38,7 +37,7 @@ function buildNavData(snapshots: SnapShot[]): ChartPoint[] {
     const benchmarks: Record<string, number> = {};
 
     s.benchMarks?.forEach((b) => {
-      benchmarks[b.symbol] = Number(b.nav);
+      benchmarks[b.name] = Number(b.nav);
     });
 
     return {
@@ -109,7 +108,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
     const map: NameMap = {};
 
     backtest.snapshots[0]?.benchMarks?.forEach((b) => {
-      map[b.symbol] = b.name;
+      map[b.name] = b.name;
     });
 
     return map;
@@ -121,7 +120,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
   );
 
   const [benchmark, setBenchmark] = useState<string | null>(
-    backtest.benchMarks?.[0]?.symbol ?? null,
+    backtest.benchMarks?.[0]?.name ?? null,
   );
 
   // Keep benchmark selection valid when backtest changes.
@@ -161,11 +160,11 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
     : "var(--primary)";
 
   const selectedBenchmark = backtest.benchMarks?.find(
-    (b) => b.symbol === benchmark,
+    (b) => b.name === benchmark,
   );
 
   return (
-    <Card className="py-4 sm:py-0 w-full h-auto md:h-[calc(100dvh-242px)] pb-2 gap-2">
+    <Card className="py-4 sm:py-0 w-full h-auto md:h-[calc(100dvh-210px)] pb-2 gap-2 rounded-md">
       <CardHeader className="px-6 py-4 flex flex-row gap-10 items-center justify-between">
         <div className="flex flex-col gap-1">
           <span className="font-semibold">Performance</span>
@@ -174,7 +173,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
           </span>
         </div>
 
-        <div className="flex flex-col text-sm w-[175px]">
+        <div className="flex flex-col text-sm">
           <div className="flex flex-row justify-between items-center">
             <div className="flex flex-row gap-2 items-center">
               <span
@@ -184,7 +183,9 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
               <span className="text-muted-foreground">Portfolio</span>
             </div>
 
-            <span className="font-semibold">{asPL(Number(backtest.pl))}</span>
+            <span className="font-semibold pl-4">
+              {asPL(Number(backtest.pl))}
+            </span>
           </div>
 
           {selectedBenchmark && (
@@ -199,7 +200,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
                 </span>
               </div>
 
-              <span className="font-semibold">
+              <span className="font-semibold pl-4">
                 {asPL(Number(selectedBenchmark.pl))}
               </span>
             </div>
@@ -210,7 +211,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
       <CardContent>
         <ChartContainer
           config={chartConfig}
-          className="px-1 w-full h-[50dvh] md:h-[calc(100dvh-380px)]"
+          className="px-1 w-full h-[50dvh] md:h-[calc(100dvh-350px)]"
         >
           <AreaChart data={chartData}>
             <CartesianGrid vertical={false} />

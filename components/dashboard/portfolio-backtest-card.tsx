@@ -23,7 +23,7 @@ export default function PortfolioBackTestCard({
     <div>
       <div className="relative">
         <Card className="p-2 rounded-md">
-          <CardContent className="p-0 flex flex-col items-center justify-between gap-1">
+          <CardContent className="p-0 pb-2 flex flex-col items-center justify-between gap-1">
             <div className="space-y-2 w-full">
               <div className="flex justify-between items-center px-5">
                 <div className="flex items-center gap-2">
@@ -127,21 +127,7 @@ export default function PortfolioBackTestCard({
                   </div>
                 </div>
               </div>
-
-              <div className=" p-2">
-                <div className="flex flex-row justify-between px-10 items-center text-xs">
-                  {backTest.benchMarks?.map((b) => (
-                    <div
-                      key={b.name}
-                      className="flex flex-row gap-2 items-center justify-center"
-                    >
-                      <span className="text-muted-foreground">{b.name}</span>
-                      <span className="tabular-nums">{asPL(Number(b.pl))}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>{" "}
+            </div>
           </CardContent>
         </Card>
       </div>

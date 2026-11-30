@@ -14,9 +14,6 @@ export type BackTest = {
 
 export type BenchMark = {
   name: string;
-  symbol: string;
-  quantity: number;
-  invested: string;
   value: string;
   pl: string;
   nav: string;
