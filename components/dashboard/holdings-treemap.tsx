@@ -1,37 +1,52 @@
 "use client";
 
-import React, { useState, memo, useMemo } from "react";
+import React, { memo, useMemo, useState } from "react";
 import { useTheme } from "next-themes";
 import { ResponsiveContainer, Treemap } from "recharts";
 
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
-  DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PortfolioHolding } from "@/lib/types/portfolio";
+import {
+  GroupContent,
+  formatPercent,
+  getColorShade,
+  getDynamicFontSize,
+  getGroupHeaderHeight,
+  getGroupInnerBounds,
+  selectedDropdownItemClass,
+  themeColors,
+  type RechartsTreeNode,
+} from "@/components/dashboard/treemap-shared";
+
+import { ChevronDown, Layers, Paintbrush } from "lucide-react";
 
 interface TreeMapNode {
   name: string;
   image?: string;
   symbol?: string;
-  size?: number;
-  plPercentage?: string;
-  ltpPercent?: string;
+  size: number;
+  industry?: string;
+  plPercent?: number;
+  ltpPercent?: number;
+  change?: number;
   children?: TreeMapNode[];
 
   [key: string]: unknown;
 }
 
-type Industry = {
-  name: string;
-  marketValue: number;
-  allocation: number;
-};
+type ColorMetric = "today" | "total";
+
+type GroupBy = "none" | "industry";
+
+const UNKNOWN_INDUSTRY = "Unknown Industry";
 
 type HoldingsTreeMapProps = {
   securities: PortfolioHolding[];
@@ -40,22 +55,21 @@ type HoldingsTreeMapProps = {
 export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
   const { resolvedTheme } = useTheme();
 
-  const [selectedIndustry, setSelectedIndustry] =
-    useState<string>("All Sectors");
+  const isDark = resolvedTheme === "dark";
 
-  const [colorMetric, setColorMetric] = useState<"ltpPercent" | "plPercentage">(
-    "plPercentage",
-  );
+  const colors = isDark ? themeColors.dark : themeColors.light;
 
-  const { data, industries, maxValues, minValues } = useMemo(() => {
-    const industryMap = new Map<string, TreeMapNode>();
+  const [groupBy, setGroupBy] = useState<GroupBy>("industry");
 
+  const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
+
+  const { data, maxValues, minValues } = useMemo(() => {
     let maxLTP = -Infinity;
     let minLTP = Infinity;
     let maxPL = -Infinity;
     let minPL = Infinity;
 
-    securities.forEach((s) => {
+    const leaves: TreeMapNode[] = securities.map((s) => {
       const ltpPercent = calculateLtpPercent(s.ltp, s.previousClose);
       const plPercent = calculatePlPercent(s.pl || 0, s.invested || 1);
 
@@ -64,97 +78,86 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
       maxPL = Math.max(maxPL, plPercent);
       minPL = Math.min(minPL, plPercent);
 
-      const industry = s.industry || "Unknown Industry";
-
-      if (!industryMap.has(industry)) {
-        industryMap.set(industry, {
-          name: industry,
-          children: [],
-        });
-      }
-
-      industryMap.get(industry)?.children?.push({
+      return {
         name: s.name,
         image: s.image,
         symbol: s.symbol,
-        size: Number(s.marketValue || 0),
-        plPercentage: `${plPercent >= 0 ? "+" : ""}${plPercent.toFixed(2)}%`,
-        ltpPercent: `${ltpPercent >= 0 ? "+" : ""}${ltpPercent.toFixed(2)}%`,
-      });
+        industry: s.industry || UNKNOWN_INDUSTRY,
+        size: Number(s.marketValue * s.forexRate || 0),
+        plPercent,
+        ltpPercent,
+      };
     });
 
-    const totalMarketValue = securities.reduce(
-      (sum, security) => sum + Number(security.marketValue || 0),
-      0,
-    );
-
-    const industries: Industry[] = Array.from(industryMap.entries())
-      .map(([name, node]) => {
-        const marketValue =
-          node.children?.reduce(
-            (sum, security) => sum + (security.size ?? 0),
-            0,
-          ) ?? 0;
-
-        return {
-          name,
-          marketValue,
-          allocation:
-            totalMarketValue > 0 ? (marketValue / totalMarketValue) * 100 : 0,
-        };
-      })
-      .sort((a, b) => b.marketValue - a.marketValue);
-
-    const allSecurities = Array.from(industryMap.values())
-      .flatMap((industry) => industry.children ?? [])
-      .sort((a, b) => (b.size ?? 0) - (a.size ?? 0));
-
-    const filteredSecurities =
-      selectedIndustry === "All Sectors"
-        ? allSecurities
-        : [...(industryMap.get(selectedIndustry)?.children ?? [])].sort(
-            (a, b) => (b.size ?? 0) - (a.size ?? 0),
-          );
-
     return {
-      data: filteredSecurities,
-      industries,
+      data:
+        groupBy === "industry"
+          ? groupHoldingsByIndustry(leaves, colorMetric)
+          : [...leaves].sort((a, b) => b.size - a.size),
       maxValues: {
-        ltp: maxLTP,
-        pl: maxPL,
+        ltp: maxLTP === -Infinity ? 0 : maxLTP,
+        pl: maxPL === -Infinity ? 0 : maxPL,
       },
       minValues: {
-        ltp: minLTP,
-        pl: minPL,
+        ltp: minLTP === Infinity ? 0 : minLTP,
+        pl: minPL === Infinity ? 0 : minPL,
       },
     };
-  }, [securities, selectedIndustry]);
-
-  const selectedIndustryAllocation = useMemo(() => {
-    if (selectedIndustry === "All Sectors") {
-      return null;
-    }
-
-    return industries.find((industry) => industry.name === selectedIndustry)
-      ?.allocation;
-  }, [industries, selectedIndustry]);
+  }, [securities, groupBy, colorMetric]);
 
   const CustomContent = memo((props: any) => {
     CustomContent.displayName = "CustomContent";
 
-    const { x, y, width, height, name, plPercentage, ltpPercent, symbol } =
+    const { depth, name, symbol, ltpPercent, plPercent, children, root } =
       props;
 
-    const value =
-      colorMetric === "ltpPercent"
-        ? parseFloat(ltpPercent)
-        : parseFloat(plPercentage);
+    if (depth === 0) {
+      return null;
+    }
+
+    if (children?.length) {
+      return (
+        <GroupContent
+          x={props.x}
+          y={props.y}
+          width={props.width}
+          height={props.height}
+          name={name}
+          change={Number(props.change) || 0}
+          isDark={isDark}
+        />
+      );
+    }
+
+    const group =
+      depth === 2 && root?.depth === depth - 1 && root?.children?.length
+        ? (root as RechartsTreeNode)
+        : undefined;
+    const bounds = group ? getGroupInnerBounds(group) : undefined;
+    const headerBottom = bounds
+      ? bounds.top + getGroupHeaderHeight(bounds.height, bounds.width)
+      : -Infinity;
+
+    const x = bounds ? Math.max(props.x, bounds.left) : props.x;
+    const y = Math.max(props.y, headerBottom);
+    const width = bounds
+      ? Math.min(props.x + props.width, bounds.right) - x
+      : props.width;
+    const height = bounds
+      ? Math.min(props.y + props.height, bounds.bottom) - y
+      : props.height;
+
+    if (width < 1 || height < 1) {
+      return null;
+    }
+
+    const value = colorMetric === "today" ? ltpPercent : plPercent;
 
     const fillColor = getColorShade(
-      value,
-      colorMetric === "ltpPercent" ? maxValues.ltp : maxValues.pl,
-      colorMetric === "ltpPercent" ? minValues.ltp : minValues.pl,
-      themeColors,
+      Number(value) || 0,
+      colorMetric === "today" ? maxValues.ltp : maxValues.pl,
+      colorMetric === "today" ? minValues.ltp : minValues.pl,
+      colors,
     );
 
     const area = width * height;
@@ -168,8 +171,6 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
 
     const isRow = width / height > 1.4;
 
-    const plFontSize = normalizedSize * 0.15;
-
     const remainingWidth = isRow
       ? width - avatarSize - padding * 3
       : width - padding * 2;
@@ -180,31 +181,34 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
 
     const canShowSymbol = isRow
       ? remainingWidth > 30 && height > 20
-      : remainingHeight > 20 && width > 30;
+      : remainingHeight > 20 && width > 50;
 
     const symbolFontSize = canShowSymbol
       ? Math.min(
-          getDynamicFontSize(symbol, remainingWidth, remainingHeight),
+          getDynamicFontSize(symbol || "", remainingWidth, remainingHeight),
           14,
         )
       : 0;
 
+    const percentFontSize = Math.max(Math.min(normalizedSize * 0.15, 16), 10);
+
+    const showImageAndPL = width > 40 && height > 40;
+    const showImage = width > 10 && height > 10;
+
     return (
-      <g
-        role="img"
-        aria-label={`${name}: ${colorMetric === "ltpPercent" ? "LTP change" : "P&L"} ${colorMetric === "ltpPercent" ? ltpPercent : plPercentage}%`}
-      >
+      <g>
         <rect
           x={x}
           y={y}
           width={width}
           height={height}
           fill={fillColor}
-          stroke={resolvedTheme === "dark" ? "black" : "white"}
+          stroke={isDark ? "black" : "white"}
           strokeWidth={0.5}
+          rx={2}
         />
 
-        {symbol && width > 4 && height > 4 && (
+        {symbol && showImageAndPL ? (
           <foreignObject
             x={x + 2}
             y={y + 2}
@@ -219,18 +223,13 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
                 justifyContent: "center",
                 gap: 4,
                 padding: 2,
-                cursor: "pointer",
                 height: "100%",
-                width: "100%",
+                color: "#fff",
                 overflow: "hidden",
+                cursor: "pointer",
               }}
-              title={`${name} • ${
-                colorMetric === "ltpPercent" ? ltpPercent : plPercentage
-              }`}
+              title={`${name} • ${formatPercent(Number(value) || 0)}`}
             >
-              <span className="sr-only">
-                {`${symbol ?? name}: ${colorMetric === "ltpPercent" ? "LTP change" : "P&L"} ${colorMetric === "ltpPercent" ? ltpPercent : plPercentage}%`}
-              </span>
               <Avatar
                 style={{
                   width: avatarSize,
@@ -239,37 +238,89 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
                 }}
               >
                 <AvatarImage src={`/securities/${symbol}.svg`} alt={symbol} />
+
                 <AvatarFallback>{symbol.slice(0, 2)}</AvatarFallback>
               </Avatar>
 
               <div
-                className={`leading-tight text-neutral-100 ${
+                className={`leading-tight ${
                   isRow ? "text-left" : "text-center"
                 }`}
                 style={{
-                  fontSize: symbolFontSize || 12,
                   minWidth: 0,
+                  overflow: "hidden",
                 }}
               >
-                {canShowSymbol && width > 20 && height > 15 && (
-                  <span
+                {canShowSymbol && (
+                  <div
                     className="font-bold"
-                    style={{ fontSize: symbolFontSize }}
+                    style={{
+                      fontSize: symbolFontSize,
+                      whiteSpace: "nowrap",
+                    }}
                   >
                     {symbol}
-                  </span>
+                  </div>
                 )}
 
                 <div
                   style={{
-                    fontSize: plFontSize,
+                    fontSize: percentFontSize,
+                    fontWeight: 600,
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {colorMetric === "ltpPercent" ? ltpPercent : plPercentage}
+                  {formatPercent(Number(value) || 0)}
                 </div>
               </div>
             </div>
+          </foreignObject>
+        ) : symbol && showImage ? (
+          // Image only
+          <foreignObject
+            x={x + 2}
+            y={y + 2}
+            width={Math.max(width - 4, 0)}
+            height={Math.max(height - 4, 0)}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "100%",
+                height: "100%",
+                cursor: "pointer",
+              }}
+              title={`${name} • ${formatPercent(Number(value) || 0)}`}
+            >
+              <Avatar
+                style={{
+                  width: avatarSize,
+                  height: avatarSize,
+                }}
+              >
+                <AvatarImage src={`/securities/${symbol}.svg`} alt={symbol} />
+
+                <AvatarFallback>{symbol.slice(0, 2)}</AvatarFallback>
+              </Avatar>
+            </div>
+          </foreignObject>
+        ) : (
+          <foreignObject
+            x={x}
+            y={y}
+            width={Math.max(width, 1)}
+            height={Math.max(height, 1)}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                cursor: "pointer",
+              }}
+              title={`${name} • ${formatPercent(Number(value) || 0)}`}
+            />
           </foreignObject>
         )}
       </g>
@@ -277,65 +328,68 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
   });
 
   return (
-    <div className="flex h-full flex-col gap-2">
-      <div className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:gap-1">
+    <div className="flex h-full w-full flex-col gap-2 pb-2">
+      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              className="w-full justify-between sm:w-auto sm:min-w-[300px]"
-              variant="outline"
-            >
-              <span>{selectedIndustry}</span>
-
-              {selectedIndustry !== "All Sectors" &&
-                selectedIndustryAllocation !== undefined && (
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {selectedIndustryAllocation?.toFixed(2)} %
-                  </span>
-                )}
+            <Button variant="ghost" className="justify-between gap-2 sm:w-auto">
+              <Layers />
+              <span>{groupBy === "industry" ? "Industry" : "No group"}</span>
+              <ChevronDown className="ml-auto opacity-60" />
             </Button>
           </DropdownMenuTrigger>
-
-          <DropdownMenuContent
-            align="start"
-            className="min-w-[200px] sm:min-w-[300px]"
-          >
-            <DropdownMenuItem
-              onClick={() => setSelectedIndustry("All Sectors")}
+          <DropdownMenuContent align="start">
+            <DropdownMenuRadioGroup
+              value={groupBy}
+              onValueChange={(value) => setGroupBy(value as GroupBy)}
             >
-              <span>All Sectors</span>
-            </DropdownMenuItem>
-
-            {industries.map((industry) => (
-              <DropdownMenuItem
-                key={industry.name}
-                onClick={() => setSelectedIndustry(industry.name)}
+              <DropdownMenuRadioItem
+                value="industry"
+                className={selectedDropdownItemClass}
               >
-                <div className="flex w-full items-center justify-between gap-4">
-                  <span>{industry.name}</span>
-
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {industry.allocation.toFixed(2)} %
-                  </span>
-                </div>
-              </DropdownMenuItem>
-            ))}
+                Industry
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem
+                value="none"
+                className={selectedDropdownItemClass}
+              >
+                No group
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          className="w-full sm:w-auto sm:min-w-[200px]"
-          value={colorMetric}
-          onValueChange={(v) =>
-            v && setColorMetric(v as "ltpPercent" | "plPercentage")
-          }
-        >
-          <ToggleGroupItem value="plPercentage">Total</ToggleGroupItem>
-
-          <ToggleGroupItem value="ltpPercent">Today</ToggleGroupItem>
-        </ToggleGroup>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="justify-between gap-2 sm:w-auto">
+              <Paintbrush />
+              <span>{colorMetric === "today" ? "Today" : "Total"}</span>
+              <ChevronDown className="ml-auto opacity-60" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0"
+          >
+            <DropdownMenuRadioGroup
+              value={colorMetric}
+              onValueChange={(value) => setColorMetric(value as ColorMetric)}
+            >
+              <DropdownMenuRadioItem
+                value="total"
+                className={selectedDropdownItemClass}
+              >
+                Total
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem
+                value="today"
+                className={selectedDropdownItemClass}
+              >
+                Today
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <div className="h-full w-full overflow-hidden rounded-md">
@@ -368,90 +422,49 @@ const calculatePlPercent = (pl: string | number, invested: string | number) => {
   return (Number(pl) / inv) * 100;
 };
 
-const getDynamicFontSize = (text: string, width: number, height: number) => {
-  const padding = 4;
-  const maxPossible = Math.min(width, height) * 0.4;
+const groupHoldingsByIndustry = (
+  leaves: TreeMapNode[],
+  colorMetric: ColorMetric,
+): TreeMapNode[] => {
+  const groups = new Map<string, TreeMapNode[]>();
 
-  const minFont = 10;
-  const maxFont = 28;
+  for (const leaf of leaves) {
+    const industry = leaf.industry?.trim() || UNKNOWN_INDUSTRY;
+    const siblings = groups.get(industry);
 
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-
-  if (!ctx) {
-    return minFont;
-  }
-
-  let fontSize = maxPossible;
-
-  ctx.font = `${fontSize}px sans-serif`;
-
-  while (
-    ctx.measureText(text).width > width - padding * 2 &&
-    fontSize > minFont
-  ) {
-    fontSize -= 1;
-    ctx.font = `${fontSize}px sans-serif`;
-  }
-
-  return Math.min(Math.max(fontSize, minFont), maxFont);
-};
-
-const themeColors = {
-  neutral: "#a0a0a0",
-  posLight: "#7ddc91",
-  posDark: "#1f6f31",
-  negLight: "#e28080",
-  negDark: "#991B1B",
-};
-
-const getColorShade = (
-  value: number,
-  max: number,
-  min: number,
-  colors: typeof themeColors,
-): string => {
-  const { neutral, posLight, posDark, negLight, negDark } = colors;
-
-  const maxAbs = Math.max(Math.abs(max), Math.abs(min));
-  const neutralThreshold = 0.04 * maxAbs;
-
-  if (Math.abs(value) <= neutralThreshold) {
-    return neutral;
-  }
-
-  const parseColor = (c: string) => {
-    if (c.startsWith("#")) {
-      const bigint = parseInt(c.slice(1), 16);
-
-      return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+    if (siblings) {
+      siblings.push(leaf);
+    } else {
+      groups.set(industry, [leaf]);
     }
-
-    const rgb = c.match(/\d+/g)?.map(Number);
-
-    if (rgb && rgb.length >= 3) {
-      return rgb;
-    }
-
-    return [0, 0, 0];
-  };
-
-  const interpolateColor = (start: string, end: string, t: number): string => {
-    const [r1, g1, b1] = parseColor(start);
-    const [r2, g2, b2] = parseColor(end);
-
-    return `rgb(${Math.round(r1 + (r2 - r1) * t)},${Math.round(
-      g1 + (g2 - g1) * t,
-    )},${Math.round(b1 + (b2 - b1) * t)})`;
-  };
-
-  if (value > 0) {
-    const t = (value - neutralThreshold) / (maxAbs - neutralThreshold);
-
-    return interpolateColor(posLight, posDark, Math.min(Math.max(t, 0), 1));
   }
 
-  const t = (Math.abs(value) - neutralThreshold) / (maxAbs - neutralThreshold);
+  return Array.from(groups.entries())
+    .map(([industry, children]) => {
+      const sortedChildren = [...children].sort((a, b) => b.size - a.size);
+      const size = sortedChildren.reduce((sum, child) => sum + child.size, 0);
 
-  return interpolateColor(negLight, negDark, Math.min(Math.max(t, 0), 1));
+      // Value-weighted so an industry's change reflects where the money is.
+      const change =
+        size > 0
+          ? sortedChildren.reduce(
+              (sum, child) =>
+                sum +
+                (colorMetric === "today"
+                  ? (child.ltpPercent ?? 0)
+                  : (child.plPercent ?? 0)) *
+                  child.size,
+              0,
+            ) / size
+          : 0;
+
+      return {
+        name: industry,
+        industry,
+        size,
+        change,
+        children: sortedChildren,
+      };
+    })
+    .sort((a, b) => b.size - a.size);
 };

@@ -25,7 +25,7 @@ export default function HoldingsAllocation({
     .map((s) => ({
       name: s.symbol,
       industry: s.industry || "Unknown",
-      allocation: Number(s.marketValue || 0),
+      allocation: Number(s.marketValue * s.forexRate || 0),
     }))
     .sort((a, b) => {
       const industryA = industryMap[a.industry] || 0;

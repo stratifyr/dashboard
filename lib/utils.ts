@@ -111,7 +111,7 @@ export function groupByIndustry(
 ): { name: string; allocation: number }[] {
   const map = new Map<string, number>();
   for (const s of data) {
-    const allocation = Number(s.marketValue || 0);
+    const allocation = Number(s.marketValue * s.forexRate || 0);
     const key = s.industry || "Unknown";
     map.set(key, (map.get(key) || 0) + allocation);
   }
