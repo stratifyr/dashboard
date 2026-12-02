@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PortfolioHolding } from "@/lib/types/portfolio";
+import { cn } from "@/lib/utils";
 import {
   GroupContent,
   formatPercent,
@@ -48,11 +49,22 @@ type GroupBy = "none" | "industry";
 
 const UNKNOWN_INDUSTRY = "Unknown Industry";
 
-type HoldingsTreeMapProps = {
-  securities: PortfolioHolding[];
+type PortfolioAllocation = {
+  name: string;
+  allocation: number;
+  totalPlPercent: number;
+  todayPlPercent: number;
 };
 
-export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
+type HoldingsTreeMapProps = {
+  securities: PortfolioHolding[];
+  portfolioAllocations?: PortfolioAllocation[];
+};
+
+export default function HoldingsTreeMap({
+  securities,
+  portfolioAllocations,
+}: HoldingsTreeMapProps) {
   const { resolvedTheme } = useTheme();
 
   const isDark = resolvedTheme === "dark";
@@ -329,67 +341,82 @@ export default function HoldingsTreeMap({ securities }: HoldingsTreeMapProps) {
 
   return (
     <div className="flex h-full w-full flex-col gap-2 pb-2">
-      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="justify-between gap-2 sm:w-auto">
-              <Layers />
-              <span>{groupBy === "industry" ? "Industry" : "No group"}</span>
-              <ChevronDown className="ml-auto opacity-60" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuRadioGroup
-              value={groupBy}
-              onValueChange={(value) => setGroupBy(value as GroupBy)}
-            >
-              <DropdownMenuRadioItem
-                value="industry"
-                className={selectedDropdownItemClass}
-              >
-                Industry
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem
-                value="none"
-                className={selectedDropdownItemClass}
-              >
-                No group
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        {portfolioAllocations && portfolioAllocations.length > 1 && (
+          <PortfolioAllocations
+            allocations={portfolioAllocations}
+            colorMetric={colorMetric}
+          />
+        )}
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="justify-between gap-2 sm:w-auto">
-              <Paintbrush />
-              <span>{colorMetric === "today" ? "Today" : "Total"}</span>
-              <ChevronDown className="ml-auto opacity-60" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="start"
-            className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0"
-          >
-            <DropdownMenuRadioGroup
-              value={colorMetric}
-              onValueChange={(value) => setColorMetric(value as ColorMetric)}
+        <div className="flex flex-col items-stretch gap-2 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="justify-between gap-2 sm:w-auto"
+              >
+                <Layers />
+                <span>{groupBy === "industry" ? "Industry" : "No group"}</span>
+                <ChevronDown className="ml-auto opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuRadioGroup
+                value={groupBy}
+                onValueChange={(value) => setGroupBy(value as GroupBy)}
+              >
+                <DropdownMenuRadioItem
+                  value="industry"
+                  className={selectedDropdownItemClass}
+                >
+                  Industry
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem
+                  value="none"
+                  className={selectedDropdownItemClass}
+                >
+                  No group
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="justify-between gap-2 sm:w-auto"
+              >
+                <Paintbrush />
+                <span>{colorMetric === "today" ? "Today" : "Total"}</span>
+                <ChevronDown className="ml-auto opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0"
             >
-              <DropdownMenuRadioItem
-                value="total"
-                className={selectedDropdownItemClass}
+              <DropdownMenuRadioGroup
+                value={colorMetric}
+                onValueChange={(value) => setColorMetric(value as ColorMetric)}
               >
-                Total
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem
-                value="today"
-                className={selectedDropdownItemClass}
-              >
-                Today
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+                <DropdownMenuRadioItem
+                  value="total"
+                  className={selectedDropdownItemClass}
+                >
+                  Total
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem
+                  value="today"
+                  className={selectedDropdownItemClass}
+                >
+                  Today
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
       <div className="h-full w-full overflow-hidden rounded-md">
@@ -421,6 +448,58 @@ const calculatePlPercent = (pl: string | number, invested: string | number) => {
 
   return (Number(pl) / inv) * 100;
 };
+
+const formatAllocation = (value: number) => `${Number(value.toFixed(2))}%`;
+
+function PortfolioAllocations({
+  allocations,
+  colorMetric,
+}: {
+  allocations: PortfolioAllocation[];
+  colorMetric: ColorMetric;
+}) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
+      {allocations.map((allocation) => {
+        const change =
+          colorMetric === "today"
+            ? allocation.todayPlPercent
+            : allocation.totalPlPercent;
+
+        return (
+          <div
+            key={allocation.name}
+            className="flex min-w-0 items-center gap-1.5"
+          >
+            <span
+              className="max-w-[9rem] truncate text-muted-foreground"
+              title={allocation.name}
+            >
+              {allocation.name}
+            </span>
+
+            <span className="font-medium tabular-nums">
+              {formatAllocation(allocation.allocation)}
+            </span>
+
+            <span
+              className={cn(
+                "tabular-nums",
+                change > 0
+                  ? "text-profit"
+                  : change < 0
+                    ? "text-loss"
+                    : "text-muted-foreground",
+              )}
+            >
+              ({formatPercent(change)})
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 const groupHoldingsByIndustry = (
   leaves: TreeMapNode[],
