@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
@@ -5,6 +6,7 @@ import { getPortfolios } from "@/lib/api/portfolio";
 import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidated-card";
 import HoldingsAllocation from "@/components/dashboard/holdings-allocation";
 import HoldingsIndustryAllocation from "@/components/dashboard/holdings-industry-allocation";
+import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -12,7 +14,15 @@ export const metadata: Metadata = {
   description: "Asset allocation across all your portfolios",
 };
 
-export default async function Page() {
+export default function Page() {
+  return (
+    <Suspense fallback={<DashboardLoadingSkeleton />}>
+      <AllocationContent />
+    </Suspense>
+  );
+}
+
+async function AllocationContent() {
   const portfolios = await getPortfolios();
 
   if (!portfolios || portfolios.length === 0) {

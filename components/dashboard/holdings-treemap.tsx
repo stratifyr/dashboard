@@ -49,16 +49,22 @@ type GroupBy = "none" | "industry";
 
 const UNKNOWN_INDUSTRY = "Unknown Industry";
 
-type PortfolioAllocation = {
+type HoldingsTreeMapProps = {
+  securities: PortfolioHolding[];
+  portfolioAllocations?: PortfolioAllocation[];
+};
+
+type AllocationItem = {
+  name: string;
+  allocation: number;
+  change?: number;
+};
+
+export type PortfolioAllocation = {
   name: string;
   allocation: number;
   totalPlPercent: number;
   todayPlPercent: number;
-};
-
-type HoldingsTreeMapProps = {
-  securities: PortfolioHolding[];
-  portfolioAllocations?: PortfolioAllocation[];
 };
 
 export default function HoldingsTreeMap({
@@ -75,7 +81,7 @@ export default function HoldingsTreeMap({
 
   const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
 
-  const { data, maxValues, minValues } = useMemo(() => {
+  const { data, industryGroups, maxValues, minValues } = useMemo(() => {
     let maxLTP = -Infinity;
     let minLTP = Infinity;
     let maxPL = -Infinity;
@@ -101,11 +107,14 @@ export default function HoldingsTreeMap({
       };
     });
 
+    const industryGroups = groupHoldingsByIndustry(leaves, colorMetric);
+
     return {
       data:
         groupBy === "industry"
-          ? groupHoldingsByIndustry(leaves, colorMetric)
+          ? industryGroups
           : [...leaves].sort((a, b) => b.size - a.size),
+      industryGroups,
       maxValues: {
         ltp: maxLTP === -Infinity ? 0 : maxLTP,
         pl: maxPL === -Infinity ? 0 : maxPL,
@@ -116,6 +125,32 @@ export default function HoldingsTreeMap({
       },
     };
   }, [securities, groupBy, colorMetric]);
+
+  const allocationItems = useMemo<AllocationItem[]>(() => {
+    if (portfolioAllocations?.length) {
+      return portfolioAllocations.map((allocation) => ({
+        name: allocation.name,
+        allocation: allocation.allocation,
+        change:
+          colorMetric === "today"
+            ? allocation.todayPlPercent
+            : allocation.totalPlPercent,
+      }));
+    }
+
+    const topIndustries = industryGroups.slice(0, 4);
+
+    const totalSize = industryGroups.reduce((sum, node) => sum + node.size, 0);
+
+    if (totalSize <= 0) {
+      return [];
+    }
+
+    return topIndustries.map((node) => ({
+      name: node.name,
+      allocation: (node.size / totalSize) * 100,
+    }));
+  }, [portfolioAllocations, colorMetric, industryGroups]);
 
   const CustomContent = memo((props: any) => {
     CustomContent.displayName = "CustomContent";
@@ -342,11 +377,8 @@ export default function HoldingsTreeMap({
   return (
     <div className="flex h-full w-full flex-col gap-2 pb-2">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        {portfolioAllocations && portfolioAllocations.length > 1 && (
-          <PortfolioAllocations
-            allocations={portfolioAllocations}
-            colorMetric={colorMetric}
-          />
+        {allocationItems.length > 0 && (
+          <AllocationLegend items={allocationItems} />
         )}
 
         <div className="flex flex-col items-stretch gap-2 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
@@ -451,52 +483,38 @@ const calculatePlPercent = (pl: string | number, invested: string | number) => {
 
 const formatAllocation = (value: number) => `${Number(value.toFixed(2))}%`;
 
-function PortfolioAllocations({
-  allocations,
-  colorMetric,
-}: {
-  allocations: PortfolioAllocation[];
-  colorMetric: ColorMetric;
-}) {
+function AllocationLegend({ items }: { items: AllocationItem[] }) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
-      {allocations.map((allocation) => {
-        const change =
-          colorMetric === "today"
-            ? allocation.todayPlPercent
-            : allocation.totalPlPercent;
-
-        return (
-          <div
-            key={allocation.name}
-            className="flex min-w-0 items-center gap-1.5"
+    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm pl-1.5">
+      {items.map((item) => (
+        <div key={item.name} className="flex min-w-0 items-center gap-1.5">
+          <span
+            className="max-w-[9rem] truncate text-muted-foreground"
+            title={item.name}
           >
-            <span
-              className="max-w-[9rem] truncate text-muted-foreground"
-              title={allocation.name}
-            >
-              {allocation.name}
-            </span>
+            {item.name}
+          </span>
 
-            <span className="font-medium tabular-nums">
-              {formatAllocation(allocation.allocation)}
-            </span>
+          <span className="font-medium tabular-nums">
+            {formatAllocation(item.allocation)}
+          </span>
 
+          {item.change !== undefined && (
             <span
               className={cn(
                 "tabular-nums",
-                change > 0
+                item.change > 0
                   ? "text-profit"
-                  : change < 0
+                  : item.change < 0
                     ? "text-loss"
                     : "text-muted-foreground",
               )}
             >
-              ({formatPercent(change)})
+              ({formatPercent(item.change)})
             </span>
-          </div>
-        );
-      })}
+          )}
+        </div>
+      ))}
     </div>
   );
 }

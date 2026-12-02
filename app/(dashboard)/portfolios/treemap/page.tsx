@@ -1,8 +1,13 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
-import HoldingsTreeMap from "@/components/dashboard/holdings-treemap";
+import HoldingsTreeMap, {
+  PortfolioAllocation,
+} from "@/components/dashboard/holdings-treemap";
 import PortfoliosConsolidatedCard from "@/components/dashboard/portfolio-consolidated-card";
+import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
+import type { Portfolio } from "@/lib/types/portfolio";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -10,7 +15,15 @@ export const metadata: Metadata = {
   description: "Consolidated holdings treemap across your portfolios",
 };
 
-export default async function Page() {
+export default function Page() {
+  return (
+    <Suspense fallback={<DashboardLoadingSkeleton />}>
+      <TreemapContent />
+    </Suspense>
+  );
+}
+
+async function TreemapContent() {
   const portfolios = await getPortfolios();
 
   if (!portfolios || portfolios.length === 0) {
@@ -23,8 +36,22 @@ export default async function Page() {
 
   const aggregatedSecurities = portfolios.flatMap((p) => p.holdings ?? []);
 
-  // Derived from the plotted holdings (market value in INR, like the tile
-  // sizes) so the percentages match the areas actually drawn on the treemap.
+  const portfolioAllocations = getPortfolioAllocations(portfolios);
+
+  return (
+    <div className="h-full px-4 flex flex-col gap-2 pb-4 md:pb-2">
+      <PortfoliosConsolidatedCard portfolios={portfolios} />
+      <HoldingsTreeMap
+        securities={aggregatedSecurities}
+        portfolioAllocations={portfolioAllocations}
+      />
+    </div>
+  );
+}
+
+function getPortfolioAllocations(
+  portfolios: Portfolio[],
+): PortfolioAllocation[] {
   const portfolioValues = portfolios.map((portfolio) => {
     const totals = (portfolio.holdings ?? []).reduce(
       (acc, holding) => {
@@ -63,20 +90,10 @@ export default async function Page() {
     0,
   );
 
-  const portfolioAllocations = portfolioValues.map((portfolio) => ({
+  return portfolioValues.map((portfolio) => ({
     name: portfolio.name,
     allocation: totalValue > 0 ? (portfolio.value / totalValue) * 100 : 0,
     totalPlPercent: portfolio.totalPlPercent,
     todayPlPercent: portfolio.todayPlPercent,
   }));
-
-  return (
-    <div className="h-full px-4 flex flex-col gap-2 pb-4 md:pb-2">
-      <PortfoliosConsolidatedCard portfolios={portfolios} />
-      <HoldingsTreeMap
-        securities={aggregatedSecurities}
-        portfolioAllocations={portfolioAllocations}
-      />
-    </div>
-  );
 }
