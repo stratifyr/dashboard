@@ -53,11 +53,19 @@ export default function AuthLayout({
             {children}
           </main>
 
-          <footer className="flex justify-end items-center px-6 py-4 text-xs text-muted-foreground">
-            <span className="mr-1">Contact us:</span>
-            <a href="mailto:info@stratifyr.in" className="underline">
-              info@stratifyr.in
-            </a>
+          <footer className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 px-6 py-4 text-xs text-muted-foreground">
+            <span>
+              Contact us:{" "}
+              <a href="mailto:info@stratifyr.in" className="underline">
+                info@stratifyr.in
+              </a>
+            </span>
+            <Link href="/terms" className="hover:text-foreground">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-foreground">
+              Privacy
+            </Link>
           </footer>
         </div>
       </div>
