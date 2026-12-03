@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { BackTest, SnapShot } from "@/lib/types/backtest";
-import { asINR, asPL, formatLongDate, formatShortDate } from "@/lib/utils";
+import { asINR, asPL, cn, formatLongDate, formatShortDate } from "@/lib/utils";
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
@@ -98,7 +98,13 @@ function CustomTooltip({ active, payload, label }: any) {
   );
 }
 
-export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
+export function BackTestAreaChart({
+  backtest,
+  compact = false,
+}: {
+  backtest: BackTest;
+  compact?: boolean;
+}) {
   const chartData = useMemo(
     () => buildNavData(backtest.snapshots),
     [backtest.snapshots],
@@ -164,7 +170,12 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
   );
 
   return (
-    <Card className="py-4 sm:py-0 w-full h-auto md:h-[calc(100dvh-210px)] pb-2 gap-2 rounded-md">
+    <Card
+      className={cn(
+        "py-4 sm:py-0 w-full h-auto md:h-[calc(100dvh-210px)] pb-2 gap-2 rounded-md",
+        compact && "md:h-auto",
+      )}
+    >
       <CardHeader className="px-6 py-4 flex flex-row gap-10 items-center justify-between">
         <div className="flex flex-col gap-1">
           <span className="font-semibold">Performance</span>
@@ -211,7 +222,10 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
       <CardContent>
         <ChartContainer
           config={chartConfig}
-          className="px-1 w-full h-[50dvh] md:h-[calc(100dvh-350px)]"
+          className={cn(
+            "px-1 w-full h-[50dvh] md:h-[calc(100dvh-350px)]",
+            compact && "h-[220px] md:h-[240px]",
+          )}
         >
           <AreaChart data={chartData}>
             <CartesianGrid vertical={false} />
@@ -279,6 +293,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
               fillOpacity={1}
               strokeWidth={2}
               dot={false}
+              isAnimationActive={!compact}
             />
 
             {benchmark && (
@@ -291,6 +306,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
                 fillOpacity={1}
                 strokeWidth={2}
                 dot={false}
+                isAnimationActive={!compact}
               />
             )}
           </AreaChart>
