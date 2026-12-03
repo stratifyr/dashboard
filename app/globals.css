@@ -204,7 +204,8 @@
   }
 }
 
-.bg-tech-grid {
+.bg-tech-grid,
+.bg-tech-grid-center {
   position: relative;
   background-color: #fff;
   overflow: hidden;
@@ -212,12 +213,14 @@
   isolation: isolate;
 }
 
-.dark .bg-tech-grid {
+.dark .bg-tech-grid,
+.dark .bg-tech-grid-center {
   background-color: #000;
 }
 
 /* Diagonal stripe pattern that fades */
-.bg-tech-grid::before {
+.bg-tech-grid::before,
+.bg-tech-grid-center::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -235,7 +238,21 @@
   pointer-events: none;
 }
 
-.dark .bg-tech-grid::before {
+.bg-tech-grid-center::before {
+  mask-image: radial-gradient(
+    ellipse at 50% 30%,
+    black 0%,
+    transparent 68%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse at 50% 30%,
+    black 0%,
+    transparent 68%
+  );
+}
+
+.dark .bg-tech-grid::before,
+.dark .bg-tech-grid-center::before {
   background-image: repeating-linear-gradient(
     45deg,
     rgba(255, 255, 255, 0.1),

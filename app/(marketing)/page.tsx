@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { HeroPreview } from "@/components/marketing/hero-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +24,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 
 export const metadata: Metadata = {
   title: "Rule-based portfolio construction",
@@ -124,20 +124,6 @@ const principles = [
   },
 ];
 
-const strategyRules = [
-  { label: "Universe", value: "NIFTY 100" },
-  { label: "Entry", value: "12M return > 0" },
-  { label: "Weighting", value: "Equal" },
-  { label: "Rebalance", value: "Monthly" },
-  { label: "Exit", value: "Rank > 30" },
-];
-
-const strategyStats = [
-  { label: "Scanned", value: "100" },
-  { label: "Selected", value: "24" },
-  { label: "Overrides", value: "0" },
-];
-
 export default async function HomePage() {
   const token = (await cookies()).get("token")?.value;
 
@@ -147,109 +133,55 @@ export default async function HomePage() {
 
   return (
     <main>
-      <section className="bg-tech-grid border-b">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-28">
-          <div>
-            <Badge
-              variant="outline"
-              className="rounded-full font-mono text-[10px] uppercase tracking-[0.18em]"
-            >
-              Rule-based portfolio construction
-            </Badge>
-            <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Build with logic,
-              <br />
-              <span className="text-muted-foreground">not luck.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Stratifyr turns your investment thesis into explicit rules you
-              can test, inspect, and rebalance — across Indian and US markets.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" asChild>
-                <Link href="/login">
-                  Start building
-                  <ArrowRight data-icon="inline-end" />
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link href="#how-it-works">See how it works</Link>
-              </Button>
-            </div>
-            <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-              <span>NSE</span>
-              <span aria-hidden className="text-border">
-                /
-              </span>
-              <span>BSE</span>
-              <span aria-hidden className="text-border">
-                /
-              </span>
-              <span>NASDAQ 100</span>
-              <span aria-hidden className="text-border">
-                /
-              </span>
-              <span>Backtest &amp; rebalance</span>
-            </div>
+      <section className="bg-tech-grid-center border-b">
+        <div className="relative z-10 mx-auto max-w-6xl px-6 pb-16 pt-20 text-center md:pb-20 md:pt-24">
+          <Badge
+            variant="outline"
+            className="rounded-full font-mono text-[10px] uppercase tracking-[0.18em]"
+          >
+            Rule-based portfolio construction
+          </Badge>
+          <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-semibold leading-[1.02] tracking-tight text-balance sm:text-6xl lg:text-7xl">
+            Build with logic,
+            <br />
+            <span className="text-muted-foreground">not luck.</span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+            Stratifyr turns your investment thesis into explicit rules you can
+            test, inspect, and rebalance — across Indian and US markets.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button size="lg" asChild>
+              <Link href="/login">
+                Start building
+                <ArrowRight data-icon="inline-end" />
+              </Link>
+            </Button>
+            <Button size="lg" variant="outline" asChild>
+              <Link href="#how-it-works">See how it works</Link>
+            </Button>
+          </div>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+            <span>NSE</span>
+            <span aria-hidden className="text-border">
+              /
+            </span>
+            <span>BSE</span>
+            <span aria-hidden className="text-border">
+              /
+            </span>
+            <span>NASDAQ 100</span>
+            <span aria-hidden className="text-border">
+              /
+            </span>
+            <span>Backtest &amp; rebalance</span>
           </div>
 
-          <Card className="gap-0 overflow-hidden py-0 shadow-sm">
-            <CardHeader className="border-b p-5">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-1.5" aria-hidden>
-                  <span className="size-2 rounded-full bg-muted-foreground/30" />
-                  <span className="size-2 rounded-full bg-muted-foreground/30" />
-                  <span className="size-2 rounded-full bg-muted-foreground/30" />
-                </div>
-                <Badge
-                  variant="secondary"
-                  className="font-mono text-[10px] uppercase tracking-[0.14em]"
-                >
-                  Sample strategy
-                </Badge>
-              </div>
-              <CardTitle className="mt-4 font-mono text-sm">
-                momentum.rule
-              </CardTitle>
-              <CardDescription>Large cap · monthly rebalance</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4 p-5">
-              <dl className="flex flex-col gap-2 font-mono text-xs">
-                {strategyRules.map((rule) => (
-                  <div
-                    key={rule.label}
-                    className="flex items-baseline justify-between gap-4 border-b border-dashed pb-2 last:border-b-0 last:pb-0"
-                  >
-                    <dt className="text-muted-foreground">{rule.label}</dt>
-                    <dd className="text-right">{rule.value}</dd>
-                  </div>
-                ))}
-              </dl>
+          <HeroPreview />
 
-              <Separator />
-
-              <div className="grid grid-cols-3 gap-3 font-mono">
-                {strategyStats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="flex flex-col gap-1 rounded-md border bg-muted/30 px-3 py-2"
-                  >
-                    <span className="text-lg font-semibold tracking-tight">
-                      {stat.value}
-                    </span>
-                    <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                      {stat.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                <Check className="size-3.5 text-foreground" />
-                <span>Rules validated · no look-ahead bias</span>
-              </div>
-            </CardContent>
-          </Card>
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            Illustrative sample · not investment advice
+          </p>
         </div>
       </section>
 
