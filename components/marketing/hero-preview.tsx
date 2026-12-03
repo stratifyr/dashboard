@@ -12,28 +12,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 const TreemapPreview = dynamic(
-  () =>
-    import("./previews/treemap-preview").then((mod) => mod.TreemapPreview),
+  () => import("./previews/treemap-preview").then((mod) => mod.TreemapPreview),
   {
     ssr: false,
     loading: () => <PreviewSkeleton height="h-[440px]" />,
   },
 );
 
-const AllocationPreview = dynamic(
+const HoldingsPreview = dynamic(
   () =>
-    import("./previews/allocation-preview").then(
-      (mod) => mod.AllocationPreview,
-    ),
+    import("./previews/holdings-preview").then((mod) => mod.HoldingsPreview),
   {
     ssr: false,
     loading: () => <PreviewSkeleton height="h-[500px]" />,
@@ -49,7 +41,7 @@ const BacktestPreview = dynamic(
   },
 );
 
-const previewTabs = ["treemap", "allocation", "backtest"] as const;
+const previewTabs = ["treemap", "holdings", "backtest"] as const;
 
 type PreviewTab = (typeof previewTabs)[number];
 
@@ -99,8 +91,8 @@ export function HeroPreview() {
               <TabsTrigger value="treemap" className="px-3 text-xs">
                 Treemap
               </TabsTrigger>
-              <TabsTrigger value="allocation" className="px-3 text-xs">
-                Allocation
+              <TabsTrigger value="holdings" className="px-3 text-xs">
+                Holdings
               </TabsTrigger>
               <TabsTrigger value="backtest" className="px-3 text-xs">
                 Backtest
@@ -110,12 +102,12 @@ export function HeroPreview() {
         </CardHeader>
 
         <CardContent className="p-0">
-          <div className="pointer-events-none select-none">
+          <div className="select-none [&_a]:pointer-events-none [&_button]:pointer-events-none [&_input]:pointer-events-none">
             <TabsContent value="treemap">
               <TreemapPreview />
             </TabsContent>
-            <TabsContent value="allocation">
-              <AllocationPreview />
+            <TabsContent value="holdings">
+              <HoldingsPreview />
             </TabsContent>
             <TabsContent value="backtest">
               <BacktestPreview />

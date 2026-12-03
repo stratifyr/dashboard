@@ -58,9 +58,14 @@ import { Universe } from "@/lib/types/universe";
 type HoldingsTableProps = {
   portfolio: Portfolio;
   universe: Universe;
+  compact?: boolean;
 };
 
-export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
+export function HoldingsTable({
+  portfolio,
+  universe,
+  compact = false,
+}: HoldingsTableProps) {
   const columns: ColumnDef<PortfolioHolding>[] = [
     {
       accessorKey: "Rank",
@@ -606,7 +611,12 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-auto md:h-[calc(100dvh-137px)]">
+        <div
+          className={cn(
+            "flex flex-col",
+            compact ? "h-[420px]" : "h-auto md:h-[calc(100dvh-137px)]",
+          )}
+        >
           <div className="flex items-center justify-between pb-2 gap-1">
             <Label htmlFor="holdings-search" className="sr-only">
               Search holdings

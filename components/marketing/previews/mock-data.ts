@@ -1,5 +1,6 @@
 import type { BackTest } from "@/lib/types/backtest";
 import type { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
+import type { Universe } from "@/lib/types/universe";
 
 type HoldingSeed = {
   symbol: string;
@@ -225,6 +226,34 @@ export const mockPortfolio: Portfolio = {
     noOfHoldings: holdingSeeds.length,
   },
   holdings: mockHoldings,
+};
+
+export const mockUniverse: Universe = {
+  id: 1,
+  portfolioId: mockPortfolio.id,
+  name: mockPortfolio.universe.name,
+  createdAt: mockPortfolio.createdAt,
+  updatedAt: mockPortfolio.updatedAt,
+  universeSecurities: mockHoldings.map((holding, index) => ({
+    id: index + 1,
+    universeId: 1,
+    securityId: holding.securityId,
+    symbol: holding.symbol,
+    industry: holding.industry,
+    name: holding.name,
+    image: holding.image,
+    ltp: holding.ltp,
+    previousClose: holding.previousClose,
+    zRank: holding.zRank,
+    zScore: holding.zScore,
+    quantity: holding.quantity,
+    averagePrice: holding.averagePrice,
+    exchange: holding.exchange,
+    currency: holding.currency,
+    forexRate: holding.forexRate,
+    createdAt: mockPortfolio.createdAt,
+    updatedAt: mockPortfolio.updatedAt,
+  })),
 };
 
 const snapshotDates = [
