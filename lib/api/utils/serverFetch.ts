@@ -15,7 +15,7 @@ async function coreFetch(
     const token = cookieStore.get("token")?.value;
 
     if (!token) {
-      redirect("/login");
+      redirect("/signin");
     }
 
     headers.set("Authorization", `Bearer ${token}`);
@@ -28,7 +28,7 @@ async function coreFetch(
 
   if (auth) {
     if (resp.status === 401) {
-      redirect("/login");
+      redirect("/signin");
     }
 
     if (resp.status === 404) {

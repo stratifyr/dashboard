@@ -1,22 +1,28 @@
 import { Gamepad2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type PlayButtonProps = {
   isLoading: boolean;
   isPlayUser: boolean;
   onClick: () => void;
+  className?: string;
 };
 
 export default function PlayButton({
   isLoading,
   isPlayUser,
   onClick,
+  className,
 }: PlayButtonProps) {
   return (
     <Button
       variant="outline"
-      className="w-full relative overflow-hidden border border-gray-300"
+      className={cn(
+        "w-full relative overflow-hidden border border-gray-300",
+        className,
+      )}
       onClick={onClick}
     >
       <div className="absolute inset-0 z-0 animate-silver-shimmer bg-gradient-to-r from-white via-neutral-300 to-white dark:from-neutral-800 dark:via-neutral-600 dark:to-neutral-800 opacity-100 bg-[length:200%_100%] bg-[position:-100%_0]" />
