@@ -54,7 +54,7 @@ export function AuthProviderForm({ provider, params }: AuthProviderFormProps) {
       toast.error(formState.message);
 
       const timer = setTimeout(() => {
-        router.replace("/login");
+        router.replace("/signin");
       }, 1000);
 
       return () => clearTimeout(timer);
@@ -63,13 +63,13 @@ export function AuthProviderForm({ provider, params }: AuthProviderFormProps) {
 
   return (
     <>
-      <EmptyTitle className="flex flex-row gap-2 items-center">
+      <EmptyTitle className="flex flex-row items-center gap-2 text-2xl font-semibold tracking-tight">
         {formState?.redirect ? (
           <CircleCheck size={20} className="text-profit" />
         ) : (
           <Spinner />
         )}
-        Signing you in with {provider.toUpperCase()}
+        Signing you in
       </EmptyTitle>
       <EmptyDescription>
         <>

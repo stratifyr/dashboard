@@ -1,8 +1,7 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ModeToggle } from "@/components/dashboard/mode-toggle";
-import Image from "next/image";
+import { SiteHeader } from "@/components/home/site-header";
 
 export const metadata: Metadata = {
   title: "Stratifyr",
@@ -12,55 +11,55 @@ export default function AuthLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <>
-      <div className="min-h-screen bg-tech-grid grid grid-cols-1 lg:grid-cols-2">
-        <div className="hidden lg:flex lg:flex-col px-6 pt-4">
-          <Link href="/">
-            <Image
-              className="hidden dark:flex"
-              src="/logodark.png"
-              alt="Stratifyr"
-              width={100}
-              height={25}
-            />
-            <Image
-              className="flex dark:hidden"
-              src="/logolight.png"
-              alt="Stratifyr"
-              width={100}
-              height={25}
-            />
-          </Link>
-          <div className="hidden lg:flex justify-center items-center p-8 h-[calc(100%-150px)]">
-            <div className="flex flex-col items-center">
-              <h1 className="font-mono text-[6rem] font-bold shimmer-brand-text">
-                Stratifyr
-              </h1>
-              <div className="text-2xl max-w-lg text-center">
-                Build rule-based portfolios that adapt, rebalance, and deliver —
-                no emotion, no guesswork.
-              </div>
-            </div>
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader showLogin={false} />
+
+      <main className="flex flex-1 items-center bg-tech-grid">
+        <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
+          <div className="hidden lg:block">
+            <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight text-balance xl:text-5xl">
+              Build with logic,
+              <br />
+              <span className="text-muted-foreground">not luck.</span>
+            </h1>
+            <p className="mt-6 max-w-md text-base leading-7 text-muted-foreground">
+              Create rule-based portfolios, backtest your strategies, and let
+              data-driven rules guide every buy, sell, and rebalance. Stay
+              disciplined through every market cycle.
+            </p>
+          </div>
+
+          <div className="mx-auto w-full max-w-xs lg:justify-self-end">
+            {children}
           </div>
         </div>
+      </main>
 
-        <div className="flex flex-col min-h-screen">
-          <header className="flex items-center justify-end px-4 pt-2 text-sm">
-            <ModeToggle />
-          </header>
-
-          <main className="flex-1 flex items-center justify-center p-6">
-            {children}
-          </main>
-
-          <footer className="flex justify-end items-center px-6 py-4 text-xs text-muted-foreground">
-            <span className="mr-1">Contact us:</span>
-            <a href="mailto:info@stratifyr.in" className="underline">
-              info@stratifyr.in
+      <footer className="border-t">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Stratifyr. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <a
+              href="mailto:info@stratifyr.in"
+              className="transition-colors hover:text-foreground"
+            >
+              Contact
             </a>
-          </footer>
+            <Link
+              href="/terms"
+              className="transition-colors hover:text-foreground"
+            >
+              Terms
+            </Link>
+            <Link
+              href="/privacy"
+              className="transition-colors hover:text-foreground"
+            >
+              Privacy
+            </Link>
+          </div>
         </div>
-      </div>
-    </>
+      </footer>
+    </div>
   );
 }

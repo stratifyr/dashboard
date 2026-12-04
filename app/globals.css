@@ -245,6 +245,17 @@
   );
 }
 
+/* Mirrored fade, used to alternate the pattern between sections. */
+.bg-tech-grid-reverse::before {
+  mask-image: linear-gradient(to left, black 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to left, black 0%, transparent 70%);
+}
+
+/* Softer stripes for the inner sections between the hero and footer. */
+.bg-tech-grid-subtle::before {
+  opacity: 0.6;
+}
+
 .shimmer-border {
   position: relative;
   border-bottom-width: 1px;
@@ -281,5 +292,55 @@
   }
   100% {
     background-position: 200% 0;
+  }
+}
+
+/* Subtle diagonal sheen that sweeps across an element on hover. */
+.hover-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hover-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(0, 0, 0, 0.07) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+}
+
+.dark .hover-sheen::before {
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 65%
+  );
+}
+
+.hover-sheen:hover::before {
+  animation: hover-sheen 750ms ease-out;
+}
+
+@keyframes hover-sheen {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-sheen:hover::before {
+    animation: none;
   }
 }

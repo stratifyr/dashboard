@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const PUBLIC_PAGES = ["/login", "/auth"];
+const PUBLIC_PAGES = ["/", "/signin", "/auth", "/terms", "/privacy"];
 
 const PUBLIC_FILE_PATTERN =
   /\.(?:avif|gif|jpe?g|png|svg|webp|ico|css|js|map|pdf|txt|xml|webmanifest|woff2?)$/;
@@ -37,7 +37,7 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  return NextResponse.redirect(new URL("/login", request.url));
+  return NextResponse.redirect(new URL("/signin", request.url));
 }
 
 export const config = {

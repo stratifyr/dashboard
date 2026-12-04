@@ -19,7 +19,7 @@ export default async function Page({ params, searchParams }: PageProps) {
 
   return (
     <>
-      <Empty className="w-full">
+      <Empty className="w-full min-w-0 p-0 md:p-0">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <div className="*:data-[slot=avatar]:ring-background flex -space-x-2 *:data-[slot=avatar]:size-12 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]">
