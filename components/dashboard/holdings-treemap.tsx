@@ -138,7 +138,7 @@ export default function HoldingsTreeMap({
       }));
     }
 
-    const topIndustries = industryGroups.slice(0, 4);
+    const topIndustries = industryGroups.slice(0, 3);
 
     const totalSize = industryGroups.reduce((sum, node) => sum + node.size, 0);
 
@@ -149,6 +149,7 @@ export default function HoldingsTreeMap({
     return topIndustries.map((node) => ({
       name: node.name,
       allocation: (node.size / totalSize) * 100,
+      change: node.change ?? 0,
     }));
   }, [portfolioAllocations, colorMetric, industryGroups]);
 

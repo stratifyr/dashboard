@@ -58,7 +58,7 @@ export function PrinciplesSection() {
   return (
     <section
       id="principles"
-      className="scroll-mt-16 border-b bg-tech-grid bg-tech-grid-reverse bg-tech-grid-subtle"
+      className="scroll-mt-16 border-b bg-tech-grid bg-tech-grid-shimmer bg-tech-grid-reverse bg-tech-grid-subtle"
     >
       <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <SectionHeading
