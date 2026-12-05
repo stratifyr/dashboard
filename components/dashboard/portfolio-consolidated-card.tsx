@@ -16,7 +16,7 @@ export default function PortfoliosConsolidatedCard({
   return (
     <div>
       <div className="relative">
-        <Card className="p-2 rounded-md">
+        <Card className="p-2 rounded-md border-0 shadow-none">
           <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
             <InfoBlock portfolios={portfolios} />
             <div className="flex flex-row sm:flex-row gap-2 md:gap-5 w-full justify-center">

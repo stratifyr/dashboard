@@ -13,6 +13,7 @@ import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import PathLabel from "@/components/dashboard/path-label";
 import PlayzoneCountDown from "@/components/dashboard/play-countdown";
+import PlayzoneWelcomeToast from "@/components/dashboard/playzone-welcome-toast";
 import { ModeToggle } from "@/components/dashboard/mode-toggle";
 import { getIndices } from "@/lib/api";
 import IndexLabel from "@/components/dashboard/index-label";
@@ -36,6 +37,12 @@ export default async function DashboardLayout({
 
   return (
     <SidebarProvider>
+      {user.role === "PLAY" && (
+        <PlayzoneWelcomeToast
+          userId={user.id}
+          portfolioId={portfolios?.[0]?.id}
+        />
+      )}
       <AppSidebar
         user={user}
         portfolios={portfolios ? portfolios : []}
@@ -55,13 +62,14 @@ export default async function DashboardLayout({
               </div>
             </div>
             <div className="flex flex-row gap-2 items-center">
-              <div className="hidden md:block">
-                <IndexLabel indices={indices} />
-              </div>
-              {user?.role === "PLAY" && (
+              {user?.role === "PLAY" ? (
                 <div className="flex flex-row items-center gap-2 text-muted-foreground">
                   <Gamepad2 aria-hidden="true" />
                   <PlayzoneCountDown createdAt={user.createdAt} />
+                </div>
+              ) : (
+                <div className="hidden md:block">
+                  <IndexLabel indices={indices} />
                 </div>
               )}
               <ModeToggle />

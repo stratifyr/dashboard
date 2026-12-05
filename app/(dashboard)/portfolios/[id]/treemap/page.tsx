@@ -40,7 +40,7 @@ async function TreemapContent({ id }: { id: string }) {
   }
 
   return (
-    <div className="h-full px-4 flex flex-col gap-2 pb-4 md:pb-2">
+    <div className="h-full px-4 flex flex-col gap-0 pb-4 md:pb-2">
       <PortfolioCard portfolio={portfolio} />
       <HoldingsTreeMap securities={portfolio.holdings || []} />
     </div>
