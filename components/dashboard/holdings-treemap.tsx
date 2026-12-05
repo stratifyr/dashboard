@@ -78,9 +78,7 @@ export default function HoldingsTreeMap({
   const colors = isDark ? themeColors.dark : themeColors.light;
 
   const [groupBy, setGroupBy] = useState<GroupBy>(
-    portfolioAllocations && portfolioAllocations.length > 15
-      ? "industry"
-      : "none",
+    (securities?.length ?? 0) > 15 ? "industry" : "none",
   );
 
   const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
