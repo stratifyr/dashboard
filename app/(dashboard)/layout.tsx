@@ -13,7 +13,8 @@ import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import PathLabel from "@/components/dashboard/path-label";
 import PlayzoneCountDown from "@/components/dashboard/play-countdown";
-import PlayzoneWelcomeToast from "@/components/dashboard/playzone-welcome-toast";
+import PlayzoneGuide from "@/components/dashboard/playzone-guide";
+import PortfolioGuide from "@/components/dashboard/portfolio-guide";
 import { ModeToggle } from "@/components/dashboard/mode-toggle";
 import { getIndices } from "@/lib/api";
 import IndexLabel from "@/components/dashboard/index-label";
@@ -38,11 +39,9 @@ export default async function DashboardLayout({
   return (
     <SidebarProvider>
       {user.role === "PLAY" && (
-        <PlayzoneWelcomeToast
-          userId={user.id}
-          portfolioId={portfolios?.[0]?.id}
-        />
+        <PlayzoneGuide userId={user.id} portfolioId={portfolios?.[0]?.id} />
       )}
+      {user.role !== "PLAY" && <PortfolioGuide />}
       <AppSidebar
         user={user}
         portfolios={portfolios ? portfolios : []}

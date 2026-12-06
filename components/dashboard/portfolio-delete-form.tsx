@@ -3,6 +3,7 @@ import { useActionState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { useOnSuccess } from "@/lib/hooks/use-on-success";
 import { useOnError } from "@/lib/hooks/use-on-error";
+import { clearPortfolioGuide } from "@/components/dashboard/portfolio-guide";
 import { Portfolio } from "@/lib/types/portfolio";
 import { FormState } from "@/lib/types/form-state";
 import { removePortfolio } from "@/lib/actions/portfolio";
@@ -26,7 +27,14 @@ export function DeletePortfolioForm({
     undefined,
   );
 
-  useOnSuccess(formState, onSuccess, "Portfolio deleted");
+  useOnSuccess(
+    formState,
+    () => {
+      clearPortfolioGuide(portfolio.id);
+      onSuccess?.();
+    },
+    "Portfolio deleted",
+  );
   useOnError(formState);
 
   return (

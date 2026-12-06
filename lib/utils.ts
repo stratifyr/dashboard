@@ -133,6 +133,17 @@ export function parseYYYYMMDD(dateStr: string) {
   return new Date(year, month - 1, day);
 }
 
+export function getBacktestHref(portfolioId: number) {
+  const today = new Date();
+  const oneYearAgo = new Date(
+    today.getFullYear() - 1,
+    today.getMonth(),
+    today.getDate(),
+  );
+
+  return `/portfolios/${portfolioId}/backtest?start=${formatDate(oneYearAgo)}&end=${formatDate(today)}`;
+}
+
 export function asPL(pl: number): string {
   const sign = pl > 0 ? "+" : pl < 0 ? "-" : "";
   const value = Math.abs(pl).toFixed(2);

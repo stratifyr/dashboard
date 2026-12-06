@@ -46,7 +46,7 @@ export async function createPortfolio(
     return { message: "Portfolio was not created" };
   }
 
-  return { success: true, redirect: `/portfolios/${portfolio.id}/universe` };
+  return { success: true, redirect: `/portfolios/${portfolio.id}/strategy` };
 }
 
 export async function updatePortfolio(

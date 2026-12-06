@@ -28,9 +28,9 @@ import {
 import { Portfolio } from "@/lib/types/portfolio";
 import { BrokerConnectDropdown } from "@/components/dashboard/broker-connect-dropdown";
 import {
-  subscribeToPlayzoneSidebarHighlight,
-  type PlayzoneSidebarTarget,
-} from "@/lib/playzone";
+  subscribeToSidebarHighlight,
+  type SidebarHighlightTarget,
+} from "@/lib/sidebar-highlight";
 
 export const navItems: {
   name: string;
@@ -81,7 +81,7 @@ export const navItems: {
 ];
 
 const highlightTargetByItemName: Partial<
-  Record<string, PlayzoneSidebarTarget>
+  Record<string, SidebarHighlightTarget>
 > = {
   Holdings: "holdings",
   Universe: "universe",
@@ -101,10 +101,10 @@ export function NavPortfolio({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [highlightedTarget, setHighlightedTarget] =
-    useState<PlayzoneSidebarTarget | null>(null);
+    useState<SidebarHighlightTarget | null>(null);
 
   useEffect(() => {
-    return subscribeToPlayzoneSidebarHighlight(setHighlightedTarget);
+    return subscribeToSidebarHighlight(setHighlightedTarget);
   }, []);
 
   const portfolioId = activePortfolio?.id;
