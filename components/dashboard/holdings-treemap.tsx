@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { ResponsiveContainer, Treemap } from "recharts";
 
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -78,7 +79,7 @@ export default function HoldingsTreeMap({
   const colors = isDark ? themeColors.dark : themeColors.light;
 
   const [groupBy, setGroupBy] = useState<GroupBy>(
-    (securities?.length ?? 0) > 15 ? "industry" : "none",
+    (securities?.length ?? 0) >= 15 ? "industry" : "none",
   );
 
   const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
@@ -379,79 +380,69 @@ export default function HoldingsTreeMap({
 
   return (
     <div className="flex h-full w-full flex-col gap-2">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-stretch gap-2 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-between w-full">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="justify-between gap-2 sm:w-auto">
+              <Layers />
+              <span>{groupBy === "industry" ? "Industry" : "No group"}</span>
+              <ChevronDown className="ml-auto opacity-60" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <DropdownMenuRadioGroup
+              value={groupBy}
+              onValueChange={(value) => setGroupBy(value as GroupBy)}
+            >
+              <DropdownMenuRadioItem
+                value="industry"
+                className={selectedDropdownItemClass}
+              >
+                Industry
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem
+                value="none"
+                className={selectedDropdownItemClass}
+              >
+                No group
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
         {allocationItems.length > 0 && (
           <AllocationLegend items={allocationItems} />
         )}
-
-        <div className="flex flex-col items-stretch gap-2 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="justify-between gap-2 sm:w-auto"
-              >
-                <Layers />
-                <span>{groupBy === "industry" ? "Industry" : "No group"}</span>
-                <ChevronDown className="ml-auto opacity-60" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuRadioGroup
-                value={groupBy}
-                onValueChange={(value) => setGroupBy(value as GroupBy)}
-              >
-                <DropdownMenuRadioItem
-                  value="industry"
-                  className={selectedDropdownItemClass}
-                >
-                  Industry
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem
-                  value="none"
-                  className={selectedDropdownItemClass}
-                >
-                  No group
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="justify-between gap-2 sm:w-auto"
-              >
-                <Paintbrush />
-                <span>{colorMetric === "today" ? "Today" : "Total"}</span>
-                <ChevronDown className="ml-auto opacity-60" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0"
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="justify-between gap-2 sm:w-auto">
+              <Paintbrush />
+              <span>{colorMetric === "today" ? "Today" : "Total"}</span>
+              <ChevronDown className="ml-auto opacity-60" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0"
+          >
+            <DropdownMenuRadioGroup
+              value={colorMetric}
+              onValueChange={(value) => setColorMetric(value as ColorMetric)}
             >
-              <DropdownMenuRadioGroup
-                value={colorMetric}
-                onValueChange={(value) => setColorMetric(value as ColorMetric)}
+              <DropdownMenuRadioItem
+                value="total"
+                className={selectedDropdownItemClass}
               >
-                <DropdownMenuRadioItem
-                  value="total"
-                  className={selectedDropdownItemClass}
-                >
-                  Total
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem
-                  value="today"
-                  className={selectedDropdownItemClass}
-                >
-                  Today
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                Total
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem
+                value="today"
+                className={selectedDropdownItemClass}
+              >
+                Today
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       <div className="h-full w-full overflow-hidden rounded-md">
         <ResponsiveContainer>
@@ -489,7 +480,11 @@ function AllocationLegend({ items }: { items: AllocationItem[] }) {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm pl-1.5">
       {items.map((item) => (
-        <div key={item.name} className="flex min-w-0 items-center gap-1.5">
+        <Badge
+          key={item.name}
+          className="flex min-w-0 items-center gap-1.5"
+          variant="outline"
+        >
           <span
             className="max-w-[9rem] truncate text-muted-foreground"
             title={item.name}
@@ -515,7 +510,7 @@ function AllocationLegend({ items }: { items: AllocationItem[] }) {
               ({formatPercent(item.change)})
             </span>
           )}
-        </div>
+        </Badge>
       ))}
     </div>
   );

@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Box, Briefcase, ChevronsUpDown, Globe, Plus } from "lucide-react";
+import {
+  Box,
+  Briefcase,
+  Calendar,
+  ChevronsUpDown,
+  Globe,
+  Plus,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -108,13 +115,13 @@ export function PortfolioSwitcher({
                 </div>
                 <div className="flex flex-row gap-2 w-full">
                   {activePortfolio && (
-                    <Badge variant="outline" className="px-1 py-0 text-xs">
+                    <Badge variant="outline" className="px-1.5 py-0 text-xs">
                       <Globe size={6} />
                       {activePortfolio ? activePortfolio.universe.size : 0}
                     </Badge>
                   )}
                   {activePortfolio ? (
-                    <Badge variant="outline" className="px-1 py-0 text-xs">
+                    <Badge variant="outline" className="px-1.5 py-0 text-xs">
                       <Box size={6} />{" "}
                       {activePortfolio
                         ? (activePortfolio.strategy?.noOfHoldings ?? 0)
@@ -122,7 +129,7 @@ export function PortfolioSwitcher({
                     </Badge>
                   ) : (
                     portfolios.length > 0 && (
-                      <Badge variant="outline" className="px-1 py-0 text-xs">
+                      <Badge variant="outline" className="px-1.5 py-0 text-xs">
                         <Box size={6} />{" "}
                         {portfolios.reduce(
                           (sum, p) => sum + (p.strategy?.noOfHoldings ?? 0),
@@ -130,6 +137,15 @@ export function PortfolioSwitcher({
                         )}
                       </Badge>
                     )
+                  )}
+                  {activePortfolio && (
+                    <Badge variant="outline" className="px-1.5 py-0 text-xs">
+                      <Calendar size={6} />
+                      T+
+                      {activePortfolio
+                        ? activePortfolio.strategy.rebalanceInterval
+                        : 0}
+                    </Badge>
                   )}
                 </div>
               </SidebarMenuButton>

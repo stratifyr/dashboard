@@ -65,7 +65,7 @@ export default function UniverseCard({
               </div>
               <div className="text-xs text-muted-foreground flex flex-row gap-5">
                 <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
-                  Portfolio: {portfolio.name} | Strategy: {strategy.name}
+                  {portfolio.name} | {strategy.name}
                 </Label>
               </div>
             </div>

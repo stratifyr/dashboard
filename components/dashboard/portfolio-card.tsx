@@ -109,7 +109,7 @@ function InfoBlock({ portfolio }: { portfolio: Portfolio }) {
         <div className="text-xs text-muted-foreground flex flex-row gap-5">
           <div className="flex items-center gap-1">
             <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
-              Universe: {portfolio.universe.name} | Cash: ₹
+              {portfolio.universe.name} | Cash Balance: ₹
               {asINR(Number(portfolio.cashBalance))}
             </Label>
             <Button

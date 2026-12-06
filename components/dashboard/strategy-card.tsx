@@ -75,14 +75,13 @@ export default function StrategyCard({
                   variant="outline"
                   className="text-xs flex items-center gap-1"
                 >
-                  <Calendar size={12} /> Rebalances T+
+                  <Calendar size={12} /> T+
                   {strategy.rebalanceInterval}
                 </Badge>
               </div>
               <div className="text-xs text-muted-foreground flex flex-row gap-5">
                 <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
-                  Portfolio: {portfolio.name} | Universe:{" "}
-                  {portfolio.universe.name}
+                  {portfolio.name} | {portfolio.universe.name}
                 </Label>
               </div>
             </div>
