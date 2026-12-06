@@ -56,7 +56,7 @@ export default function UniverseCard({
 
   return (
     <>
-      <Card className="p-2 rounded-md">
+      <Card className="py-2 px-1 rounded-md border-0 shadow-none">
         <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
           <div className="flex flex-row w-full justify-between">
             <div className="flex flex-row items-center gap-2">

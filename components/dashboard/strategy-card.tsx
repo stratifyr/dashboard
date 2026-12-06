@@ -9,7 +9,7 @@ import { Strategy } from "@/lib/types/strategy";
 export default function StrategyCard({ strategy }: { strategy: Strategy }) {
   return (
     <>
-      <Card className="p-2 rounded-md">
+      <Card className="py-2 px-1 rounded-md border-0 shadow-none">
         <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
           <div className="flex items-center gap-2">
             <h2 className="text-base md:text-lg font-semibold truncate">

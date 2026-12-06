@@ -256,6 +256,93 @@
   opacity: 0.6;
 }
 
+/*
+ * Slow glint that sweeps across the diagonal lines. The band is masked down to
+ * the same stripe pattern (intersected with the section fade), so only the
+ * lines themselves catch the light.
+ */
+.bg-tech-grid-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(0, 0, 0, 0.1) 50%,
+    transparent 62%
+  );
+  background-size: 260% 100%;
+  background-repeat: no-repeat;
+  animation: tech-grid-shine 18s linear infinite;
+  -webkit-mask-image:
+    repeating-linear-gradient(
+      45deg,
+      #000 0,
+      #000 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    linear-gradient(to right, #000 0%, transparent 70%);
+  -webkit-mask-size:
+    20px 20px,
+    100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    repeating-linear-gradient(
+      45deg,
+      #000 0,
+      #000 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    linear-gradient(to right, #000 0%, transparent 70%);
+  mask-size:
+    20px 20px,
+    100% 100%;
+  mask-composite: intersect;
+}
+
+.dark .bg-tech-grid-shimmer::after {
+  background-image: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 62%
+  );
+}
+
+.bg-tech-grid-shimmer.bg-tech-grid-reverse::after {
+  -webkit-mask-image:
+    repeating-linear-gradient(
+      45deg,
+      #000 0,
+      #000 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    linear-gradient(to left, #000 0%, transparent 70%);
+  mask-image:
+    repeating-linear-gradient(
+      45deg,
+      #000 0,
+      #000 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    linear-gradient(to left, #000 0%, transparent 70%);
+}
+
+@keyframes tech-grid-shine {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 .shimmer-border {
   position: relative;
   border-bottom-width: 1px;
@@ -342,5 +429,10 @@
 @media (prefers-reduced-motion: reduce) {
   .hover-sheen:hover::before {
     animation: none;
+  }
+
+  .bg-tech-grid-shimmer::after {
+    animation: none;
+    opacity: 0;
   }
 }

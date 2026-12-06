@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { toast } from "sonner";
+import { toast, type ExternalToast } from "sonner";
 import { useRouter } from "next/navigation";
 
 import { FormState } from "@/lib/types/form-state";
@@ -10,10 +10,14 @@ export function useOnSuccess(
   formState: FormState,
   onSuccess?: () => void,
   toastMessage?: string,
+  toastOptions?: ExternalToast,
 ) {
   const router = useRouter();
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
+
+  const toastOptionsRef = useRef(toastOptions);
+  toastOptionsRef.current = toastOptions;
 
   const toastShownRef = useRef(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -23,7 +27,7 @@ export function useOnSuccess(
       toastShownRef.current = true;
       timerRef.current = setTimeout(() => {
         if (toastMessage) {
-          toast.success(toastMessage);
+          toast.success(toastMessage, toastOptionsRef.current);
         }
         onSuccessRef.current?.();
         if (formState?.redirect) {

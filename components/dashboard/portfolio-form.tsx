@@ -28,13 +28,19 @@ import {
 import * as React from "react";
 import { PortfolioCreate, PortfolioCreateSchema } from "@/lib/types/portfolio";
 import { Index } from "@/lib/types";
+import { showPortfolioGuide } from "@/components/dashboard/portfolio-guide";
 
 type PortfolioFormProps = {
   indices: Index[];
   onSuccess?: () => void;
+  showGuide?: boolean;
 };
 
-export function PortfolioForm({ indices, onSuccess }: PortfolioFormProps) {
+export function PortfolioForm({
+  indices,
+  onSuccess,
+  showGuide = false,
+}: PortfolioFormProps) {
   const [formState, formAction, isPending] = useActionState(
     createPortfolio,
     undefined,
@@ -51,7 +57,29 @@ export function PortfolioForm({ indices, onSuccess }: PortfolioFormProps) {
     },
   });
 
-  useOnSuccess(formState, onSuccess, "Portfolio created");
+  useOnSuccess(
+    formState,
+    () => {
+      onSuccess?.();
+
+      if (!showGuide) {
+        return;
+      }
+
+      const portfolioId = Number(
+        formState?.redirect?.match(/\/portfolios\/(\d+)/)?.[1],
+      );
+
+      if (Number.isFinite(portfolioId)) {
+        showPortfolioGuide({
+          portfolioId,
+          portfolioName: form.getValues("name"),
+        });
+      }
+    },
+    "Portfolio created",
+    { position: "bottom-center" },
+  );
   useOnError(formState);
 
   return (

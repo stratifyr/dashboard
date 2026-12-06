@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { startOfDay } from "date-fns";
 import { formatDate } from "@/lib/utils";
 import {
+  ArrowLeft,
   Box,
   Brain,
   Globe,
@@ -19,11 +21,16 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { Portfolio } from "@/lib/types/portfolio";
 import { BrokerConnectDropdown } from "@/components/dashboard/broker-connect-dropdown";
+import {
+  subscribeToSidebarHighlight,
+  type SidebarHighlightTarget,
+} from "@/lib/sidebar-highlight";
 
 export const navItems: {
   name: string;
@@ -73,6 +80,15 @@ export const navItems: {
   },
 ];
 
+const highlightTargetByItemName: Partial<
+  Record<string, SidebarHighlightTarget>
+> = {
+  Holdings: "holdings",
+  Universe: "universe",
+  Strategy: "strategy",
+  Backtest: "backtest",
+};
+
 type NavPortfolioProps = {
   portfolios: Portfolio[];
   activePortfolio: Portfolio | null;
@@ -84,6 +100,12 @@ export function NavPortfolio({
 }: NavPortfolioProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [highlightedTarget, setHighlightedTarget] =
+    useState<SidebarHighlightTarget | null>(null);
+
+  useEffect(() => {
+    return subscribeToSidebarHighlight(setHighlightedTarget);
+  }, []);
 
   const portfolioId = activePortfolio?.id;
   const hasHoldings = activePortfolio
@@ -117,6 +139,20 @@ export function NavPortfolio({
 
           const target = getTarget(item);
           const isActive = pathname === target;
+          const isHighlighted =
+            highlightedTarget !== null &&
+            highlightTargetByItemName[item.name] === highlightedTarget;
+          const highlightClassName = isHighlighted
+            ? "bg-primary/10 text-primary ring-2 ring-primary/50"
+            : undefined;
+          const highlightArrow = isHighlighted ? (
+            <SidebarMenuBadge className="text-primary">
+              <ArrowLeft
+                className="size-3.5 animate-pulse"
+                aria-hidden="true"
+              />
+            </SidebarMenuBadge>
+          ) : null;
 
           const disabled =
             !target ||
@@ -131,10 +167,12 @@ export function NavPortfolio({
                   disabled
                   isActive={isActive}
                   tooltip={`Portfolio ${item.name}`}
+                  className={highlightClassName}
                 >
                   <item.icon />
-                  <span>{item.name}</span>
+                  <span className="truncate">{item.name}</span>
                 </SidebarMenuButton>
+                {highlightArrow}
               </SidebarMenuItem>
             );
           }
@@ -161,12 +199,14 @@ export function NavPortfolio({
                 asChild
                 isActive={isActive}
                 tooltip={`Portfolio ${item.name}`}
+                className={highlightClassName}
               >
                 <Link href={href}>
                   <item.icon />
-                  <span>{item.name}</span>
+                  <span className="truncate">{item.name}</span>
                 </Link>
               </SidebarMenuButton>
+              {highlightArrow}
             </SidebarMenuItem>
           );
         })}

@@ -77,7 +77,9 @@ export default function HoldingsTreeMap({
 
   const colors = isDark ? themeColors.dark : themeColors.light;
 
-  const [groupBy, setGroupBy] = useState<GroupBy>("industry");
+  const [groupBy, setGroupBy] = useState<GroupBy>(
+    (securities?.length ?? 0) > 15 ? "industry" : "none",
+  );
 
   const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
 
@@ -138,7 +140,7 @@ export default function HoldingsTreeMap({
       }));
     }
 
-    const topIndustries = industryGroups.slice(0, 4);
+    const topIndustries = industryGroups.slice(0, 3);
 
     const totalSize = industryGroups.reduce((sum, node) => sum + node.size, 0);
 
@@ -149,6 +151,7 @@ export default function HoldingsTreeMap({
     return topIndustries.map((node) => ({
       name: node.name,
       allocation: (node.size / totalSize) * 100,
+      change: node.change ?? 0,
     }));
   }, [portfolioAllocations, colorMetric, industryGroups]);
 
@@ -375,7 +378,7 @@ export default function HoldingsTreeMap({
   });
 
   return (
-    <div className="flex h-full w-full flex-col gap-2 pb-2">
+    <div className="flex h-full w-full flex-col gap-2">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         {allocationItems.length > 0 && (
           <AllocationLegend items={allocationItems} />
@@ -450,7 +453,6 @@ export default function HoldingsTreeMap({
           </DropdownMenu>
         </div>
       </div>
-
       <div className="h-full w-full overflow-hidden rounded-md">
         <ResponsiveContainer>
           <Treemap

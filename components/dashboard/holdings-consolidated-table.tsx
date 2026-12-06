@@ -444,7 +444,7 @@ export function HoldingsConsolidatedTable({
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-auto md:h-[calc(100dvh-137px)]">
+        <div className="flex flex-col h-auto md:h-[calc(100dvh-135px)]">
           <div className="flex items-center justify-between pb-2 gap-1">
             <Input
               placeholder="Search"

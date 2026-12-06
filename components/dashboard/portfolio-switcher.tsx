@@ -223,6 +223,7 @@ export function PortfolioSwitcher({
           <PortfolioForm
             indices={indices}
             onSuccess={() => setCreatePortfolioDialogOpen(false)}
+            showGuide={user.role !== "PLAY"}
           />
         </DialogContent>
       </Dialog>

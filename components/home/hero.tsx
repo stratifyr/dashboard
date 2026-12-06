@@ -36,7 +36,7 @@ export function HeroSection() {
   }, [formState]);
 
   return (
-    <section className="border-b py-15 bg-tech-grid">
+    <section className="border-b py-15 bg-tech-grid bg-tech-grid-shimmer">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-28">
         <div>
           <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">
