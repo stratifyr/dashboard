@@ -1,386 +1,378 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Droplet,
   Gauge,
-  Pencil,
   TrendingUp,
   TrendingUpDown,
+  type LucideIcon,
 } from "lucide-react";
 import {
-  ColumnDef,
-  ColumnFiltersState,
-  SortingState,
-  VisibilityState,
   getCoreRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
   getFilteredRowModel,
-  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type ColumnDef,
+  type SortingState,
+  type VisibilityState,
 } from "@tanstack/react-table";
 
 import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { TableColumnSelect } from "@/components/TableColumnSelect";
 import { DataTable } from "@/components/DataTable";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { UpdateStrategyForm } from "@/components/dashboard/strategy-update-form";
-import { Metric } from "@/lib/types/metric";
-import { Strategy, StrategyMetric } from "@/lib/types/strategy";
+import type { Strategy, StrategyMetric } from "@/lib/types/strategy";
 import { cn } from "@/lib/utils";
+
+const METRIC_NAMES: Record<string, string> = {
+  SMA: "Simple Moving Average",
+  EMA: "Exponential Moving Average",
+  RSI: "Relative Strength Index",
+  ROC: "Rate of Change",
+  ATR: "Average True Range",
+  VMA: "Volume Moving Average",
+};
+
+const INTERPRETATIONS: Record<string, string> = {
+  SMA: "Prices above the SMA indicate a bullish trend; prices below indicate a bearish trend.",
+  EMA: "Tracks trend direction with greater sensitivity to recent price movements.",
+  RSI: "Readings above 70 indicate overbought conditions; readings below 30 indicate oversold conditions.",
+  ROC: "Positive values indicate upward momentum; negative values indicate downward momentum.",
+  ATR: "Higher values indicate greater price volatility; lower values indicate relatively stable prices.",
+  VMA: "Higher trading volume relative to its average indicates stronger market participation.",
+};
+
+const INDICATOR_ICONS: Record<string, LucideIcon> = {
+  Trend: TrendingUp,
+  Momentum: Gauge,
+  Volume: Droplet,
+  Volatility: TrendingUpDown,
+};
+
+const columns: ColumnDef<StrategyMetric>[] = [
+  {
+    accessorKey: "name",
+    header: "Metric",
+    enableHiding: false,
+    cell: ({ row }) => {
+      const metric = row.original;
+      const [name, subscript] = metric.name.split("_");
+      const IndicatorIcon = INDICATOR_ICONS[metric.indicator];
+
+      return (
+        <div className="flex flex-col justify-center gap-1.5 pl-2 max-w-[400px]">
+          <div className="flex flex-row justify-between">
+            <div className="flex items-center gap-2">
+              <span className="font-medium">
+                {name}
+                {subscript && <sub>{subscript}</sub>}
+              </span>
+
+              <Badge
+                variant="outline"
+                className="items-center gap-1 py-0 text-xs text-muted-foreground"
+              >
+                {metric.indicator}
+                {IndicatorIcon && <IndicatorIcon className="size-3" />}
+              </Badge>
+            </div>
+            <WeightCell weight={Number(row.original.weight)} />
+          </div>
+
+          <span className="text-xs text-muted-foreground">
+            {METRIC_NAMES[metric.type] ?? metric.type} · {metric.period} trading
+            days
+          </span>
+          <span className="text-xs text-wrap pt-2">
+            {INTERPRETATIONS[metric.type]}
+          </span>
+        </div>
+      );
+    },
+  },
+  {
+    id: "normalization",
+    accessorKey: "normalization",
+    meta: { className: "hidden md:table-cell" },
+    header: "Normalization Formula",
+    cell: ({ row }) => (
+      <div className="w-[175px] p-4">
+        <NormalizationFormula metric={row.original} />
+      </div>
+    ),
+  },
+  {
+    id: "zNormalization",
+    accessorKey: "zNormalization",
+    meta: { className: "hidden md:table-cell" },
+    header: "Z-Score Normalization",
+    cell: ({ row }) => (
+      <div className="w-[250px] p-4">
+        <ZScoreFormula metric={row.original} />
+      </div>
+    ),
+  },
+];
 
 type PortfolioMetricsTableProps = {
   strategy: Strategy;
-  metrics: Metric[];
 };
 
 export function PortfolioMetricsTable({
   strategy,
-  metrics,
 }: PortfolioMetricsTableProps) {
-  const columns: ColumnDef<StrategyMetric>[] = [
-    {
-      accessorKey: "name",
-      header: "Name",
-      cell: ({ row }) => {
-        const { type, period } = row.original;
-        const typeMap: Record<any, string> = {
-          SMA: "Simple Moving Average",
-          EMA: "Exponential Moving Average",
-          RSI: "Relative Strength Index",
-          ROC: "Rate of Change",
-          ATR: "Average True Range",
-          VMA: "Volume Moving Average",
-        };
-
-        const explanation = `${typeMap[type] || type} for last ${period} trading days`;
-        const [name, subscript] = row.original.name.split("_");
-
-        return (
-          <div className="flex flex-col gap-2 pl-2 justify-center">
-            <div className="flex flex-row gap-2">
-              <span>
-                {name}
-                <sub>{subscript}</sub>
-              </span>
-              <Badge
-                className="py-0 text-xs text-muted-foreground items-center"
-                variant="outline"
-              >
-                {row.original.indicator}
-                {row.original.indicator === "Trend" ? (
-                  <TrendingUp className="size-3" />
-                ) : row.original.indicator === "Momentum" ? (
-                  <Gauge className="size-3" />
-                ) : row.original.indicator === "Volume" ? (
-                  <Droplet className="size-3" />
-                ) : row.original.indicator === "Volatility" ? (
-                  <TrendingUpDown className="size-3" />
-                ) : (
-                  <span />
-                )}
-              </Badge>
-            </div>
-            <span className="text-xs text-muted-foreground">{explanation}</span>
-          </div>
-        );
-      },
-      enableHiding: false,
-    },
-    {
-      accessorKey: "weight",
-      header: "Weight",
-      cell: ({ row }) => (
-        <span className="flex justify-end max-w-[65px]">
-          {row.original.weight.toFixed(2)} %
-        </span>
-      ),
-      enableHiding: true,
-      sortingFn: (rowA, rowB) => {
-        return Number(rowA.original.weight) - Number(rowB.original.weight);
-      },
-    },
-    {
-      accessorKey: "normalization",
-      meta: { className: "hidden md:table-cell" },
-      header: () => <span>Normalization</span>,
-      cell: ({ row }) => {
-        const n = row.original.period;
-
-        return (
-          <div className="w-[175px]">
-            {row.original.type === "SMA" ? (
-              <div className="flex flex-col gap-1 items-center">
-                <div className="flex flex-col gap-1 items-center">
-                  <span>
-                    (P<sub>t</sub> - SMA<sub>{n}</sub>)
-                  </span>
-                  <div className="border-t-1 w-20"></div>
-                  <span>
-                    SMA<sub>{n}</sub>
-                  </span>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  P<sub>t</sub> : Last Traded Price (LTP){" "}
-                </span>
-              </div>
-            ) : row.original.type === "EMA" ? (
-              <div className="flex flex-col gap-1 items-center">
-                <div className="flex flex-col gap-1 items-center">
-                  <span>
-                    (P<sub>t</sub> - EMA<sub>{n}</sub>)
-                  </span>
-                  <div className="border-t-1 w-20"></div>
-                  <span>
-                    EMA<sub>{n}</sub>
-                  </span>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  P<sub>t</sub> : Last Traded Price (LTP){" "}
-                </span>
-              </div>
-            ) : row.original.type === "RSI" ? (
-              <div className="flex flex-col gap-1 items-center">
-                <div className="flex flex-col gap-1 items-center">
-                  <span>
-                    RSI<sub>{n}</sub>
-                  </span>
-                  <div className="border-t-1 w-10"></div>
-                  <span>100</span>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  (70 - RSI<sub>{n}</sub>) if RSI<sub>{n}</sub> {`>`} 70; (RSI
-                  <sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {`<`}30
-                </span>
-              </div>
-            ) : row.original.type === "ROC" ? (
-              <div className="flex flex-col gap-1 items-center">
-                <div className="flex flex-col gap-1 items-center">
-                  <span>
-                    ROC<sub>{n}</sub>
-                  </span>
-                  <div className="border-t-1 w-10"></div>
-                  <span>100</span>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  Normalize P/L % as (-1, 1)
-                </span>
-              </div>
-            ) : row.original.type === "VMA" ? (
-              <div className="flex flex-col gap-1 items-center">
-                <div className="flex flex-col gap-1 items-center">
-                  <span>
-                    (V<sub>t</sub> - VMA<sub>{n}</sub>)
-                  </span>
-                  <div className="border-t-1 w-20"></div>
-                  <span>
-                    VMA<sub>{n}</sub>
-                  </span>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  V<sub>t</sub> : Total volume on the last trading day{" "}
-                </span>
-              </div>
-            ) : row.original.type === "ATR" ? (
-              <div className="flex flex-col gap-1 items-center">
-                <div className="flex flex-col gap-1 items-center">
-                  <span>
-                    - ATR<sub>{n}</sub>
-                  </span>
-                  <div className="border-t-1 w-10"></div>
-                  <span>
-                    P<sub>t</sub>
-                  </span>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  P<sub>t</sub> : Last Traded Price (LTP){" "}
-                </span>
-              </div>
-            ) : (
-              "N/A"
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      accessorKey: "zNormalization",
-      meta: { className: "hidden md:table-cell" },
-      header: () => <span>ZNormalization</span>,
-      cell: ({ row }) => {
-        const n = row.original.period;
-        const type = row.original.type;
-
-        return (
-          <div className="flex flex-col gap-1 items-center w-[200px]">
-            <div className="flex flex-col gap-1">
-              <span>
-                {type}
-                <sub>{n}</sub> - {type}
-                <sub>{n}</sub>
-                <sup>zmax</sup>
-              </span>
-              <div className="border-t-1"></div>
-              <span>
-                {type}
-                <sub>{n}</sub>
-                <sup>zmax</sup> - {type}
-                <sub>{n}</sub>
-                <sup>zmin</sup>
-              </span>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xs text-muted-foreground pt-1">
-                {type}
-                <sub>{n}</sub>
-                <sup>zmax</sup> - max(stock universe)
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {type}
-                <sub>{n}</sub>
-                <sup>zmin</sup> - min(stock universe)
-              </span>
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      accessorKey: "interpretation",
-      meta: { className: "hidden md:table-cell" },
-      header: "Interpretation",
-      cell: ({ row }) => {
-        const { type } = row.original;
-
-        const interpretations = {
-          SMA: "If the price is below the SMA, it may signal a bearish trend; if the price is above, it may indicate a bullish trend.",
-          EMA: "Similar to SMA, the EMA suggests a bearish trend when prices are below and a bullish trend when prices are above. It reacts faster to recent price changes.",
-          RSI: "RSI above 70 often signals overbought conditions, suggesting a potential price correction. RSI below 30 indicates oversold conditions, suggesting a potential price rebound.",
-          ROC: "A positive Rate of Change indicates increasing upward momentum, while a negative Rate of Change reflects increasing downward momentum.",
-          ATR: "Higher Average True Range values signify increased market volatility, whereas lower values suggest a more stable market.",
-          VMA: "A rising Volume Moving Average indicates strong participation in the price movement, potentially reinforcing the trend.",
-        };
-
-        const interpretation = interpretations[type] || "Not applicable.";
-
-        return (
-          <Label className="w-[150px] text-xs text-muted-foreground text-wrap">
-            {interpretation}
-          </Label>
-        );
-      },
-    },
-  ];
   const [sorting, setSorting] = useState<SortingState>([
     { id: "weight", desc: true },
   ]);
-  const [rowSelection, setRowSelection] = useState({});
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [pagination, setPagination] = useState({
-    pageIndex: 0,
-    pageSize: strategy.strategyMetrics.length,
-  });
+
   const hiddenColumns: VisibilityState = {};
+
   const [columnVisibility, setColumnVisibility] = useColumnVisibility(
     "strategy-metrics",
     hiddenColumns,
   );
-  const [editStrategyDialogOpen, setEditStrategyDialogOpen] = useState(false);
+
   const table = useReactTable({
     data: strategy.strategyMetrics,
     columns,
     state: {
       sorting,
       columnVisibility,
-      rowSelection,
-      columnFilters,
-      pagination,
     },
     getRowId: (row) => row.id.toString(),
-    enableRowSelection: true,
-    onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
-    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
   });
 
   return (
-    <>
-      <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-auto md:h-[calc(100dvh-109px)]">
-          <div className="flex items-center justify-between pb-2 gap-1">
-            <Input
-              placeholder="Search"
-              value={(table.getState().globalFilter as string) ?? ""}
-              onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="max-w-[300px]"
-            />
-            <div className="flex flex-row gap-1">
-              <Dialog
-                open={editStrategyDialogOpen}
-                onOpenChange={setEditStrategyDialogOpen}
-              >
-                <DialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      strategy.name === "Random Strategy" &&
-                        "animate-pulse border text-loss",
-                    )}
-                  >
-                    <Pencil />
-                    Edit Strategy
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px] sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle>Edit Strategy</DialogTitle>
-                  </DialogHeader>
-                  <UpdateStrategyForm
-                    strategy={strategy}
-                    metrics={metrics}
-                    onSuccess={() => {
-                      setEditStrategyDialogOpen(false);
-                    }}
-                  />
-                </DialogContent>
-              </Dialog>
-              <TableColumnSelect table={table} />
-            </div>
-          </div>
-          <TabsContent
-            value="outline"
-            className="flex flex-col gap-4 h-full min-h-0"
-          >
-            <DataTable
-              data={strategy.strategyMetrics}
-              table={table}
-              columns={columns}
-              skipPagination={true}
-            />
-          </TabsContent>
+    <Tabs defaultValue="outline" className="h-full w-full">
+      <div className="flex h-auto flex-col md:h-[calc(100dvh-245px)]">
+        <TabsContent
+          value="outline"
+          className="flex h-full min-h-0 flex-col gap-4"
+        >
+          <DataTable
+            data={strategy.strategyMetrics}
+            table={table}
+            columns={columns}
+            skipPagination
+          />
+        </TabsContent>
+      </div>
+    </Tabs>
+  );
+}
+
+function FormulaFraction({
+  numerator,
+  denominator,
+  lineWidth = "w-20",
+}: {
+  numerator: ReactNode;
+  denominator: ReactNode;
+  lineWidth?: string;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1 text-center">
+      <span>{numerator}</span>
+      <div className={cn("border-t border-current/70", lineWidth)} />
+      <span>{denominator}</span>
+    </div>
+  );
+}
+
+function NormalizationFormula({ metric }: { metric: StrategyMetric }) {
+  const { type, period: n } = metric;
+
+  switch (type) {
+    case "SMA":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <FormulaFraction
+            numerator={
+              <>
+                (P<sub>t</sub> - SMA<sub>{n}</sub>)
+              </>
+            }
+            denominator={
+              <>
+                SMA<sub>{n}</sub>
+              </>
+            }
+          />
+          <span className="text-xs text-muted-foreground">
+            P<sub>t</sub> : Last Traded Price (LTP)
+          </span>
         </div>
-      </Tabs>
-    </>
+      );
+
+    case "EMA":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <FormulaFraction
+            numerator={
+              <>
+                (P<sub>t</sub> - EMA<sub>{n}</sub>)
+              </>
+            }
+            denominator={
+              <>
+                EMA<sub>{n}</sub>
+              </>
+            }
+          />
+          <span className="text-xs text-muted-foreground">
+            P<sub>t</sub> : Last Traded Price (LTP)
+          </span>
+        </div>
+      );
+
+    case "RSI":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <FormulaFraction
+            numerator={
+              <>
+                RSI<sub>{n}</sub>
+              </>
+            }
+            denominator="100"
+            lineWidth="w-10"
+          />
+          <span className="text-xs text-muted-foreground text-center">
+            (70 - RSI<sub>{n}</sub>) if RSI<sub>{n}</sub> {">"} 70; (RSI
+            <sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {"<"} 30
+          </span>
+        </div>
+      );
+
+    case "ROC":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <FormulaFraction
+            numerator={
+              <>
+                ROC<sub>{n}</sub>
+              </>
+            }
+            denominator="100"
+            lineWidth="w-10"
+          />
+          <span className="text-xs text-muted-foreground">
+            Normalize P/L % as (-1, 1)
+          </span>
+        </div>
+      );
+
+    case "VMA":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <FormulaFraction
+            numerator={
+              <>
+                (V<sub>t</sub> - VMA<sub>{n}</sub>)
+              </>
+            }
+            denominator={
+              <>
+                VMA<sub>{n}</sub>
+              </>
+            }
+          />
+          <span className="text-xs text-muted-foreground text-center">
+            V<sub>t</sub> : Total volume on the last trading day
+          </span>
+        </div>
+      );
+
+    case "ATR":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <FormulaFraction
+            numerator={
+              <>
+                - ATR<sub>{n}</sub>
+              </>
+            }
+            denominator={
+              <>
+                P<sub>t</sub>
+              </>
+            }
+            lineWidth="w-10"
+          />
+          <span className="text-xs text-muted-foreground">
+            P<sub>t</sub> : Last Traded Price (LTP)
+          </span>
+        </div>
+      );
+
+    default:
+      return <span className="text-muted-foreground">N/A</span>;
+  }
+}
+
+function ZScoreFormula({ metric }: { metric: StrategyMetric }) {
+  const { type, period: n } = metric;
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <FormulaFraction
+        numerator={
+          <>
+            {type}
+            <sub>{n}</sub> - {type}
+            <sub>{n}</sub>
+            <sup>zmax</sup>
+          </>
+        }
+        denominator={
+          <>
+            {type}
+            <sub>{n}</sub>
+            <sup>zmax</sup> - {type}
+            <sub>{n}</sub>
+            <sup>zmin</sup>
+          </>
+        }
+        lineWidth="w-full"
+      />
+
+      <div className="flex flex-col text-xs text-muted-foreground">
+        <span>
+          {type}
+          <sub>{n}</sub>
+          <sup>zmax</sup> - max(stock universe)
+        </span>
+        <span>
+          {type}
+          <sub>{n}</sub>
+          <sup>zmin</sup> - min(stock universe)
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function WeightCell({ weight }: { weight: number }) {
+  const percentage = Math.min(Math.max(Number(weight) || 0, 0), 100);
+
+  return (
+    <div className="flex w-[50px] flex-col items-end gap-1.5">
+      <span className="text-xs tabular-nums text-muted-foreground">
+        {weight.toFixed(2)}%
+      </span>
+
+      <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
+        <div
+          className="h-full rounded-full bg-foreground/70 transition-[width] duration-300"
+          style={{ width: `${percentage}%` }}
+        />
+      </div>
+    </div>
   );
 }

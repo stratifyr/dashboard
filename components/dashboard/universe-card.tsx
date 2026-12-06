@@ -1,14 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Box,
-  Droplet,
-  Gauge,
-  SquarePen,
-  TrendingUp,
-  TrendingUpDown,
-} from "lucide-react";
+import { Box, EllipsisVertical } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -18,22 +11,31 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { UniverseEditForm } from "@/components/dashboard/universe-edit-form";
-import { cn } from "@/lib/utils";
 import { UpdateStrategyForm } from "@/components/dashboard/strategy-update-form";
 import { Metric } from "@/lib/types/metric";
 import { Strategy } from "@/lib/types/strategy";
 import { Universe } from "@/lib/types/universe";
+import { Label } from "@/components/ui/label";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { DeletePortfolioForm } from "@/components/dashboard/portfolio-delete-form";
+import { Portfolio } from "@/lib/types/portfolio";
 
 type UniverseCardProps = {
+  portfolio: Portfolio;
   universe: Universe;
   strategy: Strategy;
   metrics: Metric[];
 };
 
 export default function UniverseCard({
+  portfolio,
   universe,
   strategy,
   metrics,
@@ -41,118 +43,66 @@ export default function UniverseCard({
   const [editUniverseNameDialogOpen, setEditUniverseNameDialogOpen] =
     useState(false);
   const [editStrategyDialogOpen, setEditStrategyDialogOpen] = useState(false);
-  const trendWeight = strategy.strategyMetrics
-    .filter((m) => m.indicator === "Trend")
-    .reduce((sum, m) => sum + m.weight, 0);
-  const momentumWeight = strategy.strategyMetrics
-    .filter((m) => m.indicator === "Momentum")
-    .reduce((sum, m) => sum + m.weight, 0);
-  const volumeWeight = strategy.strategyMetrics
-    .filter((m) => m.indicator === "Volume")
-    .reduce((sum, m) => sum + m.weight, 0);
-  const volatilityWeight = strategy.strategyMetrics
-    .filter((m) => m.indicator === "Volatility")
-    .reduce((sum, m) => sum + m.weight, 0);
+  const [deletePortfolioDialogOpen, setDeletePortfolioDialogOpen] =
+    useState(false);
 
   return (
     <>
-      <Card className="py-2 px-1 rounded-md border-0 shadow-none">
-        <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
-          <div className="flex flex-row w-full justify-between">
-            <div className="flex flex-row items-center gap-2">
-              <h2 className="text-base md:text-lg font-semibold truncate">
-                {universe.name}
-              </h2>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setEditUniverseNameDialogOpen(true);
-                }}
-                className="w-5 h-5 text-muted-foreground"
-              >
-                <SquarePen />
-              </Button>
-              <Badge
-                variant="outline"
-                className="text-xs flex items-center gap-1"
-              >
-                <Box size={12} /> {universe.universeSecurities.length} Stocks
-              </Badge>
+      <div className="relative">
+        <Card className="py-2 px-1 rounded-md border-0 shadow-none">
+          <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-row items-center gap-2">
+                <h2 className="text-base md:text-lg font-semibold truncate">
+                  {universe.name}
+                </h2>
+                <Badge
+                  variant="outline"
+                  className="text-xs flex items-center gap-1"
+                >
+                  <Box size={12} /> {universe.universeSecurities.length} Stocks
+                </Badge>
+              </div>
+              <div className="text-xs text-muted-foreground flex flex-row gap-5">
+                <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
+                  Portfolio: {portfolio.name} | Strategy: {strategy.name}
+                </Label>
+              </div>
             </div>
-            <div className="flex flex-row items-center gap-2">
-              <h2 className="text-base md:text-lg font-semibold truncate">
-                {strategy.name}
-              </h2>
-              <Dialog
-                open={editStrategyDialogOpen}
-                onOpenChange={setEditStrategyDialogOpen}
-              >
-                <DialogTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className={cn(
-                      strategy.name === "Random Strategy"
-                        ? "w-5 h-5 text-muted-foreground animate-pulse border text-loss"
-                        : "w-5 h-5 text-muted-foreground",
-                    )}
-                  >
-                    <SquarePen />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px] sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle>Edit Strategy</DialogTitle>
-                  </DialogHeader>
-                  <UpdateStrategyForm
-                    strategy={strategy}
-                    metrics={metrics}
-                    onSuccess={() => {
-                      setEditStrategyDialogOpen(false);
-                    }}
-                  />
-                </DialogContent>
-              </Dialog>
-              <Badge
-                variant="outline"
-                className="flex items-center gap-2 text-xs"
-              >
-                <div className="flex flex-row items-center gap-1">
-                  {trendWeight > 0 && (
-                    <>
-                      <span>{trendWeight}%</span>
-                      <TrendingUp size={12} />
-                    </>
-                  )}
-                </div>
-                <div className="flex flex-row items-center gap-1">
-                  {momentumWeight > 0 && (
-                    <>
-                      <span>{momentumWeight}%</span>
-                      <Gauge size={12} />
-                    </>
-                  )}
-                </div>
-                <div className="flex flex-row items-center gap-1">
-                  {volumeWeight > 0 && (
-                    <>
-                      <span>{volumeWeight}%</span>
-                      <Droplet size={12} />
-                    </>
-                  )}
-                </div>
-                <div className="flex flex-row items-center gap-1">
-                  {volatilityWeight > 0 && (
-                    <>
-                      <span>{volatilityWeight}%</span>
-                      <TrendingUpDown size={12} />
-                    </>
-                  )}
-                </div>
-              </Badge>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+            <IndustryWeights universe={universe} />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="p-0 w-6 h-6 flex items-center justify-center text-xs absolute top-2 right-2"
+                >
+                  <EllipsisVertical size={14} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  variant="default"
+                  onClick={() => setEditUniverseNameDialogOpen(true)}
+                >
+                  Edit Universe
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant="default"
+                  onClick={() => setEditStrategyDialogOpen(true)}
+                >
+                  Edit Strategy
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setDeletePortfolioDialogOpen(true)}
+                >
+                  Delete Portfolio
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </CardContent>
+        </Card>
+      </div>
       <Dialog
         open={editUniverseNameDialogOpen}
         onOpenChange={setEditUniverseNameDialogOpen}
@@ -167,6 +117,68 @@ export default function UniverseCard({
           />
         </DialogContent>
       </Dialog>
+      <Dialog
+        open={editStrategyDialogOpen}
+        onOpenChange={setEditStrategyDialogOpen}
+      >
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Strategy</DialogTitle>
+          </DialogHeader>
+          <UpdateStrategyForm
+            strategy={strategy}
+            metrics={metrics}
+            onSuccess={() => setEditStrategyDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={deletePortfolioDialogOpen}
+        onOpenChange={setDeletePortfolioDialogOpen}
+      >
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+          <DialogHeader>
+            <DialogTitle>Are you sure?</DialogTitle>
+          </DialogHeader>
+          <DeletePortfolioForm
+            portfolio={portfolio}
+            onSuccess={() => setDeletePortfolioDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </>
+  );
+}
+
+function IndustryWeights({ universe }: { universe: Universe }) {
+  const securities = universe.universeSecurities;
+  const total = securities.length;
+
+  if (!total) return null;
+
+  const weights = Object.entries(
+    securities.reduce<Record<string, number>>((acc, security) => {
+      const industry = security.industry || "Others";
+      acc[industry] = (acc[industry] ?? 0) + 1;
+      return acc;
+    }, {}),
+  )
+    .map(([industry, count]) => ({ industry, count }))
+    .sort((a, b) => b.count - a.count);
+
+  return (
+    <div className="flex max-h-[52px] max-w-[750px] flex-wrap content-start items-center justify-end gap-1 overflow-hidden lg:ml-auto pr-10">
+      {weights.map(({ industry, count }) => (
+        <Badge
+          key={industry}
+          variant="outline"
+          className="h-6 max-w-[200px] gap-1 whitespace-nowrap font-normal text-xs"
+          title={`${industry}: ${count} stocks`}
+        >
+          <span className="shrink-0 font-semibold tabular-nums">{count}</span>
+          <span className="truncate text-muted-foreground">{industry}</span>
+        </Badge>
+      ))}
+    </div>
   );
 }

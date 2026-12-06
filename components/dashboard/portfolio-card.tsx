@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Box, EllipsisVertical, SquarePen } from "lucide-react";
+import { Box, Calendar, EllipsisVertical, SquarePen } from "lucide-react";
 
 import { asINR } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
@@ -101,11 +101,15 @@ function InfoBlock({ portfolio }: { portfolio: Portfolio }) {
           <Badge variant="outline" className="text-xs flex items-center gap-1">
             <Box size={12} /> {portfolio.strategy?.noOfHoldings} Stocks
           </Badge>
+          <Badge variant="outline" className="text-xs flex items-center gap-1">
+            <Calendar size={12} /> T+
+            {portfolio.strategy.rebalanceInterval}
+          </Badge>
         </div>
         <div className="text-xs text-muted-foreground flex flex-row gap-5">
           <div className="flex items-center gap-1">
             <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
-              {portfolio.universe.name} | Cash Balance: ₹
+              Universe: {portfolio.universe.name} | Cash: ₹
               {asINR(Number(portfolio.cashBalance))}
             </Label>
             <Button
