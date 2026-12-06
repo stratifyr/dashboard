@@ -14,7 +14,6 @@ import {
   type LucideIcon,
   PanelsLeftBottom,
   PieChartIcon,
-  Radio,
 } from "lucide-react";
 
 import {
@@ -74,10 +73,10 @@ export const navItems: {
     icon: HistoryIcon,
     path: "/portfolios/[id]/backtest",
   },
-  {
-    name: "Connect",
-    icon: Radio,
-  },
+  // {
+  //   name: "Connect",
+  //   icon: Radio,
+  // },
 ];
 
 const highlightTargetByItemName: Partial<
