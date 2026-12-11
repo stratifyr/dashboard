@@ -14,20 +14,22 @@ export type Security = {
   forexRate: number;
   createdAt: string;
   updatedAt: string;
-  marketData?: {
-    date: string;
-    open: string;
-    close: string;
-    high: string;
-    low: string;
-    volume: number;
-    metrics: {
-      id: number;
-      name: string;
-      type: string;
-      period: number;
-      value: number;
-      normalizedValue: number;
-    }[];
-  };
+  marketData?: MarketData;
+};
+
+export type MarketData = {
+  date: string;
+  open: string;
+  close: string;
+  high: string;
+  low: string;
+  volume: number;
+  metrics: {
+    id: number;
+    name: string;
+    type: string;
+    period: number;
+    value: number;
+    normalizedValue: number;
+  }[];
 };

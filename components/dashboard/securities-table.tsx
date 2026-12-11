@@ -93,19 +93,13 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
         let colorClass = "text-foreground";
         let formattedValue: string;
 
-        if (type === "SMA" || type === "EMA") {
+        if (type === "SMA") {
           colorClass =
             Number(row.original.ltp) > numValue ? "text-profit" : "text-loss";
           formattedValue = formatCurrency(numValue, row.original.currency);
         } else if (type === "ROC") {
           formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
           colorClass = numValue > 0 ? "text-profit" : "text-loss";
-        } else if (type === "RSI") {
-          formattedValue = `${numValue.toFixed(2)}`;
-          colorClass = "text-profit";
-          if (numValue > 70 || numValue < 30) {
-            colorClass = "text-loss";
-          }
         } else if (type === "VMA") {
           formattedValue = formatVolume(numValue);
           colorClass =

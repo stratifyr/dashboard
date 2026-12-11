@@ -2,13 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import {
-  Droplet,
-  Gauge,
-  TrendingUp,
-  TrendingUpDown,
-  type LucideIcon,
-} from "lucide-react";
-import {
   getCoreRowModel,
   getFilteredRowModel,
   getSortedRowModel,
@@ -22,33 +15,13 @@ import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { DataTable } from "@/components/DataTable";
+import {
+  INDICATOR_ICONS,
+  INTERPRETATIONS,
+  METRIC_NAMES,
+} from "@/lib/metric-meta";
 import type { Strategy, StrategyMetric } from "@/lib/types/strategy";
 import { cn } from "@/lib/utils";
-
-const METRIC_NAMES: Record<string, string> = {
-  SMA: "Simple Moving Average",
-  EMA: "Exponential Moving Average",
-  RSI: "Relative Strength Index",
-  ROC: "Rate of Change",
-  ATR: "Average True Range",
-  VMA: "Volume Moving Average",
-};
-
-const INTERPRETATIONS: Record<string, string> = {
-  SMA: "Prices above the SMA indicate a bullish trend; prices below indicate a bearish trend.",
-  EMA: "Tracks trend direction with greater sensitivity to recent price movements.",
-  RSI: "Readings above 70 indicate overbought conditions; readings below 30 indicate oversold conditions.",
-  ROC: "Positive values indicate upward momentum; negative values indicate downward momentum.",
-  ATR: "Higher values indicate greater price volatility; lower values indicate relatively stable prices.",
-  VMA: "Higher trading volume relative to its average indicates stronger market participation.",
-};
-
-const INDICATOR_ICONS: Record<string, LucideIcon> = {
-  Trend: TrendingUp,
-  Momentum: Gauge,
-  Volume: Droplet,
-  Volatility: TrendingUpDown,
-};
 
 const columns: ColumnDef<StrategyMetric>[] = [
   {
@@ -185,7 +158,11 @@ function FormulaFraction({
   );
 }
 
-function NormalizationFormula({ metric }: { metric: StrategyMetric }) {
+export function NormalizationFormula({
+  metric,
+}: {
+  metric: { type: StrategyMetric["type"]; period: number | string };
+}) {
   const { type, period: n } = metric;
 
   switch (type) {
@@ -206,46 +183,6 @@ function NormalizationFormula({ metric }: { metric: StrategyMetric }) {
           />
           <span className="text-xs text-muted-foreground">
             P<sub>t</sub> : Last Traded Price (LTP)
-          </span>
-        </div>
-      );
-
-    case "EMA":
-      return (
-        <div className="flex flex-col items-center gap-2">
-          <FormulaFraction
-            numerator={
-              <>
-                (P<sub>t</sub> - EMA<sub>{n}</sub>)
-              </>
-            }
-            denominator={
-              <>
-                EMA<sub>{n}</sub>
-              </>
-            }
-          />
-          <span className="text-xs text-muted-foreground">
-            P<sub>t</sub> : Last Traded Price (LTP)
-          </span>
-        </div>
-      );
-
-    case "RSI":
-      return (
-        <div className="flex flex-col items-center gap-2">
-          <FormulaFraction
-            numerator={
-              <>
-                RSI<sub>{n}</sub>
-              </>
-            }
-            denominator="100"
-            lineWidth="w-10"
-          />
-          <span className="text-xs text-muted-foreground text-center">
-            (70 - RSI<sub>{n}</sub>) if RSI<sub>{n}</sub> {">"} 70; (RSI
-            <sub>{n}</sub> - 30) if RSI<sub>{n}</sub> {"<"} 30
           </span>
         </div>
       );
