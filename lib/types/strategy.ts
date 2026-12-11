@@ -16,7 +16,7 @@ export type StrategyMetric = {
   id: number;
   metricId: number;
   name: string;
-  type: "SMA" | "ROC" | "VMA" | "ATR";
+  type: "SMA" | "ROC" | "VMA" | "ATR" | "PTH";
   period: number;
   indicator: "Trend" | "Momentum" | "Volume" | "Volatility";
   weight: number;

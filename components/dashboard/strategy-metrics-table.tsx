@@ -25,7 +25,8 @@ import { cn } from "@/lib/utils";
 
 const columns: ColumnDef<StrategyMetric>[] = [
   {
-    accessorKey: "name",
+    id: "weight",
+    accessorFn: (row) => row.weight,
     header: "Metric",
     enableHiding: false,
     cell: ({ row }) => {
@@ -34,7 +35,7 @@ const columns: ColumnDef<StrategyMetric>[] = [
       const IndicatorIcon = INDICATOR_ICONS[metric.indicator];
 
       return (
-        <div className="flex flex-col justify-center gap-1.5 pl-2 max-w-[400px]">
+        <div className="flex flex-col justify-center gap-1.5 pl-2 max-w-[300px] whitespace-normal">
           <div className="flex flex-row justify-between">
             <div className="flex items-center gap-2">
               <span className="font-medium">
@@ -57,7 +58,7 @@ const columns: ColumnDef<StrategyMetric>[] = [
             {METRIC_NAMES[metric.type] ?? metric.type} · {metric.period} trading
             days
           </span>
-          <span className="text-xs text-wrap pt-2">
+          <span className="text-xs text-wrap pt-2 text-muted-foreground">
             {INTERPRETATIONS[metric.type]}
           </span>
         </div>
@@ -65,28 +66,79 @@ const columns: ColumnDef<StrategyMetric>[] = [
     },
   },
   {
-    id: "normalization",
-    accessorKey: "normalization",
+    id: "value",
     meta: { className: "hidden md:table-cell" },
-    header: "Normalization Formula",
+    header: () => (
+      <CenteredHeader
+        label={
+          <>
+            Value
+            <span className="text-muted-foreground pl-2">
+              M<sub>i</sub>
+            </span>
+          </>
+        }
+      />
+    ),
     cell: ({ row }) => (
-      <div className="w-[175px] p-4">
-        <NormalizationFormula metric={row.original} />
+      <div className="mx-auto w-[250px] p-2 text-center">
+        <ValueFormula metric={row.original} />
       </div>
     ),
   },
   {
-    id: "zNormalization",
-    accessorKey: "zNormalization",
+    id: "normalizedValue",
     meta: { className: "hidden md:table-cell" },
-    header: "Z-Score Normalization",
+    header: () => (
+      <CenteredHeader
+        label={
+          <>
+            Scaled Value
+            <span className="text-muted-foreground pl-2">
+              M<sub>i</sub>
+              <sup>S</sup>
+            </span>
+          </>
+        }
+      />
+    ),
     cell: ({ row }) => (
-      <div className="w-[250px] p-4">
-        <ZScoreFormula metric={row.original} />
+      <div className="mx-auto w-[250px] p-2 text-center">
+        <ScaledValueFormula metric={row.original} />
+      </div>
+    ),
+  },
+  {
+    id: "relativeScore",
+    meta: { className: "hidden md:table-cell" },
+    header: () => (
+      <CenteredHeader
+        label={
+          <>
+            Relative Score
+            <span className="text-muted-foreground pl-2">
+              M<sub>i</sub>
+              <sup>R</sup>
+            </span>
+          </>
+        }
+      />
+    ),
+    cell: ({ row }) => (
+      <div className="mx-auto w-[250px] p-2 text-center">
+        <RelativeScoreFormula metric={row.original} />
       </div>
     ),
   },
 ];
+
+function CenteredHeader({ label }: { label: ReactNode }) {
+  return (
+    <div className="flex w-full items-center justify-center whitespace-nowrap text-center">
+      {label}
+    </div>
+  );
+}
 
 type PortfolioMetricsTableProps = {
   strategy: Strategy;
@@ -158,7 +210,137 @@ function FormulaFraction({
   );
 }
 
-export function NormalizationFormula({
+export function ValueFormula({
+  metric,
+}: {
+  metric: { type: StrategyMetric["type"]; period: number | string };
+}) {
+  const { type, period: n } = metric;
+
+  switch (type) {
+    case "SMA":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <FormulaFraction
+            numerator={
+              <>
+                (P<sub>1</sub> + P<sub>2</sub> + ... + P<sub>{n}</sub>)
+              </>
+            }
+            denominator={<>{n}</>}
+            lineWidth="w-full"
+          />
+          <span className="text-xs text-muted-foreground text-center">
+            P : Closing price
+          </span>
+        </div>
+      );
+
+    case "ROC":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex items-center gap-1">
+            <FormulaFraction
+              numerator={
+                <>
+                  (P<sub>t</sub> - P<sub>t-{n}</sub>)
+                </>
+              }
+              denominator={
+                <>
+                  P<sub>t-{n}</sub>
+                </>
+              }
+              lineWidth="w-20"
+            />
+            <span>× 100</span>
+          </div>
+          <span className="text-xs text-muted-foreground text-center">
+            P<sub>t</sub> : Closing price
+          </span>
+          <span className="text-xs text-muted-foreground text-center">
+            P<sub>t-{n}</sub> : Price {n} days ago
+          </span>
+        </div>
+      );
+
+    case "VMA":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <FormulaFraction
+            numerator={
+              <>
+                (V<sub>1</sub> + V<sub>2</sub> + ... + V<sub>{n}</sub>)
+              </>
+            }
+            denominator={<>{n}</>}
+            lineWidth="w-full"
+          />
+          <span className="text-xs text-muted-foreground text-center">
+            V : Traded volume
+          </span>
+        </div>
+      );
+
+    case "ATR":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <FormulaFraction
+            numerator={
+              <>
+                (TR<sub>1</sub> + TR<sub>2</sub> + ... + TR<sub>{n}</sub>)
+              </>
+            }
+            denominator={<>{n}</>}
+            lineWidth="w-full"
+          />
+          <span className="text-xs text-muted-foreground text-center">
+            TR = max(P<sub>h</sub> - P<sub>l</sub>, |P<sub>h</sub> - P
+            <sub>t-1</sub>|, |P<sub>l</sub> - P<sub>t-1</sub>|)
+          </span>
+          <span className="text-xs text-muted-foreground text-center">
+            P<sub>h</sub> : High, P<sub>l</sub> : Low
+          </span>
+          <span className="text-xs text-muted-foreground text-center">
+            P<sub>t-1</sub> : Previous close
+          </span>
+        </div>
+      );
+
+    case "PTH":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex items-center gap-1">
+            <FormulaFraction
+              numerator={
+                <>
+                  (P<sub>t</sub> - P<sub>h,{n}</sub>)
+                </>
+              }
+              denominator={
+                <>
+                  P<sub>h,{n}</sub>
+                </>
+              }
+              lineWidth="w-16"
+            />
+            <span>× 100</span>
+          </div>
+          <span className="text-xs text-muted-foreground text-center">
+            P<sub>h,{n}</sub> : Highest high
+          </span>
+          <span className="text-xs text-muted-foreground text-center">
+            P<sub>t</sub> : Closing price
+          </span>
+        </div>
+      );
+
+    default:
+      return <span className="text-muted-foreground">N/A</span>;
+  }
+}
+
+export function ScaledValueFormula({
   metric,
 }: {
   metric: { type: StrategyMetric["type"]; period: number | string };
@@ -182,7 +364,7 @@ export function NormalizationFormula({
             }
           />
           <span className="text-xs text-muted-foreground">
-            P<sub>t</sub> : Last Traded Price (LTP)
+            P<sub>t</sub> : Closing price
           </span>
         </div>
       );
@@ -199,9 +381,7 @@ export function NormalizationFormula({
             denominator="100"
             lineWidth="w-10"
           />
-          <span className="text-xs text-muted-foreground">
-            Normalize P/L % as (-1, 1)
-          </span>
+          <span className="text-xs text-muted-foreground">ROC is in %</span>
         </div>
       );
 
@@ -221,7 +401,7 @@ export function NormalizationFormula({
             }
           />
           <span className="text-xs text-muted-foreground text-center">
-            V<sub>t</sub> : Total volume on the last trading day
+            V<sub>t</sub> : Last trading day volume
           </span>
         </div>
       );
@@ -229,21 +409,45 @@ export function NormalizationFormula({
     case "ATR":
       return (
         <div className="flex flex-col items-center gap-2">
-          <FormulaFraction
-            numerator={
-              <>
-                - ATR<sub>{n}</sub>
-              </>
-            }
-            denominator={
-              <>
-                P<sub>t</sub>
-              </>
-            }
-            lineWidth="w-10"
-          />
+          <div className="flex items-center gap-1">
+            <span>-</span>
+            <FormulaFraction
+              numerator={
+                <>
+                  ATR<sub>{n}</sub>
+                </>
+              }
+              denominator={
+                <>
+                  P<sub>t</sub>
+                </>
+              }
+              lineWidth="w-10"
+            />
+          </div>
           <span className="text-xs text-muted-foreground">
-            P<sub>t</sub> : Last Traded Price (LTP)
+            P<sub>t</sub> : Closing price
+          </span>
+        </div>
+      );
+
+    case "PTH":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex items-center gap-1">
+            <span>1 +</span>
+            <FormulaFraction
+              numerator={
+                <>
+                  PTH<sub>{n}</sub>
+                </>
+              }
+              denominator="100"
+              lineWidth="w-10"
+            />
+          </div>
+          <span className="text-xs text-muted-foreground text-center">
+            Clamped 0-1
           </span>
         </div>
       );
@@ -253,7 +457,7 @@ export function NormalizationFormula({
   }
 }
 
-function ZScoreFormula({ metric }: { metric: StrategyMetric }) {
+function RelativeScoreFormula({ metric }: { metric: StrategyMetric }) {
   const { type, period: n } = metric;
 
   return (
@@ -262,33 +466,34 @@ function ZScoreFormula({ metric }: { metric: StrategyMetric }) {
         numerator={
           <>
             {type}
-            <sub>{n}</sub> - {type}
             <sub>{n}</sub>
-            <sup>zmax</sup>
+            <sup>S</sup> - {type}
+            <sub>{n}</sub>
+            <sup>Smin</sup>
           </>
         }
         denominator={
           <>
             {type}
             <sub>{n}</sub>
-            <sup>zmax</sup> - {type}
+            <sup>Smax</sup> - {type}
             <sub>{n}</sub>
-            <sup>zmin</sup>
+            <sup>Smin</sup>
           </>
         }
         lineWidth="w-full"
       />
 
-      <div className="flex flex-col text-xs text-muted-foreground">
+      <div className="flex flex-col text-xs text-muted-foreground text-center">
         <span>
           {type}
           <sub>{n}</sub>
-          <sup>zmax</sup> - max(stock universe)
+          <sup>Smin</sup> : Universe min
         </span>
         <span>
           {type}
           <sub>{n}</sub>
-          <sup>zmin</sup> - min(stock universe)
+          <sup>Smax</sup> : Universe max
         </span>
       </div>
     </div>

@@ -30,7 +30,7 @@ type Security = {
 type Metric = {
   id: number;
   name: string;
-  type: "SMA" | "ROC" | "VMA" | "ATR";
+  type: "SMA" | "ROC" | "VMA" | "ATR" | "PTH";
   period: number;
   indicator: "Trend" | "Momentum" | "Volume" | "Volatility";
 };

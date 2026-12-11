@@ -204,6 +204,7 @@ function ScoreFormula({ strategy }: { strategy: Strategy }) {
           <span>x</span>
           <span className="italic">
             M<sub>i</sub>
+            <sup>R</sup>
           </span>
         </div>
 
@@ -223,7 +224,7 @@ function ScoreFormula({ strategy }: { strategy: Strategy }) {
                 <div className="space-y-1.5">
                   <div className="flex items-baseline gap-1.5 whitespace-nowrap">
                     <span className="text-sm font-semibold tabular-nums">
-                      {Number((metric.weight / 100).toFixed(2))}
+                      {(metric.weight / 100).toFixed(2)}
                     </span>
 
                     <span className="text-xs text-muted-foreground">×</span>
@@ -231,6 +232,7 @@ function ScoreFormula({ strategy }: { strategy: Strategy }) {
                     <span className="text-sm font-medium">
                       {name}
                       {subscript && <sub>{subscript}</sub>}
+                      <sup>R</sup>
                     </span>
                   </div>
 
