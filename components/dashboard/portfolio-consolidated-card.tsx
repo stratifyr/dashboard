@@ -1,6 +1,6 @@
-import { Box } from "lucide-react";
+import { Box, Briefcase } from "lucide-react";
 
-import { asINR } from "@/lib/utils";
+import { asINR, formatCurrency } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,6 +42,11 @@ function InfoBlock({ portfolios }: { portfolios: Portfolio[] }) {
     0,
   );
 
+  const totalCashBalance = portfolios.reduce(
+    (sum, p) => sum + (p.cashBalance ?? 0),
+    0,
+  );
+
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -50,13 +55,17 @@ function InfoBlock({ portfolios }: { portfolios: Portfolio[] }) {
             All Portfolios
           </h2>
           <Badge variant="outline" className="text-xs flex items-center gap-1">
+            <Briefcase size={12} /> {portfolios.length} Portfolios
+          </Badge>
+          <Badge variant="outline" className="text-xs flex items-center gap-1">
             <Box size={12} /> {totalHoldings} Stocks
           </Badge>
         </div>
         <div className="text-xs text-muted-foreground flex flex-row gap-5">
           <div className="flex items-center gap-1">
             <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
-              Consolidated Holdings
+              Consolidated Holdings | Cash Balance:{" "}
+              {formatCurrency(totalCashBalance, "INR")}
             </Label>
           </div>
         </div>

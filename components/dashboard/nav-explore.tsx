@@ -40,7 +40,7 @@ const navItems: {
   {
     name: "Metrics",
     icon: Sigma,
-    path: "/explore/metrics",
+    path: "/explore/metrics?symbol=HDFCBANK",
     role: null,
   },
   {
@@ -81,7 +81,7 @@ export function NavExplore({ user }: NavExploreProps) {
                 }}
               >
                 <SidebarMenuButton
-                  isActive={pathName === item.path}
+                  isActive={pathName === item.path.split("?")[0]}
                   tooltip={`Explore ${item.name}`}
                 >
                   {item.icon && <item.icon />}

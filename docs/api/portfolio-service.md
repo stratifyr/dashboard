@@ -126,7 +126,7 @@ type StrategyMetric = {
   id: number;
   metricId: number;
   name: string;
-  type: "SMA" | "EMA" | "RSI" | "ROC" | "VMA" | "ATR";
+  type: "SMA" | "ROC" | "VMA" | "ATR";
   period: number;
   indicator: "Trend" | "Momentum" | "Volume" | "Volatility";
   weight: number;

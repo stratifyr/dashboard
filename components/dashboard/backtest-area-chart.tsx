@@ -211,7 +211,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
       <CardContent>
         <ChartContainer
           config={chartConfig}
-          className="px-1 w-full h-[50dvh] md:h-[calc(100dvh-350px)]"
+          className="px-1 w-full h-[50dvh] md:h-[calc(100dvh-350px)] select-none [&_g[class*='recharts-zIndex-layer']]:outline-hidden"
         >
           <AreaChart data={chartData}>
             <CartesianGrid vertical={false} />
