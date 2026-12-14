@@ -131,6 +131,8 @@ export function UniverseTable({
             volumeMetric && Number(volumeMetric.value) > numValue
               ? "text-profit"
               : "text-loss";
+        } else if (type === "PTH") {
+          formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
         } else {
           formattedValue = formatCurrency(numValue, row.original.currency);
         }

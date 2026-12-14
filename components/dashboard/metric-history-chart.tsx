@@ -67,6 +67,7 @@ function metricValueFormat(type: string): ValueFormat {
     case "VMA":
       return "volume";
     case "ROC":
+    case "PTH":
       return "percent";
     default:
       return "number";
@@ -349,9 +350,9 @@ export function MetricHistoryChart({
 
     let metric = computeDomain(chartData, metricKeys);
 
-    // ROC is expressed in percent; keep the 0% baseline inside the visible
-    // domain so the zero reference line is always shown.
-    if (type === "ROC") {
+    // ROC and PTH are expressed in percent; keep the 0% baseline inside the
+    // visible domain so the zero reference line is always shown.
+    if (type === "ROC" || type === "PTH") {
       const [min, max] = metric;
 
       if (typeof min === "number" && typeof max === "number") {
@@ -512,7 +513,7 @@ export function MetricHistoryChart({
               tickFormatter={(value: number) => formatAxisValue(value, "price")}
             />
 
-            {type === "ROC" && (
+            {(type === "ROC" || type === "PTH") && (
               <ReferenceLine
                 yAxisId="left"
                 y={0}
