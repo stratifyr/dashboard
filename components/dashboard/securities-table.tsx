@@ -394,7 +394,7 @@ export function SecuritiesTable({
       <Tabs defaultValue="outline" className="w-full h-full">
         <div className="flex flex-col h-auto md:h-[calc(100dvh-55px)] px-4">
           <SecuritiesMovers data={tableData} holdings={holdings} />
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-5 pb-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 pb-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
             <Input
               placeholder="Search"
               value={(table.getState().globalFilter as string) ?? ""}
