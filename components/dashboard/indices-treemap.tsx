@@ -9,11 +9,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { IndexSelector } from "@/components/dashboard/index-selector";
 
 import { Index } from "@/lib/types";
 import {
@@ -72,7 +72,7 @@ export default function IndicesTreeMap({
   const colors = theme === "dark" ? themeColors.dark : themeColors.light;
 
   const [selectedIndex, setSelectedIndex] = useState<Index | undefined>(
-    indices[0],
+    () => indices.find((index) => index.name === "NIFTY 50") ?? indices[0],
   );
 
   const [sizeMetric, setSizeMetric] = useState<SizeMetric>("marketCap");
@@ -396,53 +396,12 @@ export default function IndicesTreeMap({
     <div className="flex flex-col h-full w-full gap-4 pb-2">
       <div className="flex flex-col gap-3 sm:grid sm:grid-cols-3 sm:items-center">
         <div className="justify-self-start">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                className="w-full justify-center text-xl font-bold sm:w-auto sm:min-w-[300px] sm:justify-start sm:text-2xl"
-                variant="ghost"
-              >
-                {selectedIndex?.name ?? "Select Index"}
-                <ChevronDown />
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent align="start">
-              {indices.map((index) => {
-                const change = getPctChange(index.value, index.previousClose);
-
-                return (
-                  <DropdownMenuItem
-                    key={index.id}
-                    onClick={() => setSelectedIndex(index)}
-                  >
-                    <div className="flex w-full flex-row items-center justify-between">
-                      <span className="text-l pr-5 py-0.5 text-muted-foreground">
-                        {index.name
-                          .toLowerCase()
-                          .replace(/_/g, " ")
-                          .replace(/\b\w/g, (char) => char.toUpperCase())}
-                      </span>
-
-                      <div className="flex flex-row items-center justify-between">
-                        <span
-                          className={
-                            change > 0
-                              ? "text-profit"
-                              : change < 0
-                                ? "text-loss"
-                                : ""
-                          }
-                        >
-                          {asPL(change)}
-                        </span>
-                      </div>
-                    </div>
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <IndexSelector
+            indices={indices}
+            selectedIndex={selectedIndex}
+            onSelect={setSelectedIndex}
+            align="start"
+          />
         </div>
 
         <div className="flex items-baseline justify-center sm:justify-self-center gap-2 sm:pl-15">
