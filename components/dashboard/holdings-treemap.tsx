@@ -44,7 +44,7 @@ interface TreeMapNode {
   [key: string]: unknown;
 }
 
-type ColorMetric = "today" | "total";
+export type ColorMetric = "today" | "total";
 
 type GroupBy = "none" | "industry";
 
@@ -53,6 +53,8 @@ const UNKNOWN_INDUSTRY = "Unknown Industry";
 type HoldingsTreeMapProps = {
   securities: PortfolioHolding[];
   portfolioAllocations?: PortfolioAllocation[];
+  colorMetric?: ColorMetric;
+  onColorMetricChange?: (metric: ColorMetric) => void;
 };
 
 type AllocationItem = {
@@ -71,6 +73,8 @@ export type PortfolioAllocation = {
 export default function HoldingsTreeMap({
   securities,
   portfolioAllocations,
+  colorMetric: controlledColorMetric,
+  onColorMetricChange,
 }: HoldingsTreeMapProps) {
   const { resolvedTheme } = useTheme();
 
@@ -79,10 +83,14 @@ export default function HoldingsTreeMap({
   const colors = isDark ? themeColors.dark : themeColors.light;
 
   const [groupBy, setGroupBy] = useState<GroupBy>(
-    (securities?.length ?? 0) >= 25 ? "industry" : "none",
+    (securities?.length ?? 0) >= 15 ? "industry" : "none",
   );
 
-  const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
+  const [internalColorMetric, setInternalColorMetric] =
+    useState<ColorMetric>("total");
+
+  const colorMetric = controlledColorMetric ?? internalColorMetric;
+  const setColorMetric = onColorMetricChange ?? setInternalColorMetric;
 
   const { data, industryGroups, maxValues, minValues } = useMemo(() => {
     let maxLTP = -Infinity;

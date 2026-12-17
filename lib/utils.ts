@@ -187,3 +187,20 @@ export function getDurationLabel(start: Date, end: Date) {
 export function getPctChange(ltp: number, prevClose: number) {
   return ((ltp - prevClose) / prevClose) * 100;
 }
+
+export function getHoldingsTodayPL(holdings: PortfolioHolding[] = []) {
+  return holdings.reduce(
+    (acc, holding) => {
+      const forexRate = Number(holding.forexRate) || 1;
+      const quantity = Number(holding.quantity) || 0;
+      const ltp = Number(holding.ltp) || 0;
+      const previousClose = Number(holding.previousClose) || 0;
+
+      return {
+        todayPl: acc.todayPl + (ltp - previousClose) * quantity * forexRate,
+        previousValue: acc.previousValue + previousClose * quantity * forexRate,
+      };
+    },
+    { todayPl: 0, previousValue: 0 },
+  );
+}
