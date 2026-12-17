@@ -330,7 +330,9 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
             chartConfig={chartConfig}
             benchmarkKeys={benchmarkKeys}
             selected={benchmark}
-            onSelect={setBenchmark}
+            onSelect={(key) => {
+              if (key) setBenchmark(key);
+            }}
           />
         )}
       </CardContent>
@@ -419,9 +421,14 @@ function CustomLegend({
           <button
             key={key}
             type="button"
-            onClick={() => onSelect(active ? null : key)}
+            onClick={() => {
+              if (!active) onSelect(key);
+            }}
+            aria-pressed={active}
             className={`flex items-center gap-2 transition ${
-              active ? "opacity-100" : "opacity-50 hover:opacity-80"
+              active
+                ? "cursor-default opacity-100"
+                : "opacity-50 hover:opacity-80"
             }`}
           >
             <span

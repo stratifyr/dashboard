@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, EllipsisVertical } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 
 import { asPL, cn } from "@/lib/utils";
 import { Portfolio } from "@/lib/types/portfolio";
@@ -48,18 +48,6 @@ export default function PortfolioBackTestCard({
                 <h2 className="text-base md:text-lg font-semibold truncate">
                   Backtest {portfolio.name}
                 </h2>
-
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    const url = `/api${window.location.pathname}${window.location.search}`;
-                    window.open(url, "_blank", "noopener,noreferrer");
-                  }}
-                  className="w-4 h-4 text-muted-foreground shrink-0"
-                  aria-label="Download backtest"
-                >
-                  <Download />
-                </Button>
               </div>
               <div className="text-xs text-muted-foreground flex flex-row items-center">
                 <Label className="whitespace-nowrap">
@@ -71,7 +59,9 @@ export default function PortfolioBackTestCard({
               <Stat
                 label="Absolute Return"
                 value={asPL(Number(backTest.pl))}
-                className={isProfit ? "text-profit" : "text-loss"}
+                className={
+                  isProfit ? "text-profit font-bold" : "text-loss font-bold"
+                }
               />
               <Stat
                 label="Portfolio Size"
@@ -104,6 +94,14 @@ export default function PortfolioBackTestCard({
               </DropdownMenuTrigger>
 
               <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => {
+                    const url = `/api${window.location.pathname}${window.location.search}`;
+                    window.open(url, "_blank", "noopener,noreferrer");
+                  }}
+                >
+                  Export PDF
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={() => setDeletePortfolioDialogOpen(true)}
