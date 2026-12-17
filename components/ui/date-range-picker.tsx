@@ -25,6 +25,15 @@ type DatePickerWithRangeProps = {
 
 const MIN_RANGE_DAYS = 30;
 
+const RANGE_PRESETS = [
+  { label: "3Y", months: 36 },
+  { label: "2Y", months: 24 },
+  { label: "1Y", months: 12 },
+  { label: "9M", months: 9 },
+  { label: "6M", months: 6 },
+  { label: "3M", months: 3 },
+];
+
 export function DatePickerWithRange({
   startDate,
   endDate,
@@ -74,16 +83,37 @@ export function DatePickerWithRange({
     router.replace(`${pathname}?${params.toString()}`);
   };
 
+  const applyPreset = (months: number) => {
+    const to = today;
+    const from = subMonths(to, months);
+
+    const boundedFrom = from < threeYearsAgo ? threeYearsAgo : from;
+
+    setDate({ from: boundedFrom, to });
+
+    if (!isValidRange(boundedFrom, to)) {
+      toast.error("Date range must be at least 1 month");
+      return;
+    }
+
+    applyDates(boundedFrom, to);
+  };
+
   return (
-    <div className="w-60">
+    <div className="flex flex-col items-start gap-1">
       <Popover>
         <PopoverTrigger asChild>
-          <Button variant="ghost" className="px-2.5 font-normal">
+          <Button variant="ghost" className="h-auto px-2.5 py-1 font-normal">
             <DateRangeDisplay startDate={startDate} endDate={endDate} />
           </Button>
         </PopoverTrigger>
 
-        <PopoverContent className="w-auto p-0" side="left" align="start">
+        <PopoverContent
+          className="w-auto p-0"
+          side="bottom"
+          align="center"
+          sideOffset={6}
+        >
           <Card className="w-full p-0 border-0 shadow-none gap-2">
             <div className="flex gap-4 p-2">
               {/* LEFT → FROM */}
@@ -150,45 +180,21 @@ export function DatePickerWithRange({
                 captionLayout="dropdown"
               />
             </div>
-
-            <div className="flex flex-wrap gap-2 border-t py-4 px-6">
-              {[
-                { label: "3 Years", months: 36 },
-                { label: "2 Years", months: 24 },
-                { label: "1 Year", months: 12 },
-                { label: "9 Months", months: 9 },
-                { label: "6 Months", months: 6 },
-                { label: "3 Months", months: 3 },
-              ].map((preset) => (
-                <Button
-                  key={preset.label}
-                  variant="outline"
-                  size="sm"
-                  className="flex-1"
-                  onClick={() => {
-                    const to = today;
-                    const from = subMonths(to, preset.months);
-
-                    const boundedFrom =
-                      from < threeYearsAgo ? threeYearsAgo : from;
-
-                    setDate({ from: boundedFrom, to });
-
-                    if (!isValidRange(boundedFrom, to)) {
-                      toast.error("Date range must be at least 1 month");
-                      return;
-                    }
-
-                    applyDates(boundedFrom, to);
-                  }}
-                >
-                  {preset.label}
-                </Button>
-              ))}
-            </div>
           </Card>
         </PopoverContent>
       </Popover>
+      <div className="flex flex-row flex-wrap gap-1 w-full justify-between">
+        {RANGE_PRESETS.map((preset) => (
+          <Button
+            key={preset.label}
+            variant="outline"
+            size="xs"
+            onClick={() => applyPreset(preset.months)}
+          >
+            {preset.label}
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -17,11 +17,13 @@ export function DateRangeDisplay({
   const end = parseYYYYMMDD(endDate);
 
   return (
-    <div className="flex flex-row items-center gap-2 text-sm font-semibold">
-      <CalendarIcon size={20} className="text-muted-foreground" />
-      <>
-        {format(start, "MMM dd, y")} - {format(end, "MMM dd, y")}
-      </>
+    <div className="flex flex-row items-center gap-2 text-sm font-medium">
+      <CalendarIcon className="size-4 text-muted-foreground" />
+      <span className="whitespace-nowrap">
+        {format(start, "MMM dd, y")}{" "}
+        <span className="text-muted-foreground px-1">-</span>{" "}
+        {format(end, "MMM dd, y")}
+      </span>
     </div>
   );
 }

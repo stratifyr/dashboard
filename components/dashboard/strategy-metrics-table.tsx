@@ -51,7 +51,6 @@ const columns: ColumnDef<StrategyMetric>[] = [
                 {IndicatorIcon && <IndicatorIcon className="size-3" />}
               </Badge>
             </div>
-            <WeightCell weight={Number(row.original.weight)} />
           </div>
 
           <span className="text-xs text-muted-foreground">
@@ -495,25 +494,6 @@ function RelativeScoreFormula({ metric }: { metric: StrategyMetric }) {
           <sub>{n}</sub>
           <sup>Smax</sup> : Universe max
         </span>
-      </div>
-    </div>
-  );
-}
-
-function WeightCell({ weight }: { weight: number }) {
-  const percentage = Math.min(Math.max(Number(weight) || 0, 0), 100);
-
-  return (
-    <div className="flex w-[50px] flex-col items-end gap-1.5">
-      <span className="text-xs tabular-nums text-muted-foreground">
-        {weight.toFixed(2)}%
-      </span>
-
-      <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
-        <div
-          className="h-full rounded-full bg-foreground/70 transition-[width] duration-300"
-          style={{ width: `${percentage}%` }}
-        />
       </div>
     </div>
   );

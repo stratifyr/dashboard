@@ -1,14 +1,28 @@
 "use client";
 
-import { asINR, asPL, cn, getDurationLabel, parseYYYYMMDD } from "@/lib/utils";
+import { useState } from "react";
+import { Download, EllipsisVertical } from "lucide-react";
+
+import { asPL, cn } from "@/lib/utils";
 import { Portfolio } from "@/lib/types/portfolio";
 import { BackTest } from "@/lib/types/backtest";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { DatePickerWithRange } from "@/components/ui/date-range-picker";
-import { Badge } from "@/components/ui/badge";
-import { Download, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { DeletePortfolioForm } from "@/components/dashboard/portfolio-delete-form";
 
 type PortfolioBackTestCardProps = {
   portfolio: Portfolio;
@@ -19,118 +33,131 @@ export default function PortfolioBackTestCard({
   portfolio,
   backTest,
 }: PortfolioBackTestCardProps) {
+  const [deletePortfolioDialogOpen, setDeletePortfolioDialogOpen] =
+    useState(false);
+
+  const isProfit = Number(backTest.pl) >= 0;
+
   return (
-    <div>
-      <div className="relative">
-        <Card className="p-2 rounded-md">
-          <CardContent className="p-0 pb-2 flex flex-col items-center justify-between gap-1">
-            <div className="space-y-2 w-full">
-              <div className="flex justify-between items-center px-5">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-base md:text-lg font-semibold truncate">
-                    Backtest {portfolio.name}
-                  </h2>
-                  <Badge
-                    variant="outline"
-                    className="text-xs flex items-center gap-1"
-                  >
-                    <Timer size={12} /> Last{" "}
-                    {getDurationLabel(
-                      parseYYYYMMDD(backTest.startDate),
-                      parseYYYYMMDD(backTest.endDate),
-                    )}
-                  </Badge>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      const url = `/api${window.location.pathname}${window.location.search}`;
-                      window.open(url, "_blank", "noopener,noreferrer");
-                    }}
-                    className="w-4 h-4 text-muted-foreground"
-                  >
-                    <Download />
-                  </Button>
-                </div>
-                <DatePickerWithRange
-                  startDate={backTest.startDate}
-                  endDate={backTest.endDate}
-                />
+    <>
+      <div className="relative shrink-0">
+        <Card className="py-2 px-1 rounded-md border-0 shadow-none">
+          <CardContent className="p-0 flex flex-row items-center gap-3">
+            <div className="flex min-w-0 shrink-0 flex-col justify-center gap-2">
+              <div className="flex min-w-0 flex-row items-center gap-2">
+                <h2 className="text-base md:text-lg font-semibold truncate">
+                  Backtest {portfolio.name}
+                </h2>
+
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    const url = `/api${window.location.pathname}${window.location.search}`;
+                    window.open(url, "_blank", "noopener,noreferrer");
+                  }}
+                  className="w-4 h-4 text-muted-foreground shrink-0"
+                  aria-label="Download backtest"
+                >
+                  <Download />
+                </Button>
               </div>
-
-              <div className="flex flex-row text-sm justify-between px-20">
-                <div className="space-y-2 w-1/3">
-                  <div className="grid grid-cols-[1fr_auto] gap-2">
-                    <span className="text-muted-foreground">
-                      Portfolio Size
-                    </span>
-                    <span className="text-right tabular-nums">
-                      {portfolio.strategy?.noOfHoldings} (Equal Weight)
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-[1fr_auto] gap-2">
-                    <span className="text-muted-foreground">
-                      Rebalance Strategy
-                    </span>
-                    <span className="text-right tabular-nums">
-                      Weekly (1-{(portfolio.strategy?.noOfHoldings ?? 0) * 2}{" "}
-                      Ranks)
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-[1fr_auto] gap-2">
-                    <span className="text-muted-foreground">Total Trades</span>
-                    <span className="text-right tabular-nums">
-                      {backTest.trades} ({backTest.tradeDays} Days)
-                    </span>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1 justify-center items-center w-1/4">
-                  <span className="text-sm text-muted-foreground">
-                    Strategy Return
-                  </span>
-                  <span
-                    className={cn(
-                      "text-xl font-bold",
-                      Number(backTest.pl) >= 0 ? "text-profit" : "text-loss",
-                    )}
-                  >
-                    {asPL(Number(backTest.pl))}
-                  </span>
-                </div>
-
-                <div className="space-y-2 w-1/3">
-                  <div className="grid grid-cols-[1fr_auto] gap-2">
-                    <span className="text-muted-foreground">STT Charges</span>
-                    <span className="text-right tabular-nums">
-                      {asINR(Number(Number(backTest.stt).toFixed(0)))} INR
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-[1fr_auto] gap-2">
-                    <span className="text-muted-foreground">Investment</span>
-                    <span className="text-right tabular-nums">
-                      {asINR(Number(Number(backTest.investment).toFixed(0)))}{" "}
-                      INR
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-[1fr_auto] gap-2">
-                    <span className="text-muted-foreground">Final Value</span>
-                    <span
-                      className={cn(
-                        "text-right font-semibold tabular-nums",
-                        Number(backTest.pl) >= 0 ? "text-profit" : "text-loss",
-                      )}
-                    >
-                      {asINR(Number(Number(backTest.value).toFixed(0)))} INR
-                    </span>
-                  </div>
-                </div>
+              <div className="text-xs text-muted-foreground flex flex-row items-center">
+                <Label className="whitespace-nowrap">
+                  {portfolio.universe.name} | {portfolio.strategy.name}
+                </Label>
               </div>
             </div>
+            <dl className="hidden sm:flex flex-1 min-w-0 flex-row items-center justify-evenly gap-2 text-sm pt-2">
+              <Stat
+                label="Absolute Return"
+                value={asPL(Number(backTest.pl))}
+                className={isProfit ? "text-profit" : "text-loss"}
+              />
+              <Stat
+                label="Portfolio Size"
+                value={`${portfolio.strategy?.noOfHoldings} (Equal Weight)`}
+                containerClassName="hidden lg:flex"
+              />
+
+              <Stat
+                label="Rebalance Rule"
+                value={`Weekly (1-${
+                  (portfolio.strategy?.noOfHoldings ?? 0) * 2
+                } Ranks)`}
+                containerClassName="hidden lg:flex"
+              />
+
+              <Stat
+                label="Total Trades"
+                value={`${backTest.trades} (${backTest.tradeDays} Days)`}
+              />
+            </dl>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="p-0 w-6 h-6 flex items-center justify-center text-xs absolute top-2 right-2"
+                  aria-label="Portfolio actions"
+                >
+                  <EllipsisVertical size={14} />
+                </Button>
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setDeletePortfolioDialogOpen(true)}
+                >
+                  Delete Portfolio
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </CardContent>
         </Card>
       </div>
+
+      <Dialog
+        open={deletePortfolioDialogOpen}
+        onOpenChange={setDeletePortfolioDialogOpen}
+      >
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+          <DialogHeader>
+            <DialogTitle>Are you sure?</DialogTitle>
+          </DialogHeader>
+
+          <DeletePortfolioForm
+            portfolio={portfolio}
+            onSuccess={() => setDeletePortfolioDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  className,
+  containerClassName,
+}: {
+  label: string;
+  value: string;
+  className?: string;
+  containerClassName?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-center",
+        containerClassName,
+      )}
+    >
+      <dt className="text-muted-foreground truncate">{label}</dt>
+
+      <dd className={cn("font-medium tabular-nums truncate", className)}>
+        {value}
+      </dd>
     </div>
   );
 }
