@@ -1,22 +1,25 @@
 import { Box, Briefcase } from "lucide-react";
 
-import { asINR, formatCurrency } from "@/lib/utils";
+import { asINR, formatCurrency, getHoldingsTodayPL } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import type { ColorMetric } from "@/components/dashboard/holdings-treemap";
 import { Portfolio } from "@/lib/types/portfolio";
 
 type PortfolioConsolidatedCardProps = {
   portfolios: Portfolio[];
+  colorMetric?: ColorMetric;
 };
 
 export default function PortfoliosConsolidatedCard({
   portfolios,
+  colorMetric = "total",
 }: PortfolioConsolidatedCardProps) {
   return (
     <div>
       <div className="relative">
-        <Card className="p-2 rounded-md border-0 shadow-none">
+        <Card className="p-2 rounded-none border-0 border-b shadow-none">
           <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
             <InfoBlock portfolios={portfolios} />
             <div className="flex flex-row sm:flex-row gap-2 md:gap-5 w-full justify-center">
@@ -27,7 +30,7 @@ export default function PortfoliosConsolidatedCard({
                 <InvestmentBlock portfolios={portfolios} />
               </div>
               <ValueBlock portfolios={portfolios} />
-              <PLBlock portfolios={portfolios} />
+              <PLBlock portfolios={portfolios} colorMetric={colorMetric} />
             </div>
           </CardContent>
         </Card>
@@ -138,17 +141,40 @@ function ValueBlock({ portfolios }: { portfolios: Portfolio[] }) {
   );
 }
 
-function PLBlock({ portfolios }: { portfolios: Portfolio[] }) {
-  const profitLoss = portfolios.reduce((sum, p) => sum + p.pl, 0);
-  const totalInvested = portfolios.reduce((sum, p) => sum + p.invested, 0);
-  const plPercentage = totalInvested
-    ? Number(((profitLoss / totalInvested) * 100).toFixed(2))
+function PLBlock({
+  portfolios,
+  colorMetric,
+}: {
+  portfolios: Portfolio[];
+  colorMetric: ColorMetric;
+}) {
+  const isToday = colorMetric === "today";
+
+  const totals = portfolios.reduce(
+    (acc, portfolio) => {
+      const { todayPl, previousValue } = getHoldingsTodayPL(portfolio.holdings);
+
+      return {
+        todayPl: acc.todayPl + todayPl,
+        previousValue: acc.previousValue + previousValue,
+        pl: acc.pl + Number(portfolio.pl),
+        invested: acc.invested + Number(portfolio.invested),
+      };
+    },
+    { todayPl: 0, previousValue: 0, pl: 0, invested: 0 },
+  );
+
+  const profitLoss = isToday ? totals.todayPl : totals.pl;
+  const base = isToday ? totals.previousValue : totals.invested;
+
+  const plPercentage = base
+    ? Number(((profitLoss / base) * 100).toFixed(2))
     : 0.0;
 
   return (
     <StatBlock
-      title="P&L"
-      value={`₹${asINR(Math.round(Number(profitLoss)))}`}
+      title={isToday ? "Today's P&L" : "P&L"}
+      value={`₹${asINR(Math.round(profitLoss))}`}
       percentage={plPercentage}
       color={plPercentage > 0 ? "green" : plPercentage < 0 ? "red" : "default"}
     />

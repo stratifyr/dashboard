@@ -44,7 +44,7 @@ interface TreeMapNode {
   [key: string]: unknown;
 }
 
-type ColorMetric = "today" | "total";
+export type ColorMetric = "today" | "total";
 
 type GroupBy = "none" | "industry";
 
@@ -53,6 +53,8 @@ const UNKNOWN_INDUSTRY = "Unknown Industry";
 type HoldingsTreeMapProps = {
   securities: PortfolioHolding[];
   portfolioAllocations?: PortfolioAllocation[];
+  colorMetric?: ColorMetric;
+  onColorMetricChange?: (metric: ColorMetric) => void;
 };
 
 type AllocationItem = {
@@ -71,6 +73,8 @@ export type PortfolioAllocation = {
 export default function HoldingsTreeMap({
   securities,
   portfolioAllocations,
+  colorMetric: controlledColorMetric,
+  onColorMetricChange,
 }: HoldingsTreeMapProps) {
   const { resolvedTheme } = useTheme();
 
@@ -82,7 +86,11 @@ export default function HoldingsTreeMap({
     (securities?.length ?? 0) >= 15 ? "industry" : "none",
   );
 
-  const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
+  const [internalColorMetric, setInternalColorMetric] =
+    useState<ColorMetric>("total");
+
+  const colorMetric = controlledColorMetric ?? internalColorMetric;
+  const setColorMetric = onColorMetricChange ?? setInternalColorMetric;
 
   const { data, industryGroups, maxValues, minValues } = useMemo(() => {
     let maxLTP = -Infinity;
@@ -478,12 +486,12 @@ const formatAllocation = (value: number) => `${Number(value.toFixed(2))}%`;
 
 function AllocationLegend({ items }: { items: AllocationItem[] }) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm pl-1.5">
+    <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 pl-1.5">
       {items.map((item) => (
         <Badge
           key={item.name}
-          className="flex min-w-0 items-center gap-1.5"
-          variant="outline"
+          className="flex min-w-0 items-center gap-1.5 text-xs"
+          variant="ghost"
         >
           <span
             className="max-w-[9rem] truncate text-muted-foreground"

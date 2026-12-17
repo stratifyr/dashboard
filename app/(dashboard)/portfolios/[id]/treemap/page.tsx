@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 
 import { getPortfolioByID } from "@/lib/api/portfolio";
-import HoldingsTreeMap from "@/components/dashboard/holdings-treemap";
-import PortfolioCard from "@/components/dashboard/portfolio-card";
+import PortfolioTreemap from "@/components/dashboard/portfolio-treemap";
 import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
 import type { Metadata } from "next";
 
@@ -41,8 +40,7 @@ async function TreemapContent({ id }: { id: string }) {
 
   return (
     <div className="h-full px-4 flex flex-col gap-0 pb-4 md:pb-2">
-      <PortfolioCard portfolio={portfolio} />
-      <HoldingsTreeMap securities={portfolio.holdings || []} />
+      <PortfolioTreemap portfolio={portfolio} />
     </div>
   );
 }

@@ -42,9 +42,9 @@ async function AllocationContent({ id }: { id: string }) {
   }
 
   return (
-    <div className="px-4 flex flex-col gap-2 h-full">
+    <div className="px-4 flex flex-col gap-0 h-full">
       <PortfolioCard portfolio={portfolio} />
-      <div className="flex flex-col md:flex-row md:h-[calc(100dvh-137px)] gap-2">
+      <div className="flex flex-col md:flex-row md:h-[calc(100dvh-120px)] gap-2">
         <HoldingsIndustryAllocation
           className="w-full md:w-1/2"
           securities={portfolio.holdings || []}

@@ -165,7 +165,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
   }, [navScale, benchmarkValuePerNav]);
 
   return (
-    <Card className="w-full h-auto md:flex-1 md:min-h-0 py-4 sm:py-0 pb-2 gap-2 rounded-none border-0 border-t shadow-none">
+    <Card className="w-full h-auto md:flex-1 md:min-h-0 py-4 sm:py-0 pb-2 gap-2 rounded-none border-0 shadow-none">
       <CardHeader className="grid shrink-0 grid-cols-1 md:grid-cols-3 gap-4 md:gap-0 md:items-center px-4 py-4">
         <div className="flex flex-col gap-1">
           <span className="font-semibold">Performance</span>

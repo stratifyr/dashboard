@@ -77,7 +77,10 @@ export function AllocationPieChart({
 
   return (
     <Card
-      className={cn("flex flex-col gap-0 h-full", className)}
+      className={cn(
+        "flex flex-col gap-0 h-full border-0 shadow-none rounded-none",
+        className,
+      )}
       data-chart={id}
     >
       <ChartStyle id={id} config={chartConfig} />

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Box, Calendar, EllipsisVertical, SquarePen } from "lucide-react";
 
-import { asINR } from "@/lib/utils";
+import { asINR, getHoldingsTodayPL } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,20 +22,25 @@ import {
 } from "@/components/ui/dialog";
 import { DeletePortfolioForm } from "@/components/dashboard/portfolio-delete-form";
 import { EditCashBalanceForm } from "@/components/dashboard/portfolio-edit-cash-balance-form";
+import type { ColorMetric } from "@/components/dashboard/holdings-treemap";
 import { Portfolio } from "@/lib/types/portfolio";
 
 type PortfolioCardProps = {
   portfolio: Portfolio;
+  colorMetric?: ColorMetric;
 };
 
-export default function PortfolioCard({ portfolio }: PortfolioCardProps) {
+export default function PortfolioCard({
+  portfolio,
+  colorMetric = "total",
+}: PortfolioCardProps) {
   const [deletePortfolioDialogOpen, setDeletePortfolioDialogOpen] =
     useState(false);
 
   return (
     <div>
       <div className="relative">
-        <Card className="p-2 rounded-md border-0 shadow-none">
+        <Card className="p-2 rounded-none border-0 border-b shadow-none">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -64,7 +69,7 @@ export default function PortfolioCard({ portfolio }: PortfolioCardProps) {
                 <InvestmentBlock portfolio={portfolio} />
               </div>
               <ValueBlock portfolio={portfolio} />
-              <PLBlock portfolio={portfolio} />
+              <PLBlock portfolio={portfolio} colorMetric={colorMetric} />
             </div>
           </CardContent>
         </Card>
@@ -202,15 +207,26 @@ function ValueBlock({ portfolio }: { portfolio: Portfolio }) {
   );
 }
 
-function PLBlock({ portfolio }: { portfolio: Portfolio }) {
-  const plPercentage = portfolio.invested
-    ? Number(((portfolio.pl / portfolio.invested) * 100).toFixed(2))
-    : 0.0;
+function PLBlock({
+  portfolio,
+  colorMetric,
+}: {
+  portfolio: Portfolio;
+  colorMetric: ColorMetric;
+}) {
+  const isToday = colorMetric === "today";
+
+  const { todayPl, previousValue } = getHoldingsTodayPL(portfolio.holdings);
+
+  const pl = isToday ? todayPl : Number(portfolio.pl);
+  const base = isToday ? previousValue : Number(portfolio.invested);
+
+  const plPercentage = base ? Number(((pl / base) * 100).toFixed(2)) : 0.0;
 
   return (
     <StatBlock
-      title="P&L"
-      value={`₹${asINR(Math.round(portfolio.pl))}`}
+      title={isToday ? "Today's P&L" : "P&L"}
+      value={`₹${asINR(Math.round(pl))}`}
       percentage={plPercentage}
       color={plPercentage > 0 ? "green" : plPercentage < 0 ? "red" : "default"}
     />
