@@ -17,6 +17,13 @@ export type Security = {
   marketData?: MarketData;
 };
 
+export type SecurityHolding = {
+  symbol: string;
+  quantity: number;
+  averagePrice: number;
+  currency: "INR" | "USD";
+};
+
 export type MarketData = {
   date: string;
   open: string;

@@ -1,8 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { IconChevronDown } from "@tabler/icons-react";
-import { Droplet, Gauge, TrendingUp, TrendingUpDown } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  Box,
+  Droplet,
+  Gauge,
+  TrendingUp,
+  TrendingUpDown,
+  XIcon,
+} from "lucide-react";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -20,13 +26,6 @@ import {
 import { formatCurrency, formatVolume } from "@/lib/utils";
 import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -34,16 +33,47 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { TableColumnSelect } from "@/components/TableColumnSelect";
 import { TableColumnSort } from "@/components/TableColumnSort";
 import { DataTable } from "@/components/DataTable";
+import { SecuritiesMovers } from "@/components/dashboard/securities-movers";
+import { IndexSelector } from "@/components/dashboard/index-selector";
 import { Metric } from "@/lib/types/metric";
-import { Security } from "@/lib/types/security";
+import { Security, SecurityHolding } from "@/lib/types/security";
+import type { Index } from "@/lib/types";
 import * as React from "react";
 
 type SecuritiesTableProps = {
   data: Security[];
   metrics: Metric[];
+  holdings: SecurityHolding[];
+  indices: Index[];
 };
 
-export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
+export function SecuritiesTable({
+  data,
+  metrics,
+  holdings,
+  indices,
+}: SecuritiesTableProps) {
+  const holdingsBySymbol = useMemo(
+    () => new Map(holdings.map((holding) => [holding.symbol, holding])),
+    [holdings],
+  );
+
+  const [selectedIndex, setSelectedIndex] = useState<Index | undefined>(
+    () => indices.find((index) => index.name === "NIFTY 50") ?? indices[0],
+  );
+
+  const tableData = useMemo(() => {
+    if (!selectedIndex) {
+      return data;
+    }
+
+    const constituents = new Set(
+      selectedIndex.constituents.map((constituent) => constituent.securityId),
+    );
+
+    return data.filter((security) => constituents.has(security.id));
+  }, [data, selectedIndex]);
+
   const metricColumns = (metrics: Metric[]): ColumnDef<Security>[] =>
     metrics.map((metric) => ({
       accessorKey: metric.name,
@@ -156,6 +186,20 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
             <div className="flex flex-col sm:flex-row gap-1 sm:gap-1 items-start">
               <div className="flex flex-row gap-2 items-center text-left">
                 <Label>{row.original.symbol}</Label>
+                {(() => {
+                  const holding = holdingsBySymbol.get(row.original.symbol);
+
+                  return (
+                    holding && (
+                      <Badge variant="ghost" className="text-left">
+                        <Box />
+                        {holding.quantity}
+                        <XIcon />
+                        {formatCurrency(holding.averagePrice, holding.currency)}
+                      </Badge>
+                    )
+                  );
+                })()}
               </div>
             </div>
             <Label className="text-muted-foreground max-w-[250px] truncate block">
@@ -170,55 +214,12 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
     {
       accessorKey: "industry",
       meta: { className: "hidden md:table-cell" },
-      header: ({ column }) => {
-        const uniqueIndustries = Array.from(
-          new Set(column.getFacetedUniqueValues().keys()),
-        ).sort();
-
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm">
-                Industry
-                <IconChevronDown className="ml-2 h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-70">
-              <DropdownMenuCheckboxItem
-                key="all"
-                checked={!column.getFilterValue()}
-                onCheckedChange={() => column.setFilterValue(undefined)}
-              >
-                All
-              </DropdownMenuCheckboxItem>
-              {uniqueIndustries.map((industry) => (
-                <DropdownMenuCheckboxItem
-                  key={industry}
-                  checked={column.getFilterValue() === industry}
-                  onCheckedChange={(checked) =>
-                    column.setFilterValue(checked ? industry : undefined)
-                  }
-                >
-                  <Badge
-                    variant="outline"
-                    className="text-muted-foreground px-1.5"
-                  >
-                    {industry}
-                  </Badge>
-                </DropdownMenuCheckboxItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      },
+      header: "Industry",
       cell: ({ row }) => (
         <Badge variant="outline" className="text-muted-foreground px-1.5">
           {row.original.industry}
         </Badge>
       ),
-      filterFn: (row, columnId, filterValue) => {
-        return row.getValue(columnId) === filterValue;
-      },
       enableSorting: false,
     },
     {
@@ -346,9 +347,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
   ];
 
   const columns = allColumns;
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: "LTP", desc: true },
-  ]);
+  const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState({});
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [pagination, setPagination] = useState({
@@ -366,7 +365,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
     hiddenColumns,
   );
   const table = useReactTable({
-    data,
+    data: tableData,
     columns,
     state: {
       sorting,
@@ -394,14 +393,22 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
         <div className="flex flex-col h-auto md:h-[calc(100dvh-55px)] px-4">
-          <div className="flex items-center justify-between pb-4">
+          <SecuritiesMovers data={tableData} holdings={holdings} />
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 pb-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
             <Input
               placeholder="Search"
               value={(table.getState().globalFilter as string) ?? ""}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="max-w-[300px]"
+              className="max-w-[300px] justify-self-start"
             />
-            <div className="flex flex-row gap-1">
+            <IndexSelector
+              indices={indices}
+              selectedIndex={selectedIndex}
+              onSelect={setSelectedIndex}
+              align="center"
+              className="sm:justify-center"
+            />
+            <div className="flex flex-row gap-1 justify-self-end">
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
             </div>
@@ -411,7 +418,7 @@ export function SecuritiesTable({ data, metrics }: SecuritiesTableProps) {
             className="flex flex-col gap-4 h-full min-h-0"
           >
             <DataTable
-              data={data}
+              data={tableData}
               table={table}
               columns={columns}
               skipPagination={true}
