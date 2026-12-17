@@ -58,7 +58,7 @@ export default function StrategyCard({
   return (
     <>
       <div className="relative">
-        <Card className="py-2 px-1 rounded-md border-0 shadow-none">
+        <Card className="p-2 pb-3 rounded-none border-0 border-b shadow-none">
           <CardContent className="p-0 flex flex-col lg:flex-row lg:items-center gap-3">
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -194,7 +194,7 @@ function ScoreFormula({ strategy }: { strategy: Strategy }) {
   };
 
   return (
-    <div className="border-t p-8">
+    <div className="p-8">
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
         <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <span className="text-2xl">∑</span>

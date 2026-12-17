@@ -35,7 +35,7 @@ export default function PortfolioCard({ portfolio }: PortfolioCardProps) {
   return (
     <div>
       <div className="relative">
-        <Card className="p-2 rounded-md border-0 shadow-none">
+        <Card className="p-2 rounded-none border-0 border-b shadow-none">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

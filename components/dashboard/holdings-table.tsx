@@ -18,6 +18,7 @@ import { IconChevronDown } from "@tabler/icons-react";
 import {
   ArrowUpDown,
   Box,
+  IndianRupee,
   MoreVerticalIcon,
   SquarePen,
   XIcon,
@@ -28,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
@@ -61,6 +63,16 @@ type HoldingsTableProps = {
 };
 
 export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
+  const [showINR, setShowINR] = useState(false);
+  const hasUSDHoldings = (portfolio.holdings ?? []).some(
+    (holding) => holding.currency === "USD",
+  );
+
+  const formatAmount = (holding: PortfolioHolding, value: number) =>
+    showINR && holding.currency === "USD"
+      ? formatCurrency(Number(value) * (Number(holding.forexRate) || 1), "INR")
+      : formatCurrency(Number(value), holding.currency);
+
   const columns: ColumnDef<PortfolioHolding>[] = [
     {
       accessorKey: "Rank",
@@ -132,9 +144,9 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                   <Box />
                   {row.original.quantity}
                   <XIcon />
-                  {formatCurrency(
+                  {formatAmount(
+                    row.original,
                     Number(row.original.averagePrice),
-                    row.original.currency,
                   )}
                 </Badge>
                 <Button
@@ -232,9 +244,9 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         const investedINR = row.original.invested * row.original.forexRate;
         const totalInvestment = portfolio.invested + portfolio.cashBalance;
 
-        const formattedValue = formatCurrency(
+        const formattedValue = formatAmount(
+          row.original,
           row.original.invested,
-          row.original.currency,
         );
 
         const percent = (investedINR / totalInvestment) * 100;
@@ -262,13 +274,13 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
       cell: ({ row }) => {
         const percent = row.original.currentAllocation;
 
-        const formattedInvested = formatCurrency(
+        const formattedInvested = formatAmount(
+          row.original,
           row.original.invested,
-          row.original.currency,
         );
-        const formattedValue = formatCurrency(
+        const formattedValue = formatAmount(
+          row.original,
           row.original.marketValue,
-          row.original.currency,
         );
 
         const formattedPercent =
@@ -304,7 +316,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedLTP = formatCurrency(ltp, row.original.currency);
+        const formattedLTP = formatAmount(row.original, ltp);
 
         const ltpPercent = ((ltp - prevClose) / prevClose) * 100;
 
@@ -316,7 +328,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         const pl = row.original.pl;
         const invested = row.original.invested;
 
-        const formattedPL = formatCurrency(pl, row.original.currency);
+        const formattedPL = formatAmount(row.original, pl);
 
         const plPercent = (pl / invested) * 100;
 
@@ -409,7 +421,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedPrice = formatCurrency(ltp, row.original.currency);
+        const formattedPrice = formatAmount(row.original, ltp);
 
         const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
@@ -620,6 +632,17 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
               className="max-w-[300px]"
             />
             <div className="flex flex-row gap-1">
+              {hasUSDHoldings && (
+                <Toggle
+                  title="Show USD holdings in INR"
+                  aria-label="Show USD holdings in INR"
+                  variant="outline"
+                  pressed={showINR}
+                  onPressedChange={setShowINR}
+                >
+                  <IndianRupee />
+                </Toggle>
+              )}
               <HoldingsAddCombobox
                 portfolio={portfolio}
                 universe={universe.universeSecurities}

@@ -174,7 +174,7 @@ export function PortfolioMetricsTable({
 
   return (
     <Tabs defaultValue="outline" className="h-full w-full">
-      <div className="flex h-auto flex-col md:h-[calc(100dvh-245px)]">
+      <div className="flex h-auto flex-col md:h-[calc(100dvh-248px)]">
         <TabsContent
           value="outline"
           className="flex h-full min-h-0 flex-col gap-4"

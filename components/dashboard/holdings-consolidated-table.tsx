@@ -15,13 +15,14 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { IconChevronDown } from "@tabler/icons-react";
-import { ArrowUpDown, Box, SquarePen, XIcon } from "lucide-react";
+import { ArrowUpDown, Box, IndianRupee, SquarePen, XIcon } from "lucide-react";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
@@ -38,7 +39,7 @@ import { DataTable } from "@/components/DataTable";
 import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 import { PortfolioHolding } from "@/lib/types/portfolio";
 import { Portfolio } from "@/lib/types/portfolio";
-import { formatINR } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 
 type HoldingsConsolidatedTableProps = {
   portfolios: Portfolio[];
@@ -49,6 +50,16 @@ export function HoldingsConsolidatedTable({
   portfolios,
   securities,
 }: HoldingsConsolidatedTableProps) {
+  const [showINR, setShowINR] = useState(false);
+  const hasUSDHoldings = securities.some(
+    (holding) => holding.currency === "USD",
+  );
+
+  const formatAmount = (holding: PortfolioHolding, value: number) =>
+    showINR && holding.currency === "USD"
+      ? formatCurrency(Number(value) * (Number(holding.forexRate) || 1), "INR")
+      : formatCurrency(Number(value), holding.currency);
+
   const columns: ColumnDef<PortfolioHolding>[] = [
     {
       accessorKey: "symbol",
@@ -78,7 +89,10 @@ export function HoldingsConsolidatedTable({
                   <Box />
                   {row.original.quantity}
                   <XIcon />
-                  {formatINR(Number(row.original.averagePrice))}
+                  {formatAmount(
+                    row.original,
+                    Number(row.original.averagePrice),
+                  )}
                 </Badge>
                 <Button
                   variant="ghost"
@@ -183,9 +197,7 @@ export function HoldingsConsolidatedTable({
         );
         const totalInvestment = totalInvestedValue + totalCashBalance;
 
-        const formattedValue = formatINR(invested, {
-          maximumFractionDigits: 2,
-        });
+        const formattedValue = formatAmount(row.original, invested);
 
         const percent = (invested / totalInvestment) * 100;
         const formattedPercent =
@@ -214,10 +226,8 @@ export function HoldingsConsolidatedTable({
         const value = row.original.marketValue;
         const percent = row.original.currentAllocation;
 
-        const formattedInvested = formatINR(invested, {
-          maximumFractionDigits: 2,
-        });
-        const formattedValue = formatINR(value, { maximumFractionDigits: 2 });
+        const formattedInvested = formatAmount(row.original, invested);
+        const formattedValue = formatAmount(row.original, value);
 
         const formattedPercent =
           percent > 0 ? `${percent.toFixed(2)}%` : "0.00%";
@@ -252,7 +262,7 @@ export function HoldingsConsolidatedTable({
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedLTP = formatINR(ltp, { maximumFractionDigits: 2 });
+        const formattedLTP = formatAmount(row.original, ltp);
 
         const ltpPercent = ((ltp - prevClose) / prevClose) * 100;
 
@@ -264,7 +274,7 @@ export function HoldingsConsolidatedTable({
         const pl = row.original.pl;
         const invested = row.original.invested;
 
-        const formattedPL = formatINR(pl, { maximumFractionDigits: 2 });
+        const formattedPL = formatAmount(row.original, pl);
 
         const plPercent = (pl / invested) * 100;
 
@@ -357,7 +367,7 @@ export function HoldingsConsolidatedTable({
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
 
-        const formattedPrice = formatINR(ltp, { maximumFractionDigits: 2 });
+        const formattedPrice = formatAmount(row.original, ltp);
 
         const percentChange = ((ltp - prevClose) / prevClose) * 100;
 
@@ -453,6 +463,17 @@ export function HoldingsConsolidatedTable({
               className="max-w-[300px]"
             />
             <div className="flex flex-row gap-1">
+              {hasUSDHoldings && (
+                <Toggle
+                  title="Show USD holdings in INR"
+                  aria-label="Show USD holdings in INR"
+                  variant="outline"
+                  pressed={showINR}
+                  onPressedChange={setShowINR}
+                >
+                  <IndianRupee />
+                </Toggle>
+              )}
               <TableColumnSort table={table} />
               <TableColumnSelect table={table} />
             </div>

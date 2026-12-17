@@ -79,7 +79,7 @@ export default function HoldingsTreeMap({
   const colors = isDark ? themeColors.dark : themeColors.light;
 
   const [groupBy, setGroupBy] = useState<GroupBy>(
-    (securities?.length ?? 0) >= 15 ? "industry" : "none",
+    (securities?.length ?? 0) >= 25 ? "industry" : "none",
   );
 
   const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
@@ -478,12 +478,12 @@ const formatAllocation = (value: number) => `${Number(value.toFixed(2))}%`;
 
 function AllocationLegend({ items }: { items: AllocationItem[] }) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm pl-1.5">
+    <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 pl-1.5">
       {items.map((item) => (
         <Badge
           key={item.name}
-          className="flex min-w-0 items-center gap-1.5"
-          variant="outline"
+          className="flex min-w-0 items-center gap-1.5 text-xs"
+          variant="ghost"
         >
           <span
             className="max-w-[9rem] truncate text-muted-foreground"
