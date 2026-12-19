@@ -1,13 +1,13 @@
-export type MarketDataJob = {
+export type Job = {
   id: number;
   type: string;
   status: "CREATED" | "COMPLETED" | "FAILED";
-  logs: MarketDataJobLogs | null;
+  logs: JobLogs | null;
   createdAt: string;
   updatedAt: string;
 };
 
-export type MarketDataJobLogs = {
+export type JobLogs = {
   job: string;
   meta: {
     start_time: string;
@@ -17,6 +17,6 @@ export type MarketDataJobLogs = {
   success: string[];
 };
 
-export type MarketDataJobCreate = {
+export type JobCreate = {
   type: string;
 };

@@ -10,7 +10,7 @@ export async function getMarketHolidays(
   exchange: string,
 ): Promise<MarketHoliday[] | null> {
   return await serverFetch(
-    `/api/security-service/market-holidays?exchange=${exchange}&page=1&perPage=1000`,
+    `/market-holidays?exchange=${exchange}&page=1&perPage=1000`,
     { method: "GET" },
   );
 }
@@ -18,7 +18,7 @@ export async function getMarketHolidays(
 export async function postMarketHoliday(
   payload: MarketHolidayCreate,
 ): Promise<MarketHoliday | null> {
-  return await serverFetch("/api/security-service/market-holidays", {
+  return await serverFetch("/market-holidays", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -31,7 +31,7 @@ export async function patchMarketHoliday(
   id: number,
   payload: MarketHolidayUpdate,
 ): Promise<MarketHoliday | null> {
-  return await serverFetch(`/api/security-service/market-holidays/${id}`, {
+  return await serverFetch(`/market-holidays/${id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -41,7 +41,7 @@ export async function patchMarketHoliday(
 }
 
 export async function deleteMarketHoliday(id: number): Promise<void | null> {
-  return await serverFetch(`/api/security-service/market-holidays/${id}`, {
+  return await serverFetch(`/market-holidays/${id}`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",

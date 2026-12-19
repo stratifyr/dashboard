@@ -25,7 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { DataTable } from "@/components/DataTable";
 import { Button } from "@/components/ui/button";
-import { DataJobAddCombobox } from "@/components/dashboard/data-job-add-combobox";
+import { JobAddCombobox } from "@/components/dashboard/job-add-combobox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,16 +33,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { DataJobDeleteForm } from "@/components/dashboard/data-job-delete-form";
-import { MarketDataJob } from "@/lib/types/market-data-jobs";
+import { JobDeleteForm } from "@/components/dashboard/job-delete-form";
+import { Job } from "@/lib/types/jobs";
 
-type MarketDataJobsTableProps = {
+type JobsTableProps = {
   jobs: string[];
-  data: MarketDataJob[];
+  data: Job[];
 };
 
-export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
-  const columns: ColumnDef<MarketDataJob>[] = [
+export function JobsTable({ jobs, data }: JobsTableProps) {
+  const columns: ColumnDef<Job>[] = [
     {
       accessorKey: "created_at",
       header: "Job",
@@ -182,8 +182,8 @@ export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
                 <DropdownMenuItem
                   variant="destructive"
                   onSelect={() => {
-                    setDeleteDataJobDialogOpen(true);
-                    setSelectedDataJob(row.original);
+                    setDeleteJobDialogOpen(true);
+                    setSelectedJob(row.original);
                   }}
                 >
                   Delete
@@ -225,10 +225,8 @@ export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
     getFacetedUniqueValues: getFacetedUniqueValues(),
   });
 
-  const [deleteDataJobDialogOpen, setDeleteDataJobDialogOpen] = useState(false);
-  const [selectedDataJob, setSelectedDataJob] = useState<MarketDataJob>(
-    data[0],
-  );
+  const [deleteJobDialogOpen, setDeleteJobDialogOpen] = useState(false);
+  const [selectedJob, setSelectedJob] = useState<Job>(data[0]);
 
   return (
     <>
@@ -241,7 +239,7 @@ export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
               onChange={(event) => table.setGlobalFilter(event.target.value)}
               className="max-w-[300px]"
             />
-            <DataJobAddCombobox jobs={jobs} />
+            <JobAddCombobox jobs={jobs} />
           </div>
           <TabsContent
             value="outline"
@@ -256,17 +254,14 @@ export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
           </TabsContent>
         </div>
       </Tabs>
-      <Dialog
-        open={deleteDataJobDialogOpen}
-        onOpenChange={setDeleteDataJobDialogOpen}
-      >
+      <Dialog open={deleteJobDialogOpen} onOpenChange={setDeleteJobDialogOpen}>
         <DialogContent className="sm:rounded-lg">
           <VisuallyHidden>
             <DialogTitle>Delete Job</DialogTitle>
           </VisuallyHidden>
-          <DataJobDeleteForm
-            job={selectedDataJob}
-            onSuccess={() => setDeleteDataJobDialogOpen(false)}
+          <JobDeleteForm
+            job={selectedJob}
+            onSuccess={() => setDeleteJobDialogOpen(false)}
           />
         </DialogContent>
       </Dialog>
@@ -274,11 +269,7 @@ export function MarketDataJobsTable({ jobs, data }: MarketDataJobsTableProps) {
   );
 }
 
-const globalFilterFn: FilterFn<MarketDataJob> = (
-  row,
-  _columnId,
-  filterValue,
-) => {
+const globalFilterFn: FilterFn<Job> = (row, _columnId, filterValue) => {
   const search = String(filterValue).toLowerCase().trim();
 
   if (!search) return true;

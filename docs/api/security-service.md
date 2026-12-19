@@ -4,8 +4,8 @@ Securities and technical metrics data.
 
 | # | Method | Backend Path | Request | Response | Type | Route |
 |---|--------|-------------|---------|----------|------|-------|
-| 1 | GET | `/api/security-service/securities` | Query: `?page=1&perPage=1000` | `Security[] \| null` | RSC | `/explore/securities`, `/portfolios/[id]/universe` |
-| 2 | GET | `/api/security-service/metrics` | Query: `?page=1&perPage=1000` | `Metric[] \| null` | RSC | `/explore/securities`, `/explore/metrics`, `/portfolios/[id]/strategy`, `/portfolios/[id]/universe` |
+| 1 | GET | `/securities` | Query: `?page=1&perPage=1000` | `Security[] \| null` | RSC | `/explore/securities`, `/portfolios/[id]/universe` |
+| 2 | GET | `/metrics` | Query: `?page=1&perPage=1000` | `Metric[] \| null` | RSC | `/explore/securities`, `/explore/metrics`, `/portfolios/[id]/strategy`, `/portfolios/[id]/universe` |
 
 ## Types
 

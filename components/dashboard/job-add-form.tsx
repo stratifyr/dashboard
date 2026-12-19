@@ -1,6 +1,6 @@
 import { useActionState, useCallback } from "react";
 
-import { createMarketDataJob } from "@/lib/actions/market-data-job";
+import { createJob } from "@/lib/actions/job";
 import { useOnSuccess } from "@/lib/hooks/use-on-success";
 import { useOnError } from "@/lib/hooks/use-on-error";
 
@@ -8,19 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FormState } from "@/lib/types/form-state";
 
-type DataJobAddFormProps = {
+type JobAddFormProps = {
   job: string;
   onSuccess?: () => void;
 };
 
-export function DataJobAddForm({ job, onSuccess }: DataJobAddFormProps) {
-  const createMarketDataJobAction = useCallback(
+export function JobAddForm({ job, onSuccess }: JobAddFormProps) {
+  const createJobAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      createMarketDataJob(prevState, formData, job),
+      createJob(prevState, formData, job),
     [job],
   );
   const [formState, formAction, isPending] = useActionState(
-    createMarketDataJobAction,
+    createJobAction,
     undefined,
   );
 

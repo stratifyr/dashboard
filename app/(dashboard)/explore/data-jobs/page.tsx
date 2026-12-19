@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 
 import { getUser } from "@/lib/api/me";
-import { getMarketDataJobs } from "@/lib/api/market-data-jobs";
+import { getJobs } from "@/lib/api/jobs";
 
-import { MarketDataJobsTable } from "@/components/dashboard/market-data-jobs-table";
-import { getMarketDataJobTypes } from "@/lib/api/market-data-job-types";
+import { JobsTable } from "@/components/dashboard/jobs-table";
+import { getJobTypes } from "@/lib/api/job-types";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -18,12 +18,12 @@ export default async function Page() {
     notFound();
   }
 
-  const marketDataJobs = await getMarketDataJobs();
-  const jobTypes = await getMarketDataJobTypes();
+  const jobs = await getJobs();
+  const jobTypes = await getJobTypes();
 
-  if (!marketDataJobs || !jobTypes) {
+  if (!jobs || !jobTypes) {
     notFound();
   }
 
-  return <MarketDataJobsTable jobs={jobTypes} data={marketDataJobs} />;
+  return <JobsTable jobs={jobTypes} data={jobs} />;
 }

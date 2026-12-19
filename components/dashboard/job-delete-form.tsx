@@ -1,23 +1,23 @@
 import { useActionState, useCallback } from "react";
 
-import { removeMarketDataJob } from "@/lib/actions/market-data-job";
+import { removeJob } from "@/lib/actions/job";
 import { useOnSuccess } from "@/lib/hooks/use-on-success";
 import { useOnError } from "@/lib/hooks/use-on-error";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FormState } from "@/lib/types/form-state";
-import { MarketDataJob } from "@/lib/types/market-data-jobs";
+import { Job } from "@/lib/types/jobs";
 
-type DataJobDeleteFormProps = {
-  job: MarketDataJob;
+type JobDeleteFormProps = {
+  job: Job;
   onSuccess?: () => void;
 };
 
-export function DataJobDeleteForm({ job, onSuccess }: DataJobDeleteFormProps) {
+export function JobDeleteForm({ job, onSuccess }: JobDeleteFormProps) {
   const deleteJobAction = useCallback(
     (prevState: FormState, formData: FormData) =>
-      removeMarketDataJob(prevState, formData, job.id),
+      removeJob(prevState, formData, job.id),
     [job],
   );
   const [formState, formAction, isPending] = useActionState(

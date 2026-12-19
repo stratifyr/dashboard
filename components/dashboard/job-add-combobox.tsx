@@ -17,13 +17,13 @@ import {
   CommandItem,
   CommandGroup,
 } from "@/components/ui/command";
-import { DataJobAddForm } from "@/components/dashboard/data-job-add-form";
+import { JobAddForm } from "@/components/dashboard/job-add-form";
 
-type DataJobAddComboboxProps = {
+type JobAddComboboxProps = {
   jobs: string[];
 };
 
-export function DataJobAddCombobox({ jobs }: DataJobAddComboboxProps) {
+export function JobAddCombobox({ jobs }: JobAddComboboxProps) {
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [addJobDialogOpen, setAddJobDialogOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState(jobs[0]);
@@ -75,7 +75,7 @@ export function DataJobAddCombobox({ jobs }: DataJobAddComboboxProps) {
           <VisuallyHidden>
             <DialogTitle>Add Job</DialogTitle>
           </VisuallyHidden>
-          <DataJobAddForm
+          <JobAddForm
             job={selectedJob}
             onSuccess={() => {
               setAddJobDialogOpen(false);
