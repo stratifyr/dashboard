@@ -12,7 +12,7 @@ start:
 lint:
 	npm run lint
 
-verify: format lint build
+verify: lint build
 
 format:
 	npm run format

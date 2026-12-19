@@ -28,7 +28,7 @@ jobs:
         run: make verify
 
   build-deploy:
-    name: Build and Deploy
+    name: Build and Push
     needs: checks
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
