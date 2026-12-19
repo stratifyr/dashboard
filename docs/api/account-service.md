@@ -4,11 +4,11 @@ User authentication, profiles, and broker connections.
 
 | # | Method | Backend Path | Request | Response | Type | Route |
 |---|--------|-------------|---------|----------|------|-------|
-| 1 | POST | `/api/account-service/login` | Body: `{ userName, password }` | `{ token: string }` | Server Action | `/login` |
-| 2 | POST | `/api/account-service/login` | Body: `{ playUser: true }` | `{ token: string }` | Server Action | `/login` |
-| 3 | POST | `/api/account-service/login` | Body: `{ authProvider, authProviderParams }` | `{ token: string }` | Server Action | `/auth/[provider]` |
-| 4 | GET | `/api/account-service/me` | — | `User \| null` | RSC | `(dashboard)/layout`, `/connect/[broker]`, `/explore/data-jobs`, `/explore/securities` |
-| 5 | POST | `/api/account-service/user-brokers` | Body: `{ userId, broker, params }` | `UserBroker \| null` | Server Action | `/connect/[broker]` |
+| 1 | POST | `/login` | Body: `{ userName, password }` | `{ token: string }` | Server Action | `/login` |
+| 2 | POST | `/login` | Body: `{ playUser: true }` | `{ token: string }` | Server Action | `/login` |
+| 3 | POST | `/login` | Body: `{ authProvider, authProviderParams }` | `{ token: string }` | Server Action | `/auth/[provider]` |
+| 4 | GET | `/me` | — | `User \| null` | RSC | `(dashboard)/layout`, `/connect/[broker]`, `/explore/data-jobs`, `/explore/securities` |
+| 5 | POST | `/user-brokers` | Body: `{ userId, broker, params }` | `UserBroker \| null` | Server Action | `/connect/[broker]` |
 
 ## Types
 

@@ -2,20 +2,17 @@
 
 import { revalidatePath } from "next/cache";
 
-import {
-  deleteMarketDataJob,
-  postMarketDataJob,
-} from "@/lib/api/market-data-jobs";
+import { deleteJob, postJob } from "@/lib/api/jobs";
 
 import { FormState } from "@/lib/types/form-state";
 
-export async function createMarketDataJob(
+export async function createJob(
   prevState: FormState,
   formData: FormData,
   job: string,
 ): Promise<FormState> {
   try {
-    await postMarketDataJob({
+    await postJob({
       type: job,
     });
   } catch (error) {
@@ -29,13 +26,13 @@ export async function createMarketDataJob(
   return { success: true };
 }
 
-export async function removeMarketDataJob(
+export async function removeJob(
   prevState: FormState,
   formData: FormData,
-  marketDataJobId: number,
+  jobId: number,
 ): Promise<FormState> {
   try {
-    await deleteMarketDataJob(marketDataJobId);
+    await deleteJob(jobId);
   } catch (error) {
     return {
       message: error instanceof Error ? error.message : "Something went wrong",

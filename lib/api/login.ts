@@ -5,7 +5,7 @@ export async function loginWithCredentials(
   userName: string,
   password: string,
 ): Promise<string> {
-  const res = await publicServerFetch<Login>("/api/account-service/login", {
+  const res = await publicServerFetch<Login>("/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -27,7 +27,7 @@ export async function loginUsingAuthProvider(
   provider: string,
   providerParams: Record<string, string>,
 ): Promise<string> {
-  const res = await publicServerFetch<Login>("/api/account-service/login", {
+  const res = await publicServerFetch<Login>("/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -46,7 +46,7 @@ export async function loginUsingAuthProvider(
 }
 
 export async function loginAsPlayUser(): Promise<string> {
-  const res = await publicServerFetch<Login>("/api/account-service/login", {
+  const res = await publicServerFetch<Login>("/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

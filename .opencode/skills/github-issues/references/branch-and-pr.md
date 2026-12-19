@@ -2,10 +2,10 @@
 
 ## Branch
 
-Created from latest `development` before any code changes:
+Created from latest `main` before any code changes:
 
 - **Name:** `<number>-<short-2-4-word-summary>`, e.g. `15-refactor-metric-cache` for issue 15.
-- **Refresh `development`:** `git fetch`; `git checkout development && git pull` if the local copy is stale.
+- **Refresh `main`:** `git fetch`; `git checkout main && git pull` if the local copy is stale.
 - **Create it:** `git checkout -b <number>-<short-2-4-word-summary>`.
 - Confirm the branch is active before editing anything.
 

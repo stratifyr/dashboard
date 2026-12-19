@@ -6,13 +6,13 @@ import {
 } from "@/lib/types/portfolio";
 
 export async function getPortfolios(): Promise<Portfolio[] | null> {
-  return await serverFetch("/api/portfolio-service/portfolios", {
+  return await serverFetch("/portfolios", {
     method: "GET",
   });
 }
 
 export async function getPortfolioByID(id: number): Promise<Portfolio | null> {
-  return await serverFetch(`/api/portfolio-service/portfolios/${id}`, {
+  return await serverFetch(`/portfolios/${id}`, {
     method: "GET",
   });
 }
@@ -20,7 +20,7 @@ export async function getPortfolioByID(id: number): Promise<Portfolio | null> {
 export async function postPortfolio(
   payload: PortfolioCreate,
 ): Promise<Portfolio | null> {
-  return await serverFetch("/api/portfolio-service/portfolios", {
+  return await serverFetch("/portfolios", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -33,7 +33,7 @@ export async function patchPortfolio(
   id: number,
   payload: PortfolioUpdate,
 ): Promise<Portfolio | null> {
-  return await serverFetch(`/api/portfolio-service/portfolios/${id}`, {
+  return await serverFetch(`/portfolios/${id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -43,7 +43,7 @@ export async function patchPortfolio(
 }
 
 export async function deletePortfolio(id: number): Promise<void | null> {
-  return await serverFetch(`/api/portfolio-service/portfolios/${id}`, {
+  return await serverFetch(`/portfolios/${id}`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",

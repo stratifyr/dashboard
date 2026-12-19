@@ -5,7 +5,7 @@ import { BackTest, BackTestCreate } from "@/lib/types/backtest";
 export async function postBackTest(
   payload: BackTestCreate,
 ): Promise<BackTest | null> {
-  return await serverFetch("/api/portfolio-service/back-tests", {
+  return await serverFetch("/back-tests", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -17,7 +17,7 @@ export async function postBackTest(
 export async function postBackTestPDF(
   payload: BackTestCreate,
 ): Promise<ArrayBuffer | null> {
-  return serverFetchFile("/api/portfolio-service/back-tests/pdf", {
+  return serverFetchFile("/back-tests/pdf", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

@@ -6,4 +6,4 @@ in `lib/actions/*` — they get automatic CSRF protection.
 
 | Method | Local Path | Proxies To | Route |
 |--------|-----------|------------|-------|
-| GET | `/api/portfolios/[id]/backtest` | `portfolio-service/back-tests/pdf` + `portfolio-service/portfolios/{id}` | PDF download trigger |
+| GET | `/api/portfolios/[id]/backtest` | `/back-tests/pdf` + `/portfolios/{id}` | PDF download trigger |
