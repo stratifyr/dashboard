@@ -4,21 +4,34 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
-  build-deploy:
-    name: CI/CD ${{ matrix.name }}
+  verify:
+    name: Verify
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        include:
-          - name: dashboard
-            type: deployment
-            dockerfile: ./Dockerfile
-            docker_context: .
-            port: 3000
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify
+        run: make verify
+
+  build-deploy:
+    name: Build and Deploy
+    needs: verify
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
@@ -35,6 +48,6 @@ jobs:
 
       - name: Build and Push Docker image
         run: |
-          IMAGE=ghcr.io/${{ secrets.GHCR_USERNAME }}/${{ matrix.name }}:${{ github.sha }}
-          docker build -t $IMAGE -f ${{ matrix.dockerfile }} ${{ matrix.docker_context }}
+          IMAGE=ghcr.io/${{ secrets.GHCR_USERNAME }}/dashboard:${{ github.sha }}
+          docker build -t $IMAGE -f ./Dockerfile .
           docker push $IMAGE
