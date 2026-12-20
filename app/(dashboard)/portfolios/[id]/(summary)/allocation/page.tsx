@@ -1,8 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
 import { getPortfolioByID } from "@/lib/api/portfolio";
-import HoldingsAllocation from "@/components/dashboard/holdings-allocation";
-import HoldingsIndustryAllocation from "@/components/dashboard/holdings-industry-allocation";
+import AllocationCharts from "@/components/dashboard/allocation-charts";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -29,16 +28,5 @@ export default async function Page({
     redirect(`/portfolios/${id}/holdings`);
   }
 
-  return (
-    <div className="flex h-full min-h-0 flex-1 flex-col gap-2 md:flex-row">
-      <HoldingsIndustryAllocation
-        className="w-full md:w-1/2"
-        securities={portfolio.holdings || []}
-      />
-      <HoldingsAllocation
-        className="w-full md:w-1/2"
-        securities={portfolio.holdings || []}
-      />
-    </div>
-  );
+  return <AllocationCharts securities={portfolio.holdings || []} />;
 }

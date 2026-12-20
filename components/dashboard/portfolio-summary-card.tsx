@@ -21,24 +21,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { ColorMetric } from "@/components/dashboard/holdings-treemap";
+import { usePortfolioSummary } from "@/components/dashboard/portfolio-summary-provider";
 import type { Portfolio } from "@/lib/types/portfolio";
 
 export type PortfolioSummaryCardProps =
   | {
       portfolio: Portfolio;
-      colorMetric?: ColorMetric;
     }
   | {
       portfolios: Portfolio[];
-      colorMetric?: ColorMetric;
     };
 
 export default function PortfolioSummaryCard(props: PortfolioSummaryCardProps) {
   const isConsolidated = "portfolios" in props;
   const portfolioList = isConsolidated ? props.portfolios : [props.portfolio];
   const singlePortfolio = isConsolidated ? null : props.portfolio;
-  const colorMetric = props.colorMetric ?? "total";
+  const { colorMetric } = usePortfolioSummary();
 
   const [deletePortfolioDialogOpen, setDeletePortfolioDialogOpen] =
     useState(false);

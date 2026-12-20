@@ -2,8 +2,7 @@ import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 
-import HoldingsAllocation from "@/components/dashboard/holdings-allocation";
-import HoldingsIndustryAllocation from "@/components/dashboard/holdings-industry-allocation";
+import AllocationCharts from "@/components/dashboard/allocation-charts";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -24,16 +23,5 @@ export default async function Page() {
 
   const aggregatedSecurities = portfolios.flatMap((p) => p.holdings ?? []);
 
-  return (
-    <div className="flex h-full min-h-0 flex-1 flex-col gap-2 md:flex-row">
-      <HoldingsIndustryAllocation
-        className="w-full md:w-1/2"
-        securities={aggregatedSecurities}
-      />
-      <HoldingsAllocation
-        className="w-full md:w-1/2"
-        securities={aggregatedSecurities}
-      />
-    </div>
-  );
+  return <AllocationCharts securities={aggregatedSecurities} />;
 }

@@ -3,23 +3,23 @@ import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 import PortfolioSummaryProvider from "@/components/dashboard/portfolio-summary-provider";
-import PortfolioRouteSkeleton from "@/components/dashboard/portfolio-route-skeleton";
+import PortfolioSummaryCard from "@/components/dashboard/portfolio-summary-card";
+import { PortfolioSummaryCardSkeleton } from "@/components/dashboard/portfolio-summary-card.skeleton";
 
 export default function ConsolidatedPortfolioLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <Suspense fallback={<PortfolioRouteSkeleton />}>
-      <ConsolidatedPortfolioLayoutContent>
-        {children}
-      </ConsolidatedPortfolioLayoutContent>
-    </Suspense>
+    <PortfolioSummaryProvider>
+      <Suspense fallback={<PortfolioSummaryCardSkeleton />}>
+        <ConsolidatedSummaryHeader />
+      </Suspense>
+      {children}
+    </PortfolioSummaryProvider>
   );
 }
 
-async function ConsolidatedPortfolioLayoutContent({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+async function ConsolidatedSummaryHeader() {
   const portfolios = await getPortfolios();
 
   if (!portfolios || portfolios.length === 0) {
@@ -27,12 +27,8 @@ async function ConsolidatedPortfolioLayoutContent({
   }
 
   if (portfolios.length === 1) {
-    return children;
+    return null;
   }
 
-  return (
-    <PortfolioSummaryProvider portfolios={portfolios}>
-      {children}
-    </PortfolioSummaryProvider>
-  );
+  return <PortfolioSummaryCard portfolios={portfolios} />;
 }

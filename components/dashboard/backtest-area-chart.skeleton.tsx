@@ -9,14 +9,14 @@ export function BackTestAreaChartSkeleton() {
           <Skeleton className="h-3.5 w-40 max-w-full rounded-sm" />
         </div>
         <div className="flex justify-center">
-          <div className="flex w-full max-w-[340px] flex-col items-start gap-1">
+          <div className="flex w-full max-w-[250px] flex-col items-start gap-1">
             <div className="flex items-center gap-2 px-2.5 py-1">
               <Skeleton className="size-4 rounded-sm" />
-              <Skeleton className="h-4 w-48 max-w-full rounded-sm" />
+              <Skeleton className="h-4 w-50 max-w-full rounded-sm" />
             </div>
-            <div className="flex w-full flex-row flex-wrap justify-between gap-1">
+            <div className="flex w-full flex-row flex-wrap justify-between gap-0">
               {Array.from({ length: 6 }).map((_, index) => (
-                <Skeleton key={index} className="h-6 w-9 rounded-md" />
+                <Skeleton key={index} className="h-6 w-8 px-2 rounded-md" />
               ))}
             </div>
           </div>
@@ -25,16 +25,16 @@ export function BackTestAreaChartSkeleton() {
           <div className="flex items-center justify-between gap-6">
             <div className="flex items-center gap-2">
               <Skeleton className="size-2 rounded-xs" />
-              <Skeleton className="h-3.5 w-14 rounded-sm" />
+              <Skeleton className="h-3.5 w-25 rounded-sm" />
             </div>
             <Skeleton className="h-3.5 w-14 rounded-sm" />
           </div>
           <div className="flex items-center justify-between gap-6">
             <div className="flex items-center gap-2">
               <Skeleton className="size-2 rounded-xs" />
-              <Skeleton className="h-3.5 w-12 rounded-sm" />
+              <Skeleton className="h-3.5 w-25 rounded-sm" />
             </div>
-            <Skeleton className="h-3.5 w-12 rounded-sm" />
+            <Skeleton className="h-3.5 w-14 rounded-sm" />
           </div>
         </div>
       </div>
@@ -86,9 +86,8 @@ export function BackTestAreaChartSkeleton() {
         <div className="flex w-full flex-row flex-wrap items-center justify-center gap-x-6 gap-y-2 p-4">
           {Array.from({ length: 5 }).map((_, index) => (
             <div key={index} className="flex items-center gap-2">
-              <Skeleton className="size-2.5 rounded-full" />
-              <Skeleton className="h-3.5 w-16 rounded-sm" />
-              <Skeleton className="h-3.5 w-10 rounded-sm" />
+              <Skeleton className="size-2 rounded-full" />
+              <Skeleton className="h-3.5 w-25 rounded-sm" />
             </div>
           ))}
         </div>

@@ -9,9 +9,6 @@ import {
   type SetStateAction,
 } from "react";
 
-import PortfolioSummaryCard, {
-  type PortfolioSummaryCardProps,
-} from "@/components/dashboard/portfolio-summary-card";
 import type { ColorMetric } from "@/components/dashboard/holdings-treemap";
 
 type PortfolioSummaryContextValue = {
@@ -34,19 +31,17 @@ export function usePortfolioSummary() {
   return context;
 }
 
-type PortfolioSummaryProviderProps = PortfolioSummaryCardProps & {
+type PortfolioSummaryProviderProps = {
   children: ReactNode;
 };
 
 export default function PortfolioSummaryProvider({
   children,
-  ...cardProps
 }: PortfolioSummaryProviderProps) {
   const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
 
   return (
     <PortfolioSummaryContext.Provider value={{ colorMetric, setColorMetric }}>
-      <PortfolioSummaryCard {...cardProps} colorMetric={colorMetric} />
       {children}
     </PortfolioSummaryContext.Provider>
   );
