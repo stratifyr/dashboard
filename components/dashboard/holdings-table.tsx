@@ -88,11 +88,11 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
                 rounded-full w-[30px] font-semibold
               ${
                 row.original.zRank <= (portfolio.strategy?.noOfHoldings ?? 0)
-                  ? "bg-green-50 text-profit"
+                  ? "bg-profit/10 text-profit"
                   : row.original.zRank <=
                       Math.floor(portfolio.universe.size / 5)
                     ? "bg-yellow-50 text-yellow-700"
-                    : "bg-red-50 text-loss"
+                    : "bg-loss/10 text-loss"
               }`}
             >
               {row.original.zRank}

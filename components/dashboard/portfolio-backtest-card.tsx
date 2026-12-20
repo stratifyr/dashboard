@@ -41,7 +41,7 @@ export default function PortfolioBackTestCard({
   return (
     <>
       <div className="relative shrink-0">
-        <Card className="p-2 pb-3 rounded-none border-0 shadow-none border-b">
+        <Card className="rounded-none border-0 border-b px-2 pt-0 pb-2 shadow-none">
           <CardContent className="p-0 flex flex-row items-center gap-3">
             <div className="flex min-w-0 shrink-0 flex-col justify-center gap-2">
               <div className="flex min-w-0 flex-row items-center gap-2">
@@ -96,7 +96,11 @@ export default function PortfolioBackTestCard({
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
                   onClick={() => {
-                    const url = `/api${window.location.pathname}${window.location.search}`;
+                    const params = new URLSearchParams({
+                      start: backTest.startDate,
+                      end: backTest.endDate,
+                    });
+                    const url = `/api/portfolios/${portfolio.id}/backtest?${params.toString()}`;
                     window.open(url, "_blank", "noopener,noreferrer");
                   }}
                 >

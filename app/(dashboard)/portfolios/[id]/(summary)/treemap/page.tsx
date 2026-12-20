@@ -1,9 +1,7 @@
-import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 
 import { getPortfolioByID } from "@/lib/api/portfolio";
 import PortfolioTreemap from "@/components/dashboard/portfolio-treemap";
-import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -18,14 +16,6 @@ export default async function Page({
 }) {
   const { id } = await params;
 
-  return (
-    <Suspense fallback={<DashboardLoadingSkeleton />}>
-      <TreemapContent id={id} />
-    </Suspense>
-  );
-}
-
-async function TreemapContent({ id }: { id: string }) {
   const portfolio = await getPortfolioByID(Number(id));
 
   if (!portfolio) {
@@ -38,9 +28,5 @@ async function TreemapContent({ id }: { id: string }) {
     redirect(`/portfolios/${id}/holdings`);
   }
 
-  return (
-    <div className="h-full px-4 flex flex-col gap-0 pb-4 md:pb-2">
-      <PortfolioTreemap portfolio={portfolio} />
-    </div>
-  );
+  return <PortfolioTreemap portfolio={portfolio} />;
 }

@@ -53,7 +53,13 @@ function buildNavData(snapshots: SnapShot[]): ChartPoint[] {
   });
 }
 
-export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
+export function BackTestAreaChart({
+  backtest,
+  onRangeChange,
+}: {
+  backtest: BackTest;
+  onRangeChange: (startDate: string, endDate: string) => void;
+}) {
   const chartData = useMemo(
     () => buildNavData(backtest.snapshots),
     [backtest.snapshots],
@@ -178,6 +184,7 @@ export function BackTestAreaChart({ backtest }: { backtest: BackTest }) {
           <DatePickerWithRange
             startDate={backtest.startDate}
             endDate={backtest.endDate}
+            onDateChange={onRangeChange}
           />
         </div>
 

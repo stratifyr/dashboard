@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 import { getHoldingsTodayPL } from "@/lib/utils";
 import PortfolioConsolidatedTreemap from "@/components/dashboard/portfolio-consolidated-treemap";
 import type { PortfolioAllocation } from "@/components/dashboard/holdings-treemap";
-import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
 import type { Portfolio } from "@/lib/types/portfolio";
 import type { Metadata } from "next";
 
@@ -14,15 +12,7 @@ export const metadata: Metadata = {
   description: "Consolidated holdings treemap across your portfolios",
 };
 
-export default function Page() {
-  return (
-    <Suspense fallback={<DashboardLoadingSkeleton />}>
-      <TreemapContent />
-    </Suspense>
-  );
-}
-
-async function TreemapContent() {
+export default async function Page() {
   const portfolios = await getPortfolios();
 
   if (!portfolios || portfolios.length === 0) {
@@ -36,12 +26,10 @@ async function TreemapContent() {
   const portfolioAllocations = getPortfolioAllocations(portfolios);
 
   return (
-    <div className="h-full px-4 flex flex-col gap-0 pb-4 md:pb-2">
-      <PortfolioConsolidatedTreemap
-        portfolios={portfolios}
-        portfolioAllocations={portfolioAllocations}
-      />
-    </div>
+    <PortfolioConsolidatedTreemap
+      portfolios={portfolios}
+      portfolioAllocations={portfolioAllocations}
+    />
   );
 }
 

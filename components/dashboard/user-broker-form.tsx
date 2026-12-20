@@ -66,7 +66,7 @@ export function UserBrokerForm({ user, broker, params }: UserBrokerFormProps) {
           </>
         )}
         {formState?.message && (
-          <p className="text-sm text-red-500">{formState.message}</p>
+          <p className="text-sm text-destructive">{formState.message}</p>
         )}
       </EmptyDescription>
       <form action={formAction} id="authForm">

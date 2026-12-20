@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useMemo, useState } from "react";
+import React, { memo, useCallback, useMemo, useState } from "react";
 import { useTheme } from "next-themes";
 import { ResponsiveContainer, Treemap } from "recharts";
 
@@ -70,6 +70,272 @@ export type PortfolioAllocation = {
   todayPlPercent: number;
 };
 
+type ValueRange = {
+  ltp: number;
+  pl: number;
+};
+
+type ThemeColors = typeof themeColors.light;
+
+type TreemapCellNode = RechartsTreeNode & {
+  depth?: number;
+  name?: string;
+  symbol?: string;
+  ltpPercent?: number | string;
+  plPercent?: number | string;
+  change?: number | string;
+  children?: unknown[];
+  root?: TreemapCellNode | null;
+};
+
+type TreemapCellContentProps = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  depth?: number;
+  name?: string;
+  symbol?: string;
+  ltpPercent?: number | string;
+  plPercent?: number | string;
+  change?: number | string;
+  children?: unknown[];
+  root?: TreemapCellNode | null;
+  isDark: boolean;
+  colors: ThemeColors;
+  colorMetric: ColorMetric;
+  maxValues: ValueRange;
+  minValues: ValueRange;
+  compact: boolean;
+};
+
+const TreemapCellContent = memo(function TreemapCellContent({
+  x: nodeX,
+  y: nodeY,
+  width: nodeWidth,
+  height: nodeHeight,
+  depth,
+  name,
+  symbol,
+  ltpPercent,
+  plPercent,
+  change,
+  children,
+  root,
+  isDark,
+  colors,
+  colorMetric,
+  maxValues,
+  minValues,
+  compact,
+}: TreemapCellContentProps) {
+  if (depth === 0) {
+    return null;
+  }
+
+  if (children?.length) {
+    return (
+      <GroupContent
+        x={nodeX}
+        y={nodeY}
+        width={nodeWidth}
+        height={nodeHeight}
+        name={name ?? ""}
+        change={Number(change) || 0}
+        isDark={isDark}
+        compact={compact}
+      />
+    );
+  }
+
+  const group =
+    depth === 2 && root?.depth === depth - 1 && root?.children?.length
+      ? (root as RechartsTreeNode)
+      : undefined;
+  const bounds = group ? getGroupInnerBounds(group) : undefined;
+  const headerBottom = bounds
+    ? bounds.top + getGroupHeaderHeight(bounds.height, bounds.width, compact)
+    : -Infinity;
+
+  const x = bounds ? Math.max(nodeX, bounds.left) : nodeX;
+  const y = Math.max(nodeY, headerBottom);
+  const width = bounds
+    ? Math.min(nodeX + nodeWidth, bounds.right) - x
+    : nodeWidth;
+  const height = bounds
+    ? Math.min(nodeY + nodeHeight, bounds.bottom) - y
+    : nodeHeight;
+
+  if (width < 1 || height < 1) {
+    return null;
+  }
+
+  const value = Number(colorMetric === "today" ? ltpPercent : plPercent) || 0;
+
+  const fillColor = getColorShade(
+    value,
+    colorMetric === "today" ? maxValues.ltp : maxValues.pl,
+    colorMetric === "today" ? minValues.ltp : minValues.pl,
+    colors,
+  );
+
+  const label = `${name ?? ""} • ${formatPercent(value)}`;
+
+  const area = width * height;
+  const normalizedSize = Math.sqrt(area);
+  const minDimension = Math.min(width, height);
+
+  const padding = compact ? 3 : 8;
+  const inset = compact ? 1 : 2;
+  const innerPadding = compact ? 1 : 2;
+  const gap = compact ? 2 : 4;
+
+  const isRow = width / height > 1.4;
+
+  const hasAvatar = Boolean(symbol) && minDimension > (compact ? 29 : 10);
+  const maxAvatarSize = Math.max(minDimension - padding * 2, 0);
+  const avatarSize = hasAvatar
+    ? Math.min(normalizedSize * (compact ? 0.36 : 0.4), maxAvatarSize)
+    : 0;
+
+  const contentWidth = Math.max(width - (inset + innerPadding) * 2, 0);
+  const contentHeight = Math.max(height - (inset + innerPadding) * 2, 0);
+
+  const layoutRow = hasAvatar && isRow;
+
+  const remainingWidth = layoutRow
+    ? Math.max(contentWidth - avatarSize - gap, 0)
+    : contentWidth;
+  const remainingHeight =
+    hasAvatar && !layoutRow
+      ? Math.max(contentHeight - avatarSize - gap, 0)
+      : contentHeight;
+
+  const showText = compact
+    ? remainingWidth >= 18 && remainingHeight >= 10
+    : width > 40 && height > 40;
+
+  const canShowSymbol =
+    showText &&
+    Boolean(symbol) &&
+    (compact
+      ? layoutRow
+        ? remainingWidth >= 22 && remainingHeight >= 9
+        : remainingWidth >= 24 && remainingHeight >= 10
+      : layoutRow
+        ? remainingWidth > 30 && height > 20
+        : remainingHeight > 20 && width > 50);
+
+  const symbolFontSize = canShowSymbol
+    ? Math.min(
+        getDynamicFontSize(
+          symbol || "",
+          remainingWidth,
+          remainingHeight,
+          compact ? 8 : 10,
+          compact ? 12 : 14,
+        ),
+        compact ? 12 : 14,
+      )
+    : 0;
+
+  const percentFontSize = compact
+    ? Math.max(Math.min(normalizedSize * 0.18, 12), 8)
+    : Math.max(Math.min(normalizedSize * 0.15, 16), 10);
+
+  const showContent = showText || hasAvatar;
+
+  return (
+    <g>
+      <title>{label}</title>
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        fill={fillColor}
+        stroke={isDark ? "black" : "white"}
+        strokeWidth={0.5}
+        rx={2}
+      />
+
+      {showContent && (
+        <foreignObject
+          x={x + inset}
+          y={y + inset}
+          width={Math.max(width - inset * 2, 0)}
+          height={Math.max(height - inset * 2, 0)}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: layoutRow ? "row" : "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap,
+              boxSizing: "border-box",
+              padding: innerPadding,
+              width: "100%",
+              height: "100%",
+              color: "#fff",
+              overflow: "hidden",
+              cursor: "pointer",
+            }}
+            title={label}
+          >
+            {hasAvatar && (
+              <Avatar
+                style={{
+                  width: avatarSize,
+                  height: avatarSize,
+                  flexShrink: 0,
+                }}
+              >
+                <AvatarImage src={`/securities/${symbol}.svg`} alt={symbol} />
+                <AvatarFallback>{symbol?.slice(0, 2)}</AvatarFallback>
+              </Avatar>
+            )}
+
+            {showText && (
+              <div
+                className={`leading-tight ${
+                  layoutRow ? "text-left" : "text-center"
+                }`}
+                style={{
+                  minWidth: 0,
+                  overflow: "hidden",
+                }}
+              >
+                {canShowSymbol && (
+                  <div
+                    className="font-bold"
+                    style={{
+                      fontSize: symbolFontSize,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {symbol}
+                  </div>
+                )}
+
+                <div
+                  style={{
+                    fontSize: percentFontSize,
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {formatPercent(value)}
+                </div>
+              </div>
+            )}
+          </div>
+        </foreignObject>
+      )}
+    </g>
+  );
+});
+
 export default function HoldingsTreeMap({
   securities,
   portfolioAllocations,
@@ -91,6 +357,13 @@ export default function HoldingsTreeMap({
 
   const colorMetric = controlledColorMetric ?? internalColorMetric;
   const setColorMetric = onColorMetricChange ?? setInternalColorMetric;
+
+  const [chartWidth, setChartWidth] = useState(0);
+  const isCompact = chartWidth > 0 && chartWidth < 480;
+
+  const handleChartResize = useCallback((width: number) => {
+    setChartWidth((previous) => (previous === width ? previous : width));
+  }, []);
 
   const { data, industryGroups, maxValues, minValues } = useMemo(() => {
     let maxLTP = -Infinity;
@@ -164,302 +437,109 @@ export default function HoldingsTreeMap({
     }));
   }, [portfolioAllocations, colorMetric, industryGroups]);
 
-  const CustomContent = memo((props: any) => {
-    CustomContent.displayName = "CustomContent";
-
-    const { depth, name, symbol, ltpPercent, plPercent, children, root } =
-      props;
-
-    if (depth === 0) {
-      return null;
-    }
-
-    if (children?.length) {
-      return (
-        <GroupContent
-          x={props.x}
-          y={props.y}
-          width={props.width}
-          height={props.height}
-          name={name}
-          change={Number(props.change) || 0}
-          isDark={isDark}
-        />
-      );
-    }
-
-    const group =
-      depth === 2 && root?.depth === depth - 1 && root?.children?.length
-        ? (root as RechartsTreeNode)
-        : undefined;
-    const bounds = group ? getGroupInnerBounds(group) : undefined;
-    const headerBottom = bounds
-      ? bounds.top + getGroupHeaderHeight(bounds.height, bounds.width)
-      : -Infinity;
-
-    const x = bounds ? Math.max(props.x, bounds.left) : props.x;
-    const y = Math.max(props.y, headerBottom);
-    const width = bounds
-      ? Math.min(props.x + props.width, bounds.right) - x
-      : props.width;
-    const height = bounds
-      ? Math.min(props.y + props.height, bounds.bottom) - y
-      : props.height;
-
-    if (width < 1 || height < 1) {
-      return null;
-    }
-
-    const value = colorMetric === "today" ? ltpPercent : plPercent;
-
-    const fillColor = getColorShade(
-      Number(value) || 0,
-      colorMetric === "today" ? maxValues.ltp : maxValues.pl,
-      colorMetric === "today" ? minValues.ltp : minValues.pl,
-      colors,
-    );
-
-    const area = width * height;
-    const normalizedSize = Math.sqrt(area);
-
-    const padding = 8;
-
-    const maxAvatarSize = Math.max(Math.min(width, height) - padding * 2, 0);
-
-    const avatarSize = Math.min(normalizedSize * 0.4, maxAvatarSize);
-
-    const isRow = width / height > 1.4;
-
-    const remainingWidth = isRow
-      ? width - avatarSize - padding * 3
-      : width - padding * 2;
-
-    const remainingHeight = isRow
-      ? height - padding * 2
-      : height - avatarSize - padding * 3;
-
-    const canShowSymbol = isRow
-      ? remainingWidth > 30 && height > 20
-      : remainingHeight > 20 && width > 50;
-
-    const symbolFontSize = canShowSymbol
-      ? Math.min(
-          getDynamicFontSize(symbol || "", remainingWidth, remainingHeight),
-          14,
-        )
-      : 0;
-
-    const percentFontSize = Math.max(Math.min(normalizedSize * 0.15, 16), 10);
-
-    const showImageAndPL = width > 40 && height > 40;
-    const showImage = width > 10 && height > 10;
-
-    return (
-      <g>
-        <rect
-          x={x}
-          y={y}
-          width={width}
-          height={height}
-          fill={fillColor}
-          stroke={isDark ? "black" : "white"}
-          strokeWidth={0.5}
-          rx={2}
-        />
-
-        {symbol && showImageAndPL ? (
-          <foreignObject
-            x={x + 2}
-            y={y + 2}
-            width={Math.max(width - 4, 0)}
-            height={Math.max(height - 4, 0)}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: isRow ? "row" : "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 4,
-                padding: 2,
-                height: "100%",
-                color: "#fff",
-                overflow: "hidden",
-                cursor: "pointer",
-              }}
-              title={`${name} • ${formatPercent(Number(value) || 0)}`}
-            >
-              <Avatar
-                style={{
-                  width: avatarSize,
-                  height: avatarSize,
-                  flexShrink: 0,
-                }}
-              >
-                <AvatarImage src={`/securities/${symbol}.svg`} alt={symbol} />
-
-                <AvatarFallback>{symbol.slice(0, 2)}</AvatarFallback>
-              </Avatar>
-
-              <div
-                className={`leading-tight ${
-                  isRow ? "text-left" : "text-center"
-                }`}
-                style={{
-                  minWidth: 0,
-                  overflow: "hidden",
-                }}
-              >
-                {canShowSymbol && (
-                  <div
-                    className="font-bold"
-                    style={{
-                      fontSize: symbolFontSize,
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {symbol}
-                  </div>
-                )}
-
-                <div
-                  style={{
-                    fontSize: percentFontSize,
-                    fontWeight: 600,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {formatPercent(Number(value) || 0)}
-                </div>
-              </div>
-            </div>
-          </foreignObject>
-        ) : symbol && showImage ? (
-          // Image only
-          <foreignObject
-            x={x + 2}
-            y={y + 2}
-            width={Math.max(width - 4, 0)}
-            height={Math.max(height - 4, 0)}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "100%",
-                height: "100%",
-                cursor: "pointer",
-              }}
-              title={`${name} • ${formatPercent(Number(value) || 0)}`}
-            >
-              <Avatar
-                style={{
-                  width: avatarSize,
-                  height: avatarSize,
-                }}
-              >
-                <AvatarImage src={`/securities/${symbol}.svg`} alt={symbol} />
-
-                <AvatarFallback>{symbol.slice(0, 2)}</AvatarFallback>
-              </Avatar>
-            </div>
-          </foreignObject>
-        ) : (
-          <foreignObject
-            x={x}
-            y={y}
-            width={Math.max(width, 1)}
-            height={Math.max(height, 1)}
-          >
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                cursor: "pointer",
-              }}
-              title={`${name} • ${formatPercent(Number(value) || 0)}`}
-            />
-          </foreignObject>
-        )}
-      </g>
-    );
-  });
+  const renderContent = useCallback(
+    (props: any) => (
+      <TreemapCellContent
+        {...props}
+        isDark={isDark}
+        colors={colors}
+        colorMetric={colorMetric}
+        maxValues={maxValues}
+        minValues={minValues}
+        compact={isCompact}
+      />
+    ),
+    [isDark, colors, colorMetric, maxValues, minValues, isCompact],
+  );
 
   return (
-    <div className="flex h-full w-full flex-col gap-2">
-      <div className="flex flex-col items-stretch gap-2 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-between w-full">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="justify-between gap-2 sm:w-auto">
-              <Layers />
-              <span>{groupBy === "industry" ? "Industry" : "No group"}</span>
-              <ChevronDown className="ml-auto opacity-60" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuRadioGroup
-              value={groupBy}
-              onValueChange={(value) => setGroupBy(value as GroupBy)}
+    <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-2">
+      <div className="flex w-full min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 lg:flex-none pt-1">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="h-10 justify-between gap-2 px-3 sm:h-6"
+              >
+                <Layers />
+                <span className="min-w-0 truncate">
+                  {groupBy === "industry" ? "Industry" : "No group"}
+                </span>
+                <ChevronDown className="ml-auto opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuRadioGroup
+                value={groupBy}
+                onValueChange={(value) => setGroupBy(value as GroupBy)}
+              >
+                <DropdownMenuRadioItem
+                  value="industry"
+                  className={selectedDropdownItemClass}
+                >
+                  Industry
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem
+                  value="none"
+                  className={selectedDropdownItemClass}
+                >
+                  No group
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="h-10 justify-between gap-2 px-3 sm:h-6"
+              >
+                <Paintbrush />
+                <span className="min-w-0 truncate">
+                  {colorMetric === "today" ? "Today" : "Total"}
+                </span>
+                <ChevronDown className="ml-auto opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0"
             >
-              <DropdownMenuRadioItem
-                value="industry"
-                className={selectedDropdownItemClass}
+              <DropdownMenuRadioGroup
+                value={colorMetric}
+                onValueChange={(value) => setColorMetric(value as ColorMetric)}
               >
-                Industry
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem
-                value="none"
-                className={selectedDropdownItemClass}
-              >
-                No group
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+                <DropdownMenuRadioItem
+                  value="total"
+                  className={selectedDropdownItemClass}
+                >
+                  Total
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem
+                  value="today"
+                  className={selectedDropdownItemClass}
+                >
+                  Today
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
         {allocationItems.length > 0 && (
-          <AllocationLegend items={allocationItems} />
+          <div className="hidden min-w-0 flex-1 justify-end lg:flex">
+            <AllocationLegend items={allocationItems} />
+          </div>
         )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="justify-between gap-2 sm:w-auto">
-              <Paintbrush />
-              <span>{colorMetric === "today" ? "Today" : "Total"}</span>
-              <ChevronDown className="ml-auto opacity-60" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="start"
-            className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0"
-          >
-            <DropdownMenuRadioGroup
-              value={colorMetric}
-              onValueChange={(value) => setColorMetric(value as ColorMetric)}
-            >
-              <DropdownMenuRadioItem
-                value="total"
-                className={selectedDropdownItemClass}
-              >
-                Total
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem
-                value="today"
-                className={selectedDropdownItemClass}
-              >
-                Today
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
-      <div className="h-full w-full overflow-hidden rounded-md">
-        <ResponsiveContainer>
+      <div className="min-h-[300px] w-full flex-1 overflow-hidden rounded-md sm:min-h-[360px] lg:min-h-[280px]">
+        <ResponsiveContainer onResize={handleChartResize}>
           <Treemap
             data={data}
             dataKey="size"
             type="flat"
             isAnimationActive={false}
-            content={<CustomContent />}
+            content={renderContent}
           />
         </ResponsiveContainer>
       </div>
@@ -486,15 +566,15 @@ const formatAllocation = (value: number) => `${Number(value.toFixed(2))}%`;
 
 function AllocationLegend({ items }: { items: AllocationItem[] }) {
   return (
-    <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 pl-1.5">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-1.5">
       {items.map((item) => (
         <Badge
           key={item.name}
-          className="flex min-w-0 items-center gap-1.5 text-xs"
+          className="flex min-w-0 max-w-full items-center gap-1.5 px-2 text-xs"
           variant="ghost"
         >
           <span
-            className="max-w-[9rem] truncate text-muted-foreground"
+            className="max-w-[8rem] truncate text-muted-foreground"
             title={item.name}
           >
             {item.name}

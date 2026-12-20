@@ -9,6 +9,7 @@ import { useOnError } from "@/lib/hooks/use-on-error";
 import { asINR } from "@/lib/utils";
 import { updatePortfolio } from "@/lib/actions/portfolio";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import {
   Form,
@@ -21,15 +22,15 @@ import {
 import { Portfolio, PortfolioUpdateSchema } from "@/lib/types/portfolio";
 import { FormState } from "@/lib/types/form-state";
 
-type EditCashBalanceFormFormProps = {
+type EditPortfolioFormProps = {
   portfolio: Portfolio;
   onSuccess?: () => void;
 };
 
-export function EditCashBalanceForm({
+export function EditPortfolioForm({
   portfolio,
   onSuccess,
-}: EditCashBalanceFormFormProps) {
+}: EditPortfolioFormProps) {
   const updatePortfolioAction = useCallback(
     (prevState: FormState, formData: FormData) =>
       updatePortfolio(prevState, formData, portfolio.id),
@@ -44,17 +45,32 @@ export function EditCashBalanceForm({
   const form = useForm<z.infer<typeof PortfolioUpdateSchema>>({
     resolver: zodResolver(PortfolioUpdateSchema),
     defaultValues: {
+      name: portfolio.name,
       cashBalance: Number(portfolio.cashBalance),
     },
     mode: "onChange",
   });
 
-  useOnSuccess(formState, onSuccess, "Cash balance updated");
+  useOnSuccess(formState, onSuccess, "Portfolio updated");
   useOnError(formState);
 
   return (
     <Form {...form}>
       <form action={formAction} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Name</FormLabel>
+              <FormControl>
+                <Input placeholder={portfolio.name} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <FormField
           control={form.control}
           name="cashBalance"

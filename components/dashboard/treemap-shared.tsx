@@ -8,6 +8,8 @@ export const GROUP_GAP = 0.5;
 // Fixed header row so every industry label sits on the same height.
 export const GROUP_HEADER_HEIGHT = 20;
 export const GROUP_HEADER_FONT_SIZE = 11;
+export const GROUP_HEADER_HEIGHT_COMPACT = 16;
+export const GROUP_HEADER_FONT_SIZE_COMPACT = 10;
 
 export const formatPercent = (value: number) => {
   return `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
@@ -21,12 +23,18 @@ export const selectedDropdownItemClass =
 export const getGroupHeaderHeight = (
   groupHeight: number,
   groupWidth: number,
+  compact = false,
 ) => {
-  if (groupHeight < GROUP_HEADER_HEIGHT * 3 || groupWidth <= 48) {
+  const headerHeight = compact
+    ? GROUP_HEADER_HEIGHT_COMPACT
+    : GROUP_HEADER_HEIGHT;
+  const minWidth = compact ? 40 : 48;
+
+  if (groupHeight < headerHeight * 3 || groupWidth <= minWidth) {
     return 0;
   }
 
-  return GROUP_HEADER_HEIGHT;
+  return headerHeight;
 };
 
 export type RechartsTreeNode = {
@@ -71,6 +79,7 @@ type GroupContentProps = {
   name: string;
   change: number;
   isDark: boolean;
+  compact?: boolean;
 };
 
 export function GroupContent({
@@ -81,10 +90,19 @@ export function GroupContent({
   name,
   change,
   isDark,
+  compact = false,
 }: GroupContentProps) {
   const bounds = getGroupInnerBounds({ x, y, width, height });
-  const headerHeight = getGroupHeaderHeight(bounds.height, bounds.width);
+  const headerHeight = getGroupHeaderHeight(
+    bounds.height,
+    bounds.width,
+    compact,
+  );
   const showLabel = headerHeight > 0;
+  const fontSize = compact
+    ? GROUP_HEADER_FONT_SIZE_COMPACT
+    : GROUP_HEADER_FONT_SIZE;
+  const showChange = !compact || bounds.width >= 84;
 
   return (
     <g>
@@ -107,13 +125,13 @@ export function GroupContent({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 6,
+              gap: compact ? 4 : 6,
               boxSizing: "border-box",
               height: "100%",
-              padding: "0 6px",
+              padding: compact ? "0 4px" : "0 6px",
               overflow: "hidden",
               whiteSpace: "nowrap",
-              fontSize: GROUP_HEADER_FONT_SIZE,
+              fontSize,
               lineHeight: 1,
               fontWeight: 350,
               color: isDark ? "#ffffff" : "#000000",
@@ -130,14 +148,16 @@ export function GroupContent({
               {name}
             </span>
 
-            <span
-              style={{ flexShrink: 0 }}
-              className={
-                change > 0 ? "text-profit" : change < 0 ? "text-loss" : ""
-              }
-            >
-              {formatPercent(change)}
-            </span>
+            {showChange && (
+              <span
+                style={{ flexShrink: 0 }}
+                className={
+                  change > 0 ? "text-profit" : change < 0 ? "text-loss" : ""
+                }
+              >
+                {formatPercent(change)}
+              </span>
+            )}
           </div>
         </foreignObject>
       )}
@@ -145,19 +165,32 @@ export function GroupContent({
   );
 }
 
+let measurementContext: CanvasRenderingContext2D | null = null;
+
+const getMeasurementContext = () => {
+  if (typeof document === "undefined") {
+    return null;
+  }
+
+  if (!measurementContext) {
+    const canvas = document.createElement("canvas");
+    measurementContext = canvas.getContext("2d");
+  }
+
+  return measurementContext;
+};
+
 export const getDynamicFontSize = (
   text: string,
   width: number,
   height: number,
+  minFont = 10,
+  maxFont = 28,
 ) => {
   const padding = 4;
   const maxPossible = Math.min(width, height) * 0.4;
 
-  const minFont = 10;
-  const maxFont = 28;
-
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
+  const ctx = getMeasurementContext();
 
   if (!ctx) {
     return minFont;

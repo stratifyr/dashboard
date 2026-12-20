@@ -2,50 +2,52 @@
 
 Next.js 15 (App Router), React 19, and TypeScript frontend for Stratifyr. The backend is the Go modular monolith in https://github.com/stratifyr/platform-apis.
 
-## Getting started
-
-Requires Node.js 20+ and a running `platform-apis` backend. The dashboard reads the backend URL from `API_HOST`; the committed `.env` expects it at `http://localhost:4000` (set `HTTP_PORT=4000` in `platform-apis`).
-
-```bash
-npm ci
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000). Restart the dev server after changing `.env`.
-
-| Command | Purpose |
-|---------|---------|
-| `npm run dev` | Start dev server on `:3000` |
-| `npm run build` | Production build and TypeScript check |
-| `npm run start` | Serve the production build |
-| `npm run lint` | Run ESLint (`next lint`) |
-| `npm run format` | Format with Prettier |
-
-## Environment
-
-The `.env` file is committed for local development:
-
-| Variable | Description |
-|----------|-------------|
-| `API_HOST` | Base URL of `platform-apis`, e.g. `http://localhost:4000` |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID |
-| `NEXT_PUBLIC_GOOGLE_REDIRECT_URI` | Google OAuth callback URL (`http://localhost:3000/auth/google`) |
-
-## Project structure
+## Layout
 
 ```text
-app/                  App Router pages, layouts, and BFF route handlers
-  (auth)/             Sign-in and OAuth callback pages
-  (dashboard)/        Authenticated portfolio and explore pages
-  (home)/             Public home/landing pages
-  api/                Client-facing proxy route handlers
-components/           shadcn/ui primitives (ui/) and feature components
-lib/api/              Server-side backend clients (serverFetch)
-lib/actions/          Server Actions for mutations and auth
-lib/types/            Zod schemas and shared TypeScript models
-docs/                 BFF and backend endpoint reference
+app/                  # App Router pages, layouts, and BFF route handlers
+  (auth)/             # sign-in and OAuth callback pages
+  (dashboard)/        # authenticated pages
+    explore/          # market data pages 
+    portfolios/       # shared shell layout + consolidated/single portfolio groups
+    connect/          # broker connection pages
+  (home)/             # public home/landing pages
+  api/                # client-facing proxy route handlers
+components/           # shadcn/ui primitives (ui/) and feature components
+lib/
+  api/                # server-side backend clients built on serverFetch
+  actions/            # Server Actions for mutations and auth
+  types/              # Zod schemas and shared TypeScript models
+docs/api.md           # BFF call types and backend endpoint reference
 ```
 
-## Deployment
+## Build & verify
 
-Pushes to the `main` branch trigger `.github/workflows/cicd.yaml`, which builds the `Dockerfile` and pushes the image to GHCR.
+Requires Node.js 20+ and a running `platform-apis` backend.
+
+```sh
+make install    # npm ci
+make verify     # lint + build (TypeScript check)
+```
+
+## Architecture (BFF)
+
+The browser talks only to the Next.js server; the server talks to `platform-apis`.
+
+```text
+RSC page/layout → lib/api/* → serverFetch → platform-apis
+Client component → Server Action / app/api route → lib/api/* → serverFetch
+```
+
+- `lib/api/*` holds one module per backend resource and is the only place that calls `serverFetch`.
+- `lib/actions/*` contains Server Actions for mutations and auth flows.
+- `app/api/**/route.tsx` handlers exist only for client-facing endpoints that proxy server-side calls.
+- `docs/api.md` lists the backend services and which call types each endpoint uses.
+
+## Styling & UI
+
+- Tailwind CSS v4 with theme tokens in `app/globals.css` (no `tailwind.config`).
+- Semantic color utilities such as `text-profit`, `text-loss`, and `text-destructive` are defined in the theme so responsive/dark variants work automatically.
+- shadcn/ui (new-york, zinc base) primitives live in `components/ui/*`; feature components live in `components/dashboard/*`.
+
+See [`AGENTS.md`](./AGENTS.md) for coding rules and conventions.

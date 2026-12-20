@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { serverFetch } from "@/lib/api/utils/serverFetch";
 import {
   Portfolio,
@@ -5,17 +7,19 @@ import {
   PortfolioUpdate,
 } from "@/lib/types/portfolio";
 
-export async function getPortfolios(): Promise<Portfolio[] | null> {
+export const getPortfolios = cache(async (): Promise<Portfolio[] | null> => {
   return await serverFetch("/portfolios", {
     method: "GET",
   });
-}
+});
 
-export async function getPortfolioByID(id: number): Promise<Portfolio | null> {
-  return await serverFetch(`/portfolios/${id}`, {
-    method: "GET",
-  });
-}
+export const getPortfolioByID = cache(
+  async (id: number): Promise<Portfolio | null> => {
+    return await serverFetch(`/portfolios/${id}`, {
+      method: "GET",
+    });
+  },
+);
 
 export async function postPortfolio(
   payload: PortfolioCreate,

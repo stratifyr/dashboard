@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { UniverseTable } from "@/components/dashboard/universe-table";
@@ -7,7 +6,6 @@ import { getSecurities } from "@/lib/api/security";
 import { getMetrics } from "@/lib/api/metric";
 import { getStrategyByPortfolioID } from "@/lib/api/strategy";
 import { getUniverseByPortfolioID } from "@/lib/api/universe";
-import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
 import type { Metadata } from "next";
 import { getPortfolioByID } from "@/lib/api/portfolio";
 
@@ -22,15 +20,6 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-
-  return (
-    <Suspense fallback={<DashboardLoadingSkeleton />}>
-      <UniverseContent id={id} />
-    </Suspense>
-  );
-}
-
-async function UniverseContent({ id }: { id: string }) {
   const [portfolio, universe, strategy, metrics, securities] =
     await Promise.all([
       getPortfolioByID(Number(id)),
@@ -51,7 +40,7 @@ async function UniverseContent({ id }: { id: string }) {
   }
 
   return (
-    <div className="h-full px-4 flex flex-col gap-2">
+    <>
       <UniverseCard
         portfolio={portfolio}
         universe={universe}
@@ -63,6 +52,6 @@ async function UniverseContent({ id }: { id: string }) {
         strategy={strategy}
         securities={securities}
       />
-    </div>
+    </>
   );
 }
