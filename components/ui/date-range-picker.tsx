@@ -16,11 +16,11 @@ import {
 } from "@/components/ui/popover";
 import { Card } from "@/components/ui/card";
 import { DateRangeDisplay } from "@/components/ui/date-range";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 type DatePickerWithRangeProps = {
   startDate: string;
   endDate: string;
+  onDateChange: (startDate: string, endDate: string) => void;
 };
 
 const MIN_RANGE_DAYS = 30;
@@ -37,11 +37,8 @@ const RANGE_PRESETS = [
 export function DatePickerWithRange({
   startDate,
   endDate,
+  onDateChange,
 }: DatePickerWithRangeProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
   const today = new Date();
   const threeYearsAgo = new Date();
   threeYearsAgo.setFullYear(today.getFullYear() - 3);
@@ -76,11 +73,7 @@ export function DatePickerWithRange({
       return;
     }
 
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("start", formatDate(from));
-    params.set("end", formatDate(to));
-
-    router.replace(`${pathname}?${params.toString()}`);
+    onDateChange(formatDate(from), formatDate(to));
   };
 
   const applyPreset = (months: number) => {

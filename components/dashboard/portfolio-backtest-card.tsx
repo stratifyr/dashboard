@@ -96,7 +96,11 @@ export default function PortfolioBackTestCard({
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
                   onClick={() => {
-                    const url = `/api${window.location.pathname}${window.location.search}`;
+                    const params = new URLSearchParams({
+                      start: backTest.startDate,
+                      end: backTest.endDate,
+                    });
+                    const url = `/api/portfolios/${portfolio.id}/backtest?${params.toString()}`;
                     window.open(url, "_blank", "noopener,noreferrer");
                   }}
                 >

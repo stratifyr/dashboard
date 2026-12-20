@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { startOfDay } from "date-fns";
-import { formatDate } from "@/lib/utils";
 import {
   ArrowLeft,
   Box,
@@ -98,7 +96,6 @@ export function NavPortfolio({
   activePortfolio,
 }: NavPortfolioProps) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const [highlightedTarget, setHighlightedTarget] =
     useState<SidebarHighlightTarget | null>(null);
 
@@ -176,21 +173,7 @@ export function NavPortfolio({
             );
           }
 
-          let href = target!;
-          if (item.name === "Backtest") {
-            const today = startOfDay(new Date());
-            const start =
-              searchParams.get("start") ??
-              formatDate(
-                new Date(
-                  today.getFullYear() - 1,
-                  today.getMonth(),
-                  today.getDate(),
-                ),
-              );
-            const end = searchParams.get("end") ?? formatDate(today);
-            href = `${target}?start=${start}&end=${end}`;
-          }
+          const href = target!;
 
           return (
             <SidebarMenuItem key={item.name}>

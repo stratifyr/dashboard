@@ -134,14 +134,7 @@ export function parseYYYYMMDD(dateStr: string) {
 }
 
 export function getBacktestHref(portfolioId: number) {
-  const today = new Date();
-  const oneYearAgo = new Date(
-    today.getFullYear() - 1,
-    today.getMonth(),
-    today.getDate(),
-  );
-
-  return `/portfolios/${portfolioId}/backtest?start=${formatDate(oneYearAgo)}&end=${formatDate(today)}`;
+  return `/portfolios/${portfolioId}/backtest`;
 }
 
 export function asPL(pl: number): string {

@@ -1,18 +1,16 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { startOfDay } from "date-fns";
 
-import { formatDate, parseYYYYMMDD } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { getPortfolioByID } from "@/lib/api/portfolio";
 import { postBackTest } from "@/lib/api/backtest";
 import { BackTestCreate } from "@/lib/types/backtest";
 
-import PortfolioBackTestCard from "@/components/dashboard/portfolio-backtest-card";
-import { BackTestAreaChart } from "@/components/dashboard/backtest-area-chart";
+import BackTestView from "@/components/dashboard/backtest-view";
 import type { Metadata } from "next";
 
 type PageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ start: string; end: string }>;
 };
 
 export const metadata: Metadata = {
@@ -20,33 +18,8 @@ export const metadata: Metadata = {
   description: "Backtest results for this portfolio",
 };
 
-export default async function Page({ params, searchParams }: PageProps) {
+export default async function Page({ params }: PageProps) {
   const { id } = await params;
-  const { start, end } = await searchParams;
-
-  const today = startOfDay(new Date());
-  const oneYearAgo = startOfDay(new Date());
-  oneYearAgo.setFullYear(today.getFullYear() - 1);
-  const threeYearsAgo = startOfDay(new Date());
-  threeYearsAgo.setFullYear(today.getFullYear() - 3);
-
-  const startDate = start && parseYYYYMMDD(start);
-  const endDate = end && parseYYYYMMDD(end);
-
-  const isInvalid =
-    !startDate ||
-    !endDate ||
-    isNaN(startDate.getTime()) ||
-    isNaN(endDate.getTime()) ||
-    startDate < threeYearsAgo ||
-    endDate > today ||
-    startDate > endDate;
-
-  if (isInvalid) {
-    redirect(
-      `/portfolios/${id}/backtest?start=${formatDate(oneYearAgo)}&end=${formatDate(today)}`,
-    );
-  }
 
   const portfolio = await getPortfolioByID(Number(id));
 
@@ -54,14 +27,18 @@ export default async function Page({ params, searchParams }: PageProps) {
     notFound();
   }
 
+  const today = startOfDay(new Date());
+  const oneYearAgo = startOfDay(new Date());
+  oneYearAgo.setFullYear(today.getFullYear() - 1);
+
   const payload: BackTestCreate = {
-    portfolioId: portfolio?.id,
+    portfolioId: portfolio.id,
     buffer:
-      (portfolio?.strategy?.rebalanceInterval ?? 0) > 5
+      (portfolio.strategy?.rebalanceInterval ?? 0) > 5
         ? 0
-        : (portfolio?.strategy?.noOfHoldings ?? 0),
-    startDate: formatDate(startDate),
-    endDate: formatDate(endDate),
+        : (portfolio.strategy?.noOfHoldings ?? 0),
+    startDate: formatDate(oneYearAgo),
+    endDate: formatDate(today),
   };
 
   const backTest = await postBackTest(payload);
@@ -70,10 +47,5 @@ export default async function Page({ params, searchParams }: PageProps) {
     notFound();
   }
 
-  return (
-    <>
-      <PortfolioBackTestCard portfolio={portfolio} backTest={backTest} />
-      <BackTestAreaChart backtest={backTest} />
-    </>
-  );
+  return <BackTestView portfolio={portfolio} initialBackTest={backTest} />;
 }
