@@ -26,13 +26,16 @@ export default function BackTestView({
   const handleRangeChange = (startDate: string, endDate: string) => {
     startTransition(async () => {
       try {
-        const response = await fetch(`/api/portfolios/${portfolio.id}/backtest`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
+        const response = await fetch(
+          `/api/portfolios/${portfolio.id}/backtest`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ startDate, endDate }),
           },
-          body: JSON.stringify({ startDate, endDate }),
-        });
+        );
 
         const data = await response.json().catch(() => null);
 
