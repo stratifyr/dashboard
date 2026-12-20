@@ -92,9 +92,9 @@ async function BackTestContent({
   }
 
   return (
-    <div className="flex flex-col gap-2 px-4 md:h-[calc(100svh-56px)] md:min-h-0">
+    <>
       <PortfolioBackTestCard portfolio={portfolio} backTest={backTest} />
       <BackTestAreaChart backtest={backTest} />
-    </div>
+    </>
   );
 }

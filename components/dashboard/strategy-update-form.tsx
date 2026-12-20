@@ -329,7 +329,7 @@ export function UpdateStrategyForm({
           ))}
 
           {formState?.message && (
-            <p className="text-sm text-red-500">{formState.message}</p>
+            <p className="text-sm text-destructive">{formState.message}</p>
           )}
           <div className="flex items-center gap-4">
             <Button

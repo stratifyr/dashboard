@@ -67,17 +67,15 @@ export async function updatePortfolio(
     };
   }
 
-  let portfolio: Portfolio | null = null;
-
   try {
-    portfolio = await patchPortfolio(id, parsed.data);
+    await patchPortfolio(id, parsed.data);
   } catch (error) {
     return {
       message: error instanceof Error ? error.message : "Something went wrong",
     };
   }
 
-  revalidatePath(`/portfolios/${portfolio?.id}/holdings`);
+  revalidatePath(`/portfolios`, "layout");
   return { success: true };
 }
 

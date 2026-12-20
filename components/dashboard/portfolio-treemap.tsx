@@ -1,11 +1,7 @@
 "use client";
 
-import { useState } from "react";
-
-import HoldingsTreeMap, {
-  type ColorMetric,
-} from "@/components/dashboard/holdings-treemap";
-import PortfolioCard from "@/components/dashboard/portfolio-card";
+import HoldingsTreeMap from "@/components/dashboard/holdings-treemap";
+import { usePortfolioSummary } from "@/components/dashboard/portfolio-summary-provider";
 import type { Portfolio } from "@/lib/types/portfolio";
 
 export default function PortfolioTreemap({
@@ -13,16 +9,13 @@ export default function PortfolioTreemap({
 }: {
   portfolio: Portfolio;
 }) {
-  const [colorMetric, setColorMetric] = useState<ColorMetric>("total");
+  const { colorMetric, setColorMetric } = usePortfolioSummary();
 
   return (
-    <>
-      <PortfolioCard portfolio={portfolio} colorMetric={colorMetric} />
-      <HoldingsTreeMap
-        securities={portfolio.holdings ?? []}
-        colorMetric={colorMetric}
-        onColorMetricChange={setColorMetric}
-      />
-    </>
+    <HoldingsTreeMap
+      securities={portfolio.holdings ?? []}
+      colorMetric={colorMetric}
+      onColorMetricChange={setColorMetric}
+    />
   );
 }

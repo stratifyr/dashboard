@@ -40,13 +40,13 @@ async function StrategyContent({ id }: { id: string }) {
   }
 
   return (
-    <div className="h-full px-4 flex flex-col gap-2">
+    <>
       <StrategyCard
         portfolio={portfolio}
         strategy={strategy}
         metrics={metrics}
       />
       <PortfolioMetricsTable strategy={strategy} />
-    </div>
+    </>
   );
 }

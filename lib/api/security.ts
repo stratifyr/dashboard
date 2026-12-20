@@ -1,11 +1,13 @@
+import { cache } from "react";
+
 import { serverFetch } from "@/lib/api/utils/serverFetch";
 import { MarketData, Security } from "@/lib/types/security";
 
-export async function getSecurities(): Promise<Security[] | null> {
+export const getSecurities = cache(async (): Promise<Security[] | null> => {
   return await serverFetch("/securities?page=1&perPage=1000", {
     method: "GET",
   });
-}
+});
 
 export async function getHistoricalData(
   securityId: number,

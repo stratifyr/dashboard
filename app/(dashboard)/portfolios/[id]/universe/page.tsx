@@ -51,7 +51,7 @@ async function UniverseContent({ id }: { id: string }) {
   }
 
   return (
-    <div className="h-full px-4 flex flex-col gap-2">
+    <>
       <UniverseCard
         portfolio={portfolio}
         universe={universe}
@@ -63,6 +63,6 @@ async function UniverseContent({ id }: { id: string }) {
         strategy={strategy}
         securities={securities}
       />
-    </div>
+    </>
   );
 }

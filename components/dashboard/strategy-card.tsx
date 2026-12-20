@@ -58,7 +58,7 @@ export default function StrategyCard({
   return (
     <>
       <div className="relative">
-        <Card className="p-2 pb-3 rounded-none border-0 border-b shadow-none">
+        <Card className="rounded-none border-0 border-b px-2 pt-0 pb-2 shadow-none">
           <CardContent className="p-0 flex flex-col lg:flex-row lg:items-center gap-3">
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
