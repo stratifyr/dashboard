@@ -268,7 +268,11 @@ function StatBlock({
   const colorClass =
     color === "green" ? "text-profit" : color === "red" ? "text-loss" : "";
   const titleColorClass =
-    color === "green" ? "lg:text-profit" : color === "red" ? "lg:text-loss" : "";
+    color === "green"
+      ? "lg:text-profit"
+      : color === "red"
+        ? "lg:text-loss"
+        : "";
 
   return (
     <div className="flex min-w-0 flex-row flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 overflow-hidden px-0.5 py-0.5 text-center sm:gap-x-2 lg:flex-col lg:flex-nowrap lg:gap-x-0 lg:gap-y-1">

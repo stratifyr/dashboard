@@ -3,13 +3,13 @@ import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 import PortfolioSummaryProvider from "@/components/dashboard/portfolio-summary-provider";
-import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
+import PortfolioRouteSkeleton from "@/components/dashboard/portfolio-route-skeleton";
 
 export default function ConsolidatedPortfolioLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <Suspense fallback={<DashboardLoadingSkeleton />}>
+    <Suspense fallback={<PortfolioRouteSkeleton />}>
       <ConsolidatedPortfolioLayoutContent>
         {children}
       </ConsolidatedPortfolioLayoutContent>

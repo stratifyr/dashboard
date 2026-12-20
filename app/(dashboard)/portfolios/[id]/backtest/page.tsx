@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { startOfDay } from "date-fns";
 
@@ -9,7 +8,6 @@ import { BackTestCreate } from "@/lib/types/backtest";
 
 import PortfolioBackTestCard from "@/components/dashboard/portfolio-backtest-card";
 import { BackTestAreaChart } from "@/components/dashboard/backtest-area-chart";
-import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
 import type { Metadata } from "next";
 
 type PageProps = {
@@ -50,25 +48,6 @@ export default async function Page({ params, searchParams }: PageProps) {
     );
   }
 
-  return (
-    <Suspense
-      key={`${formatDate(startDate)}-${formatDate(endDate)}`}
-      fallback={<DashboardLoadingSkeleton />}
-    >
-      <BackTestContent id={id} startDate={startDate} endDate={endDate} />
-    </Suspense>
-  );
-}
-
-async function BackTestContent({
-  id,
-  startDate,
-  endDate,
-}: {
-  id: string;
-  startDate: Date;
-  endDate: Date;
-}) {
   const portfolio = await getPortfolioByID(Number(id));
 
   if (portfolio == null) {

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { getPortfolioByID } from "@/lib/api/portfolio";
 import PortfolioSummaryProvider from "@/components/dashboard/portfolio-summary-provider";
-import DashboardLoadingSkeleton from "@/components/dashboard/dashboard-loading-skeleton";
+import PortfolioRouteSkeleton from "@/components/dashboard/portfolio-route-skeleton";
 
 type PortfolioSummaryLayoutProps = Readonly<{
   children: React.ReactNode;
@@ -17,7 +17,7 @@ export default async function PortfolioSummaryLayout({
   const { id } = await params;
 
   return (
-    <Suspense fallback={<DashboardLoadingSkeleton />}>
+    <Suspense fallback={<PortfolioRouteSkeleton single />}>
       <PortfolioSummaryLayoutContent id={id}>
         {children}
       </PortfolioSummaryLayoutContent>

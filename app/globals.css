@@ -129,7 +129,7 @@
 
 @layer utilities {
   .badge-in-range {
-    @apply bg-profit/10 text-profit border-profit/30;
+    @apply bg-profit/10 text-profit border-profit/30 dark:border-border dark:bg-green-400 dark:text-green-900;
   }
 
   .badge-buffer-zone {
@@ -137,7 +137,7 @@
   }
 
   .badge-out-of-range {
-    @apply bg-loss/10 text-loss border-loss/30;
+    @apply bg-loss/10 text-loss border-loss/30 dark:border-border dark:bg-red-400 dark:text-red-900;
   }
 }
 
