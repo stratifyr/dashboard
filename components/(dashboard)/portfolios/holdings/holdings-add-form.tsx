@@ -86,7 +86,6 @@ export function HoldingsAddForm({
     mode: "onChange",
   });
 
-
   return (
     <Form {...form}>
       <SecurityBlock

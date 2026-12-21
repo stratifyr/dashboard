@@ -64,7 +64,6 @@ export function HoldingsExitForm({
     mode: "onChange",
   });
 
-
   return (
     <Form {...form}>
       <SecurityBlock

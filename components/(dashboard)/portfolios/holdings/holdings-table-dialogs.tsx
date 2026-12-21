@@ -10,12 +10,7 @@ import { HoldingsSellUnitsForm } from "@/components/(dashboard)/portfolios/holdi
 import { FormDialog } from "@/components/form-dialog";
 
 export type HoldingsTableDialog =
-  | "add-units"
-  | "sell-units"
-  | "replace"
-  | "exit"
-  | "delete"
-  | "edit";
+  "add-units" | "sell-units" | "replace" | "exit" | "delete" | "edit";
 
 type HoldingsTableDialogsProps = {
   portfolio: Portfolio;

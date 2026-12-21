@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { useRouter } from "next/navigation";
-import { type ExternalToast,toast } from "sonner";
+import { type ExternalToast, toast } from "sonner";
 
 import { FormState } from "@/lib/types/form-state";
 

@@ -41,13 +41,10 @@ export function HoldingsEditQtyForm({
       editUniverseSecurity(prevState, formData, security.universeSecurityId),
     [security],
   );
-  const [formState, formAction, isPending] = useFormAction(
-    editHoldingAction,
-    {
-      onSuccess,
-      successMessage: "Holding updated",
-    },
-  );
+  const [formState, formAction, isPending] = useFormAction(editHoldingAction, {
+    onSuccess,
+    successMessage: "Holding updated",
+  });
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -57,7 +54,6 @@ export function HoldingsEditQtyForm({
     },
     mode: "onChange",
   });
-
 
   return (
     <Form {...form}>

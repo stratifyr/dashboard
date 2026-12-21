@@ -26,6 +26,7 @@ type UseDataTableOptions<TData> = {
   initialSorting?: SortingState;
   visibilityKey: string;
   hiddenColumns?: VisibilityState;
+  persistVisibility?: boolean;
   pageSize?: number;
   globalFilterFn?: FilterFn<TData>;
   enableRowSelection?: boolean;
@@ -38,6 +39,7 @@ export function useDataTable<TData>({
   initialSorting = [],
   visibilityKey,
   hiddenColumns = {},
+  persistVisibility = true,
   pageSize = 1000,
   globalFilterFn,
   enableRowSelection = true,
@@ -52,6 +54,7 @@ export function useDataTable<TData>({
   const [columnVisibility, setColumnVisibility] = useColumnVisibility(
     visibilityKey,
     hiddenColumns,
+    persistVisibility,
   );
 
   return useReactTable({

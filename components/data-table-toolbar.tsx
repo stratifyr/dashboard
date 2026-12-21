@@ -10,18 +10,28 @@ type DataTableToolbarProps = {
   table: Table<any>;
   children?: ReactNode;
   className?: string;
+  columnSelectMode?: "multiple" | "single" | "none";
+  columnIds?: string[];
 };
 
 export function DataTableToolbar({
   table,
   children,
   className,
+  columnSelectMode = "multiple",
+  columnIds,
 }: DataTableToolbarProps) {
   return (
     <div className={cn("flex flex-row gap-1", className)}>
       {children}
       <TableColumnSort table={table} />
-      <TableColumnSelect table={table} />
+      {columnSelectMode !== "none" && (
+        <TableColumnSelect
+          table={table}
+          mode={columnSelectMode}
+          columnIds={columnIds}
+        />
+      )}
     </div>
   );
 }

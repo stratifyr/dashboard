@@ -57,7 +57,7 @@ export function HoldingsAddCombobox({
             role="combobox"
             aria-expanded={popoverOpen}
           >
-            <Plus /> Add
+            <Plus /> <span className="hidden sm:inline">Add</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="p-0">

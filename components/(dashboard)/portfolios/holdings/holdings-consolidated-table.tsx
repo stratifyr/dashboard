@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 
+import type { VisibilityState } from "@tanstack/react-table";
 import { IndianRupee } from "lucide-react";
 
+import { type Breakpoint, useBreakpoint } from "@/lib/hooks/use-breakpoint";
 import { useDataTable } from "@/lib/hooks/use-data-table";
-import type { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
+import type { PortfolioHolding } from "@/lib/types/portfolio";
 import { formatCurrency } from "@/lib/utils";
 
 import { getHoldingsConsolidatedColumns } from "@/components/(dashboard)/portfolios/holdings/holdings-consolidated-table-columns";
@@ -18,15 +20,14 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Toggle } from "@/components/ui/toggle";
 
 type HoldingsConsolidatedTableProps = {
-  portfolios: Portfolio[];
   securities: PortfolioHolding[];
 };
 
 export function HoldingsConsolidatedTable({
-  portfolios,
   securities,
 }: HoldingsConsolidatedTableProps) {
   const [showINR, setShowINR] = useState(false);
+  const breakpoint = useBreakpoint();
   const hasUSDHoldings = securities.some(
     (holding) => holding.currency === "USD",
   );
@@ -41,7 +42,6 @@ export function HoldingsConsolidatedTable({
     useState<PortfolioHolding>(securities[0]);
 
   const columns = getHoldingsConsolidatedColumns({
-    portfolios,
     formatAmount,
     onEditHolding: (holding) => {
       setSelectedPortfolioSecurity(holding);
@@ -54,22 +54,31 @@ export function HoldingsConsolidatedTable({
     columns,
     getRowId: (row) => row.universeSecurityId.toString(),
     initialSorting: [{ id: "symbol", desc: false }],
-    visibilityKey: "holdings",
-    hiddenColumns: { investment: false, LTP: false },
+    visibilityKey: `holdings-${breakpoint}`,
+    hiddenColumns: COLUMN_VISIBILITY_DEFAULTS[breakpoint],
+    persistVisibility: false,
   });
 
   return (
     <>
-      <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-auto md:h-[calc(100dvh-128px)]">
-          <div className="flex items-center justify-between pb-2 gap-1">
+      <Tabs
+        defaultValue="outline"
+        className="flex min-h-0 w-full flex-1 flex-col"
+      >
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex flex-wrap items-center gap-1 pb-2">
             <Input
               placeholder="Search"
               value={(table.getState().globalFilter as string) ?? ""}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="max-w-[300px]"
+              className="min-w-32 flex-1 sm:max-w-[300px]"
             />
-            <DataTableToolbar table={table}>
+            <DataTableToolbar
+              table={table}
+              className="ml-auto"
+              columnSelectMode={breakpoint === "base" ? "single" : "none"}
+              columnIds={SINGLE_METRIC_COLUMN_IDS}
+            >
               {hasUSDHoldings && (
                 <Toggle
                   title="Show USD holdings in INR"
@@ -85,7 +94,7 @@ export function HoldingsConsolidatedTable({
           </div>
           <TabsContent
             value="outline"
-            className="flex flex-col gap-4 h-full min-h-0"
+            className="flex min-h-0 flex-1 flex-col gap-4"
           >
             <DataTable
               data={securities}
@@ -110,3 +119,11 @@ export function HoldingsConsolidatedTable({
     </>
   );
 }
+
+const SINGLE_METRIC_COLUMN_IDS = ["value", "P&L"];
+
+const COLUMN_VISIBILITY_DEFAULTS: Record<Breakpoint, VisibilityState> = {
+  base: { industry: false, value: false, LTP: false },
+  lg: { industry: false, LTP: false },
+  xl: { LTP: false },
+};

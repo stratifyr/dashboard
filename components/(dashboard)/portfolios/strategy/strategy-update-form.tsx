@@ -64,14 +64,11 @@ export function UpdateStrategyForm({
       updateStrategy(prevState, formData, strategy.id, strategy.portfolioId),
     [strategy],
   );
-  const [formState, formAction, isPending] = useFormAction(
-    editStrategyAction,
-    {
-      onSuccess,
-      successMessage: "Strategy updated",
-      showErrorToast: false,
-    },
-  );
+  const [formState, formAction, isPending] = useFormAction(editStrategyAction, {
+    onSuccess,
+    successMessage: "Strategy updated",
+    showErrorToast: false,
+  });
   const [selectedMetrics, setSelectedMetrics] = useState<StrategyMetric[]>(
     strategy.strategyMetrics,
   );
@@ -97,7 +94,6 @@ export function UpdateStrategyForm({
     },
     mode: "onChange",
   });
-
 
   useEffect(() => {
     return () => {
