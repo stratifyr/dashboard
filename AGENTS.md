@@ -33,7 +33,7 @@ Use kebab-case file names (`holdings-table.tsx`, `holdings-table.skeleton.tsx`).
 
 ### Import order
 
-Imports are grouped and sorted by `eslint-plugin-simple-import-sort` in this order: side-effect imports, React/Node built-ins, external packages, `@/lib/*`, `@/components/*`, and relative imports. Run `npm run lint:fix` to sort imports automatically.
+Imports are grouped and sorted by `eslint-plugin-simple-import-sort` in this order: side-effect imports, React/Node built-ins, external packages, `@/lib/*`, `@/components/*`, and relative imports. Run `npm run lint:fix` (or `make format`, which also runs Prettier) to sort imports automatically.
 
 ### Layouts and shared UI/state
 

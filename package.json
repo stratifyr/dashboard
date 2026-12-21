@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
-    "format": "npx prettier --write ."
+    "format": "next lint --fix && npx prettier --write ."
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
