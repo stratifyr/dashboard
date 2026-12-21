@@ -8,7 +8,7 @@ type HoldingsTableSkeletonProps = {
 
 export function HoldingsTableSkeleton({
   rows = 10,
-  heightClass = "md:h-[calc(100dvh-137px)]",
+  heightClass = "md:h-[calc(100dvh-128px)]",
 }: HoldingsTableSkeletonProps) {
   return (
     <div className={`flex h-auto flex-col ${heightClass}`}>

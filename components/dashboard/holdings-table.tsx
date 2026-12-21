@@ -618,7 +618,7 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
   return (
     <>
       <Tabs defaultValue="outline" className="w-full h-full">
-        <div className="flex flex-col h-auto md:h-[calc(100dvh-137px)]">
+        <div className="flex flex-col h-auto md:h-[calc(100dvh-128px)]">
           <div className="flex items-center justify-between pb-2 gap-1">
             <Label htmlFor="holdings-search" className="sr-only">
               Search holdings
