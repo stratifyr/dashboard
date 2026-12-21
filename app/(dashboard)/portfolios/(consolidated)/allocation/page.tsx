@@ -1,9 +1,9 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 
-import AllocationCharts from "@/components/dashboard/allocation-charts";
-import type { Metadata } from "next";
+import AllocationCharts from "@/components/(dashboard)/portfolios/allocation/allocation-charts";
 
 export const metadata: Metadata = {
   title: "Portfolio Allocation",

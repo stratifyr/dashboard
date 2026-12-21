@@ -1,9 +1,9 @@
 import {
   Droplet,
   Gauge,
+  type LucideIcon,
   TrendingUp,
   TrendingUpDown,
-  type LucideIcon,
 } from "lucide-react";
 
 export const METRIC_NAMES: Record<string, string> = {

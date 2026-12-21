@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 
 import { deleteJob, postJob } from "@/lib/api/jobs";
-
 import { FormState } from "@/lib/types/form-state";
 
 export async function createJob(

@@ -1,0 +1,194 @@
+import { useCallback } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ReplaceIcon } from "lucide-react";
+import { notFound } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { replaceHolding } from "@/lib/actions/universe-security";
+import { useFormAction } from "@/lib/hooks/use-form-action";
+import { FormState } from "@/lib/types/form-state";
+import { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
+import { ReplaceHoldingSchema } from "@/lib/types/universe-security";
+import { UniverseSecurity } from "@/lib/types/universe-security";
+import { asINR } from "@/lib/utils";
+
+import { SecurityBlock } from "@/components/(dashboard)/portfolios/security-block";
+import { Button } from "@/components/ui/button";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+
+type HoldingsReplaceFormProps = {
+  portfolio: Portfolio;
+  security: PortfolioHolding;
+  securities: UniverseSecurity[];
+  onSuccess?: () => void;
+};
+
+export function HoldingsReplaceForm({
+  portfolio,
+  security,
+  securities,
+  onSuccess,
+}: HoldingsReplaceFormProps) {
+  const replacementID = security.suggestions?.find(
+    (s) => s.type === "REPLACE",
+  )?.replacementId;
+  const replacement = securities.find((s) => s.id === replacementID);
+  const replacementQty = security.suggestions?.find(
+    (s) => s.type === "REPLACE",
+  )?.quantity;
+
+  if (!replacement) notFound();
+
+  const cashBalance = Number(portfolio.cashBalance);
+  const holdingPrevClose = Number(security.previousClose);
+  const replacementPrevClose = Number(replacement.previousClose);
+  const schema = ReplaceHoldingSchema(
+    cashBalance,
+    holdingPrevClose,
+    security.quantity,
+    replacementPrevClose,
+  );
+  const replaceHoldingAction = useCallback(
+    (prevState: FormState, formData: FormData) =>
+      replaceHolding(
+        prevState,
+        formData,
+        security.universeSecurityId,
+        replacement.id,
+        cashBalance,
+        holdingPrevClose,
+        security.quantity,
+        replacementPrevClose,
+      ),
+    [
+      security,
+      replacement,
+      cashBalance,
+      holdingPrevClose,
+      replacementPrevClose,
+    ],
+  );
+  const [formState, formAction, isPending] = useFormAction(
+    replaceHoldingAction,
+    {
+      onSuccess,
+      successMessage: "Holding replaced",
+    },
+  );
+
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      exitPrice: Number(security.ltp),
+      replacementId: replacementID,
+      replacementQty: replacementQty,
+      replacementPrice: Number(replacement.ltp),
+    },
+    mode: "onChange",
+  });
+
+
+  return (
+    <Form {...form}>
+      <form action={formAction} className="space-y-4">
+        <SecurityBlock
+          noOfHoldings={portfolio.strategy?.noOfHoldings}
+          universeSize={portfolio.universe.size}
+          zRank={security.zRank}
+          symbol={security.symbol}
+          name={security.name}
+          ltp={Number(security.ltp)}
+          prevClose={Number(security.previousClose)}
+          qty={security.quantity}
+          averagePrice={Number(security.averagePrice)}
+          currency={security.currency}
+        />
+        <FormField
+          control={form.control}
+          name="exitPrice"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Exit Price (₹)</FormLabel>
+              <FormControl>
+                <CurrencyInput
+                  placeholder={asINR(field.value || 0)}
+                  field={field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormLabel className="flex justify-center items-center p-2">
+          <ReplaceIcon className="h-6 w-6 text-gray-600" />
+        </FormLabel>
+        <SecurityBlock
+          noOfHoldings={portfolio.strategy?.noOfHoldings}
+          universeSize={portfolio.universe.size}
+          zRank={replacement.zRank}
+          symbol={replacement.symbol}
+          name={replacement.name}
+          ltp={Number(replacement.ltp)}
+          prevClose={Number(replacement.previousClose)}
+          currency={replacement.currency}
+        />
+        <FormField
+          control={form.control}
+          name="replacementQty"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Units</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  min={1}
+                  {...field}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="replacementPrice"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Buy Price (₹)</FormLabel>
+              <FormControl>
+                <CurrencyInput
+                  placeholder={asINR(field.value || 0)}
+                  field={field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="flex flex-row gap-2 items-center">
+          <Button
+            disabled={
+              !form.formState.isValid || isPending || formState?.success
+            }
+            type="submit"
+          >
+            Save
+          </Button>
+        </div>
+      </form>
+    </Form>
+  );
+}

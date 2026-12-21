@@ -10,13 +10,21 @@ app/                  # App Router pages, layouts, and BFF route handlers
   (dashboard)/        # authenticated pages
     explore/          # market data pages 
     portfolios/       # shared shell layout + consolidated/single portfolio groups
-    connect/          # broker connection pages
   (home)/             # public home/landing pages
   api/                # client-facing proxy route handlers
-components/           # shadcn/ui primitives (ui/) and feature components
+components/           # UI, grouped to mirror the routes that own it
+  ui/                 # shadcn/ui primitives
+  (auth)/             # mirrors app/(auth): sign-in and OAuth callback components
+  (home)/             # mirrors app/(home): public landing page components
+  (dashboard)/        # mirrors app/(dashboard): shell + route components
+    *.tsx             # authenticated shell: sidebar, nav, header, guides
+    explore/          # explore pages, grouped by route (data-jobs, holidays, metrics, ...)
+    portfolios/       # portfolio pages, grouped by section (holdings, strategy, ...)
+  *.tsx               # components shared across features
 lib/
   api/                # server-side backend clients built on serverFetch
   actions/            # Server Actions for mutations and auth
+  hooks/              # shared client hooks (tables, forms, visibility)
   types/              # Zod schemas and shared TypeScript models
 docs/api.md           # BFF call types and backend endpoint reference
 ```
@@ -48,6 +56,6 @@ Client component → Server Action / app/api route → lib/api/* → serverFetch
 
 - Tailwind CSS v4 with theme tokens in `app/globals.css` (no `tailwind.config`).
 - Semantic color utilities such as `text-profit`, `text-loss`, and `text-destructive` are defined in the theme so responsive/dark variants work automatically.
-- shadcn/ui (new-york, zinc base) primitives live in `components/ui/*`; feature components live in `components/dashboard/*`.
+- shadcn/ui (new-york, zinc base) primitives live in `components/ui/*`; feature components live under the matching route folder in `components/*` (including route groups such as `components/(dashboard)/*`), with shared components at the `components/` root.
 
 See [`AGENTS.md`](./AGENTS.md) for coding rules and conventions.

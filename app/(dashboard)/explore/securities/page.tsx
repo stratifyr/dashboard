@@ -1,12 +1,13 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getSecurities } from "@/lib/api/security";
+import { getIndices } from "@/lib/api";
+import { getUser } from "@/lib/api/me";
 import { getMetrics } from "@/lib/api/metric";
 import { getPortfolios } from "@/lib/api/portfolio";
-import { getUser } from "@/lib/api/me";
-import { SecuritiesTable } from "@/components/dashboard/securities-table";
-import { getIndices } from "@/lib/api";
-import type { Metadata } from "next";
+import { getSecurities } from "@/lib/api/security";
+
+import { SecuritiesTable } from "@/components/(dashboard)/explore/securities/securities-table";
 
 export const metadata: Metadata = {
   title: "Securities",

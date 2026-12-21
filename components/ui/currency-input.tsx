@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
 import * as React from "react";
-import { Input } from "@/components/ui/input";
+import { useEffect, useState } from "react";
+
 import { asINR } from "@/lib/utils";
 
-export function CurrencyInput({
-  placeholder,
-  field,
-}: {
+import { Input } from "@/components/ui/input";
+
+type CurrencyInputProps = {
   placeholder: string;
   field: any;
-}) {
+};
+
+export function CurrencyInput({ placeholder, field }: CurrencyInputProps) {
   const [displayValue, setDisplayValue] = useState(() =>
     asINR(field.value || 0),
   );

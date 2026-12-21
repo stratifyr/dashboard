@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { SiteHeader } from "@/components/home/site-header";
+import { SiteHeader } from "@/components/(home)/site-header";
 
 export const metadata: Metadata = {
   title: "Stratifyr",

@@ -1,11 +1,11 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getUser } from "@/lib/api/me";
 import { getMarketHolidays } from "@/lib/api/market-holidays";
-
-import { MarketHolidaysTable } from "@/components/dashboard/market-holidays-table";
+import { getUser } from "@/lib/api/me";
 import { MarketHoliday } from "@/lib/types/market-holidays";
-import type { Metadata } from "next";
+
+import { MarketHolidaysTable } from "@/components/(dashboard)/explore/holidays/market-holidays-table";
 
 export const metadata: Metadata = {
   title: "Market Holidays",

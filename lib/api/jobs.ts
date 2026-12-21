@@ -1,5 +1,4 @@
 import { serverFetch } from "@/lib/api/utils/serverFetch";
-
 import { Job, JobCreate } from "@/lib/types/jobs";
 
 export async function getJobs(): Promise<Job[] | null> {

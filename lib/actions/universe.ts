@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { patchUniverse } from "@/lib/api/universe";
-import { UniverseUpdateSchema } from "@/lib/types/universe";
 import { FormState } from "@/lib/types/form-state";
+import { UniverseUpdateSchema } from "@/lib/types/universe";
 
 export async function editUniverse(
   prevState: FormState,

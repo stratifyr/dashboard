@@ -1,13 +1,14 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { UniverseTable } from "@/components/dashboard/universe-table";
-import UniverseCard from "@/components/dashboard/universe-card";
-import { getSecurities } from "@/lib/api/security";
 import { getMetrics } from "@/lib/api/metric";
+import { getPortfolioByID } from "@/lib/api/portfolio";
+import { getSecurities } from "@/lib/api/security";
 import { getStrategyByPortfolioID } from "@/lib/api/strategy";
 import { getUniverseByPortfolioID } from "@/lib/api/universe";
-import type { Metadata } from "next";
-import { getPortfolioByID } from "@/lib/api/portfolio";
+
+import UniverseCard from "@/components/(dashboard)/portfolios/universe/universe-card";
+import { UniverseTable } from "@/components/(dashboard)/portfolios/universe/universe-table";
 
 export const metadata: Metadata = {
   title: "Universe",

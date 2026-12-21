@@ -1,4 +1,4 @@
-import { HoldingsTreeMapSkeleton } from "@/components/dashboard/holdings-treemap.skeleton";
+import { HoldingsTreeMapSkeleton } from "@/components/(dashboard)/portfolios/treemap/holdings-treemap.skeleton";
 
 export default function Loading() {
   return <HoldingsTreeMapSkeleton />;

@@ -1,11 +1,12 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { getMetrics } from "@/lib/api/metric";
 import { getPortfolioByID } from "@/lib/api/portfolio";
 import { getStrategyByPortfolioID } from "@/lib/api/strategy";
-import StrategyCard from "@/components/dashboard/strategy-card";
-import { PortfolioMetricsTable } from "@/components/dashboard/strategy-metrics-table";
-import type { Metadata } from "next";
+
+import StrategyCard from "@/components/(dashboard)/portfolios/strategy/strategy-card";
+import { StrategyMetricsTable } from "@/components/(dashboard)/portfolios/strategy/strategy-metrics-table";
 
 export const metadata: Metadata = {
   title: "Strategy",
@@ -35,7 +36,7 @@ export default async function Page({
         strategy={strategy}
         metrics={metrics}
       />
-      <PortfolioMetricsTable strategy={strategy} />
+      <StrategyMetricsTable strategy={strategy} />
     </>
   );
 }

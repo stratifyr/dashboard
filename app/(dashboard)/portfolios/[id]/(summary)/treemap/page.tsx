@@ -1,8 +1,9 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { getPortfolioByID } from "@/lib/api/portfolio";
-import PortfolioTreemap from "@/components/dashboard/portfolio-treemap";
-import type { Metadata } from "next";
+
+import PortfolioTreemap from "@/components/(dashboard)/portfolios/treemap/portfolio-treemap";
 
 export const metadata: Metadata = {
   title: "Treemap",

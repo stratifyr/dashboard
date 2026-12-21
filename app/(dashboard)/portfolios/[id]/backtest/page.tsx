@@ -1,13 +1,13 @@
-import { notFound } from "next/navigation";
 import { startOfDay } from "date-fns";
-
-import { formatDate } from "@/lib/utils";
-import { getPortfolioByID } from "@/lib/api/portfolio";
-import { postBackTest } from "@/lib/api/backtest";
-import { BackTestCreate } from "@/lib/types/backtest";
-
-import BackTestView from "@/components/dashboard/backtest-view";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { postBackTest } from "@/lib/api/backtest";
+import { getPortfolioByID } from "@/lib/api/portfolio";
+import { BackTestCreate } from "@/lib/types/backtest";
+import { formatDate } from "@/lib/utils";
+
+import BackTestView from "@/components/(dashboard)/portfolios/backtest/backtest-view";
 
 type PageProps = {
   params: Promise<{ id: string }>;

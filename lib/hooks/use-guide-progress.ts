@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import { usePathname } from "next/navigation";
 
-import type { GuideStep } from "@/components/dashboard/guide-card";
+import type { GuideStep } from "@/components/(dashboard)/guide-card";
 
 function readProgress(storageKey: string, steps: GuideStep[]): string[] {
   if (typeof window === "undefined") {

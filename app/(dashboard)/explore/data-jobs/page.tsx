@@ -1,11 +1,11 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getUser } from "@/lib/api/me";
-import { getJobs } from "@/lib/api/jobs";
-
-import { JobsTable } from "@/components/dashboard/jobs-table";
 import { getJobTypes } from "@/lib/api/job-types";
-import type { Metadata } from "next";
+import { getJobs } from "@/lib/api/jobs";
+import { getUser } from "@/lib/api/me";
+
+import { JobsTable } from "@/components/(dashboard)/explore/data-jobs/jobs-table";
 
 export const metadata: Metadata = {
   title: "Data Jobs",
