@@ -68,6 +68,7 @@ export function MetricsExplorer({
       {metric && (
         <MetricCard
           metric={metric}
+          metrics={metrics}
           metricTypes={metricTypes}
           onSelectType={setSelectedType}
           securities={securities}

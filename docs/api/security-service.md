@@ -23,14 +23,14 @@ type Security = {
   updatedAt: string;
   marketData?: {
     date: string; open: string; close: string; high: string; low: string; volume: number;
-    metrics: { id: number; name: string; type: string; period: number; value: number; normalizedValue: number }[];
+    metrics: { id: number; value: number; normalizedValue: number }[];
   };
 };
 
 type Metric = {
   id: number;
   name: string;
-  type: "SMA" | "ROC" | "VMA" | "ATR" | "PTH";
+  type: "SMA" | "ROC" | "VMA" | "ATR";
   period: number;
   indicator: "Trend" | "Momentum" | "Volume" | "Volatility";
 };

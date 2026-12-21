@@ -8,6 +8,7 @@ import type { MarketData, Security } from "@/lib/types/security";
 
 type MetricCardProps = {
   metric: Metric;
+  metrics: Metric[];
   metricTypes: Metric["type"][];
   onSelectType: (type: Metric["type"]) => void;
   securities: Security[];
@@ -21,6 +22,7 @@ type MetricCardProps = {
 
 export function MetricCard({
   metric,
+  metrics,
   metricTypes,
   onSelectType,
   securities,
@@ -47,7 +49,11 @@ export function MetricCard({
       />
 
       <CardContent className="flex min-h-0 flex-1 flex-col px-2">
-        <MetricHistoryChart data={historicalData} type={metric.type} />
+        <MetricHistoryChart
+          data={historicalData}
+          metrics={metrics}
+          type={metric.type}
+        />
       </CardContent>
     </Card>
   );

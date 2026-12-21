@@ -33,9 +33,6 @@ export type MarketData = {
   volume: number;
   metrics: {
     id: number;
-    name: string;
-    type: string;
-    period: number;
     value: number;
     normalizedValue: number;
   }[];

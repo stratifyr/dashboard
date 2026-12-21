@@ -109,14 +109,15 @@ export function SecuritiesTable({
         }
 
         const metricData = row.original.marketData.metrics.find(
-          (m) => m.name === metric.name,
+          (m) => m.id === metric.id,
         );
 
         if (!metricData) {
           return <Label className="text-muted-foreground">-</Label>;
         }
 
-        const { type, value, normalizedValue } = metricData;
+        const { value, normalizedValue } = metricData;
+        const { type } = metric;
 
         const numValue = Number(value);
 
@@ -136,8 +137,6 @@ export function SecuritiesTable({
             Number(row.original.marketData.volume) > numValue
               ? "text-profit"
               : "text-loss";
-        } else if (type === "PTH") {
-          formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
         } else {
           formattedValue = formatCurrency(numValue, row.original.currency);
         }
@@ -154,10 +153,10 @@ export function SecuritiesTable({
       sortingFn: (rowA, rowB) => {
         const metricA =
           rowA.original.marketData &&
-          rowA.original.marketData.metrics.find((m) => m.name === metric.name);
+          rowA.original.marketData.metrics.find((m) => m.id === metric.id);
         const metricB =
           rowB.original.marketData &&
-          rowB.original.marketData.metrics.find((m) => m.name === metric.name);
+          rowB.original.marketData.metrics.find((m) => m.id === metric.id);
 
         return (
           Number(metricA?.normalizedValue) - Number(metricB?.normalizedValue)
