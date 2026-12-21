@@ -51,8 +51,7 @@ import { UniverseSecurity } from "@/lib/types/universe-security";
 import { Security } from "@/lib/types/security";
 import { RankBadge } from "@/components/dashboard/rank-badge";
 
-import { Metric } from "@/lib/types/metric";
-import { Strategy } from "@/lib/types/strategy";
+import { Strategy, StrategyMetric } from "@/lib/types/strategy";
 import { Universe } from "@/lib/types/universe";
 
 type UniverseTableProps = {
@@ -66,7 +65,9 @@ export function UniverseTable({
   strategy,
   securities,
 }: UniverseTableProps) {
-  const metricColumns = (metrics: Metric[]): ColumnDef<UniverseSecurity>[] =>
+  const metricColumns = (
+    metrics: StrategyMetric[],
+  ): ColumnDef<UniverseSecurity>[] =>
     metrics.map((metric) => ({
       accessorKey: metric.name,
       meta: { className: "hidden md:table-cell" },
@@ -101,14 +102,15 @@ export function UniverseTable({
         }
 
         const metricData = row.original.metrics.find(
-          (m) => m.name === metric.name,
+          (m) => m.metricId === metric.metricId,
         );
 
         if (!metricData) {
           return <Label className="text-muted-foreground">-</Label>;
         }
 
-        const { type, value, zNormalizedValue, weight } = metricData;
+        const { value, zNormalizedValue } = metricData;
+        const { type, weight } = metric;
 
         const numValue = Number(value);
 
@@ -124,15 +126,13 @@ export function UniverseTable({
           colorClass = numValue > 0 ? "text-profit" : "text-loss";
         } else if (type === "VMA") {
           formattedValue = formatVolume(numValue);
-          const volumeMetric = row.original.metrics?.find(
-            (m) => m.type === "VOLUME",
-          );
+          const volume = securities.find(
+            (s) => s.id === row.original.securityId,
+          )?.marketData?.volume;
           colorClass =
-            volumeMetric && Number(volumeMetric.value) > numValue
+            volume != null && Number(volume) > numValue
               ? "text-profit"
               : "text-loss";
-        } else if (type === "PTH") {
-          formattedValue = `${numValue > 0 ? "+" : ""}${numValue.toFixed(2)}%`;
         } else {
           formattedValue = formatCurrency(numValue, row.original.currency);
         }
@@ -152,10 +152,10 @@ export function UniverseTable({
       sortingFn: (rowA, rowB) => {
         const metricA =
           rowA.original.metrics &&
-          rowA.original.metrics.find((m) => m.name === metric.name);
+          rowA.original.metrics.find((m) => m.metricId === metric.metricId);
         const metricB =
           rowB.original.metrics &&
-          rowB.original.metrics.find((m) => m.name === metric.name);
+          rowB.original.metrics.find((m) => m.metricId === metric.metricId);
 
         return (
           Number(metricA?.zNormalizedValue) - Number(metricB?.zNormalizedValue)

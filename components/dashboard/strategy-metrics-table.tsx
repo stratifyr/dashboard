@@ -306,34 +306,6 @@ export function ValueFormula({
         </div>
       );
 
-    case "PTH":
-      return (
-        <div className="flex flex-col items-center gap-2">
-          <div className="flex items-center gap-1">
-            <FormulaFraction
-              numerator={
-                <>
-                  (P<sub>t</sub> - P<sub>h,{n}</sub>)
-                </>
-              }
-              denominator={
-                <>
-                  P<sub>h,{n}</sub>
-                </>
-              }
-              lineWidth="w-16"
-            />
-            <span>× 100</span>
-          </div>
-          <span className="text-xs text-muted-foreground text-center">
-            P<sub>h,{n}</sub> : Highest high
-          </span>
-          <span className="text-xs text-muted-foreground text-center">
-            P<sub>t</sub> : Closing price
-          </span>
-        </div>
-      );
-
     default:
       return <span className="text-muted-foreground">N/A</span>;
   }
@@ -426,27 +398,6 @@ export function ScaledValueFormula({
           </div>
           <span className="text-xs text-muted-foreground">
             P<sub>t</sub> : Closing price
-          </span>
-        </div>
-      );
-
-    case "PTH":
-      return (
-        <div className="flex flex-col items-center gap-2">
-          <div className="flex items-center gap-1">
-            <span>1 +</span>
-            <FormulaFraction
-              numerator={
-                <>
-                  PTH<sub>{n}</sub>
-                </>
-              }
-              denominator="100"
-              lineWidth="w-10"
-            />
-          </div>
-          <span className="text-xs text-muted-foreground text-center">
-            Clamped 0-1
           </span>
         </div>
       );

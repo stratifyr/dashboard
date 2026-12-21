@@ -22,9 +22,6 @@ export type UniverseSecurity = {
   metrics?: {
     id: number;
     metricId: number;
-    name: string;
-    type: string;
-    weight: number;
     value: number;
     normalizedValue: number;
     zNormalizedValue: number;

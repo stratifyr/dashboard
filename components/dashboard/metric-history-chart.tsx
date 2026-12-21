@@ -67,7 +67,6 @@ function metricValueFormat(type: string): ValueFormat {
     case "VMA":
       return "volume";
     case "ROC":
-    case "PTH":
       return "percent";
     default:
       return "number";
@@ -150,12 +149,14 @@ function computeDomain(
 
 type MetricHistoryChartProps = {
   data: MarketData[];
+  metrics: Metric[];
   type: Metric["type"];
   className?: string;
 };
 
 export function MetricHistoryChart({
   data,
+  metrics,
   type,
   className,
 }: MetricHistoryChartProps) {
@@ -163,6 +164,7 @@ export function MetricHistoryChart({
   const { chartData, chartConfig, series } = useMemo(() => {
     const seriesMap = new Map<string, { label: string; period: number }>();
     const rows: Record<string, string | number>[] = [];
+    const typedMetrics = metrics.filter((metric) => metric.type === type);
 
     [...data]
       .sort(
@@ -173,15 +175,20 @@ export function MetricHistoryChart({
       .forEach((marketData) => {
         const row: Record<string, string | number> = { date: marketData.date };
 
-        marketData.metrics
-          ?.filter((metric) => metric.type === type)
-          .forEach((metric) => {
-            seriesMap.set(metric.name, {
-              label: metric.name.replace(/_/g, ""),
-              period: metric.period,
-            });
-            row[metric.name] = Number(metric.value);
+        typedMetrics.forEach((metric) => {
+          seriesMap.set(metric.name, {
+            label: metric.name.replace(/_/g, ""),
+            period: metric.period,
           });
+
+          const metricValue = marketData.metrics?.find(
+            (item) => item.id === metric.id,
+          )?.value;
+
+          if (metricValue !== undefined) {
+            row[metric.name] = Number(metricValue);
+          }
+        });
 
         row[PRICE_KEY] = Number(marketData.close);
 
@@ -220,7 +227,7 @@ export function MetricHistoryChart({
         ...sortedSeries.map(([key, meta]) => ({ key, ...meta })),
       ],
     };
-  }, [data, type]);
+  }, [data, metrics, type]);
 
   const dateSpanDays = useMemo(() => {
     if (chartData.length < 2) {
@@ -350,9 +357,9 @@ export function MetricHistoryChart({
 
     let metric = computeDomain(chartData, metricKeys);
 
-    // ROC and PTH are expressed in percent; keep the 0% baseline inside the
-    // visible domain so the zero reference line is always shown.
-    if (type === "ROC" || type === "PTH") {
+    // ROC is expressed in percent; keep the 0% baseline inside the visible
+    // domain so the zero reference line is always shown.
+    if (type === "ROC") {
       const [min, max] = metric;
 
       if (typeof min === "number" && typeof max === "number") {
@@ -513,7 +520,7 @@ export function MetricHistoryChart({
               tickFormatter={(value: number) => formatAxisValue(value, "price")}
             />
 
-            {(type === "ROC" || type === "PTH") && (
+            {type === "ROC" && (
               <ReferenceLine
                 yAxisId="left"
                 y={0}
