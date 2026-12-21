@@ -1,23 +1,24 @@
-import { notFound } from "next/navigation";
-import { Metadata } from "next";
 import { Gamepad2 } from "lucide-react";
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
 
+import { getIndices } from "@/lib/api";
 import { getUser } from "@/lib/api/me";
 import { getPortfolios } from "@/lib/api/portfolio";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+
 import { AppSidebar } from "@/components/(dashboard)/app-sidebar";
-import { Separator } from "@/components/ui/separator";
+import IndexLabel from "@/components/(dashboard)/index-label";
 import PathLabel from "@/components/(dashboard)/path-label";
 import PlayzoneCountDown from "@/components/(dashboard)/play-countdown";
 import PlayzoneGuide from "@/components/(dashboard)/playzone-guide";
 import PortfolioGuide from "@/components/(dashboard)/portfolios/portfolio-guide";
 import { ModeToggle } from "@/components/mode-toggle";
-import { getIndices } from "@/lib/api";
-import IndexLabel from "@/components/(dashboard)/index-label";
+import { Separator } from "@/components/ui/separator";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 
 export const metadata: Metadata = {
   title: "Dashboard",

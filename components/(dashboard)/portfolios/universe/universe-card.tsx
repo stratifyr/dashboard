@@ -1,31 +1,33 @@
 "use client";
 
 import { useState } from "react";
+
 import { Box, EllipsisVertical } from "lucide-react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { Metric } from "@/lib/types/metric";
+import { Portfolio } from "@/lib/types/portfolio";
+import { Strategy } from "@/lib/types/strategy";
+import { Universe } from "@/lib/types/universe";
+
+import { PortfolioDeleteForm } from "@/components/(dashboard)/portfolios/portfolio-delete-form";
+import { UpdateStrategyForm } from "@/components/(dashboard)/portfolios/strategy/strategy-update-form";
+import { UniverseEditForm } from "@/components/(dashboard)/portfolios/universe/universe-edit-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { UniverseEditForm } from "@/components/(dashboard)/portfolios/universe/universe-edit-form";
-import { UpdateStrategyForm } from "@/components/(dashboard)/portfolios/strategy/strategy-update-form";
-import { Metric } from "@/lib/types/metric";
-import { Strategy } from "@/lib/types/strategy";
-import { Universe } from "@/lib/types/universe";
-import { Label } from "@/components/ui/label";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PortfolioDeleteForm } from "@/components/(dashboard)/portfolios/portfolio-delete-form";
-import { Portfolio } from "@/lib/types/portfolio";
+import { Label } from "@/components/ui/label";
 
 type UniverseCardProps = {
   portfolio: Portfolio;

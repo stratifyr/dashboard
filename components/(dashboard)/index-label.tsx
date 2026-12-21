@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import { asINR, asPL, getPctChange } from "@/lib/utils";
 import { Index } from "@/lib/types";
+import { asINR, asPL, getPctChange } from "@/lib/utils";
 
 type IndexLabelProps = {
   indices: Index[] | null;

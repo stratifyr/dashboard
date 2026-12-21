@@ -8,27 +8,23 @@ import {
   useRef,
   useState,
 } from "react";
+
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CircleCheck, Plus, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { CircleCheck, Plus, X } from "lucide-react";
 
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { updateStrategy } from "@/lib/actions/strategy";
 import { useFormAction } from "@/lib/hooks/use-form-action";
+import { FormState } from "@/lib/types/form-state";
+import { Metric } from "@/lib/types/metric";
 import {
-  Form,
-  FormField,
-  FormControl,
-  FormItem,
-  FormMessage,
-  FormLabel,
-} from "@/components/ui/form";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  Strategy,
+  StrategyMetric,
+  StrategyUpdateSchema,
+} from "@/lib/types/strategy";
+
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -37,14 +33,20 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Metric } from "@/lib/types/metric";
 import {
-  Strategy,
-  StrategyMetric,
-  StrategyUpdateSchema,
-} from "@/lib/types/strategy";
-import { FormState } from "@/lib/types/form-state";
-import { updateStrategy } from "@/lib/actions/strategy";
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 type StrategyUpdateFormProps = {
   strategy: Strategy;

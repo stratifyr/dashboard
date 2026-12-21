@@ -2,28 +2,27 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+
 import { BackTest } from "@/lib/types/backtest";
 import { asINR, asPL, formatShortDate } from "@/lib/utils";
 
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { BackTestChartLegend } from "@/components/(dashboard)/portfolios/backtest/backtest-chart-legend";
 import { BackTestChartTooltip } from "@/components/(dashboard)/portfolios/backtest/backtest-chart-tooltip";
 import {
   BENCHMARK_COLOR_MAP,
   buildNavData,
+  type NameMap,
   niceScale,
   niceTicksWithin,
-  type NameMap,
 } from "@/components/(dashboard)/portfolios/backtest/backtest-chart-utils";
-
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
+  type ChartConfig,
   ChartContainer,
   ChartTooltip,
-  type ChartConfig,
 } from "@/components/ui/chart";
+import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 
 type BackTestAreaChartProps = {
   backtest: BackTest;

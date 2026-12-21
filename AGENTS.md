@@ -31,6 +31,10 @@ Feature components live in the `components/` folder that mirrors the route that 
 
 Use kebab-case file names (`holdings-table.tsx`, `holdings-table.skeleton.tsx`). In component files, declare `ComponentNameProps` immediately before the exported component and keep helper functions, constants, and subcomponents below it.
 
+### Import order
+
+Imports are grouped and sorted by `eslint-plugin-simple-import-sort` in this order: side-effect imports, React/Node built-ins, external packages, `@/lib/*`, `@/components/*`, and relative imports. Run `npm run lint:fix` to sort imports automatically.
+
 ### Layouts and shared UI/state
 
 Route-level layouts own the page shell, padding, safe-area insets, header cards, and gaps. Group routes under a shared layout when they share the same header and structure instead of repeating wrapper markup in each page; keep single-use headers in their page.

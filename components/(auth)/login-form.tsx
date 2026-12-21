@@ -1,13 +1,19 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
 import { Eye, EyeOff } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { login } from "@/lib/actions/auth";
 import { googleAuthUrl } from "@/lib/google-auth";
+import { LoginSchema } from "@/lib/types/login";
+
+import { GoogleIcon } from "@/components/(auth)/google-icon";
+import PlayzoneButton from "@/components/(auth)/playzone-button";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -17,10 +23,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import PlayzoneButton from "@/components/(auth)/playzone-button";
-import { GoogleIcon } from "@/components/(auth)/google-icon";
-import { LoginSchema } from "@/lib/types/login";
 
 export function LoginForm() {
   const [formState, formAction, isPending] = useActionState(login, undefined);

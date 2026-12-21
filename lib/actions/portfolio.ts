@@ -7,12 +7,12 @@ import {
   patchPortfolio,
   postPortfolio,
 } from "@/lib/api/portfolio";
+import { FormState } from "@/lib/types/form-state";
 import {
   Portfolio,
   PortfolioCreateSchema,
   PortfolioUpdateSchema,
 } from "@/lib/types/portfolio";
-import { FormState } from "@/lib/types/form-state";
 
 export async function createPortfolio(
   prevState: FormState,

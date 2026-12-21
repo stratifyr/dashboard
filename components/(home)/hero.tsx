@@ -1,16 +1,18 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 
-import PlayzoneButton from "@/components/(auth)/playzone-button";
+import { login } from "@/lib/actions/auth";
+import { googleAuthUrl } from "@/lib/google-auth";
+
 import { GoogleIcon } from "@/components/(auth)/google-icon";
+import PlayzoneButton from "@/components/(auth)/playzone-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { login } from "@/lib/actions/auth";
-import { googleAuthUrl } from "@/lib/google-auth";
 
 const strategyRules = [
   { label: "Universe", value: "NIFTY 100" },

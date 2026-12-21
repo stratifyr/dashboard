@@ -8,8 +8,8 @@ import {
   loginUsingAuthProvider,
   loginWithCredentials,
 } from "@/lib/api/login";
-import { LoginSchema } from "@/lib/types/login";
 import { FormState } from "@/lib/types/form-state";
+import { LoginSchema } from "@/lib/types/login";
 
 export async function login(
   prevState: FormState,

@@ -2,7 +2,9 @@
 
 import { ChevronDown } from "lucide-react";
 
+import type { Index } from "@/lib/types";
 import { asPL, cn, getPctChange } from "@/lib/utils";
+
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,7 +12,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Index } from "@/lib/types";
 
 type IndexSelectorProps = {
   indices: Index[];

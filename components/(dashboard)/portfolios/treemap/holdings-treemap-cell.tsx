@@ -1,20 +1,21 @@
 import { memo } from "react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { GroupContent } from "@/components/group-content";
-import type {
-  ColorMetric,
-  ValueRange,
-} from "@/components/(dashboard)/portfolios/treemap/holdings-treemap-data";
 import {
   formatPercent,
   getColorShade,
   getDynamicFontSize,
   getGroupHeaderHeight,
   getGroupInnerBounds,
-  themeColors,
   type RechartsTreeNode,
+  themeColors,
 } from "@/lib/treemap";
+
+import type {
+  ColorMetric,
+  ValueRange,
+} from "@/components/(dashboard)/portfolios/treemap/holdings-treemap-data";
+import { GroupContent } from "@/components/group-content";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export type ThemeColors = typeof themeColors.light;
 

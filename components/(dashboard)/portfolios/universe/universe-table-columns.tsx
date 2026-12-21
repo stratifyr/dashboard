@@ -1,5 +1,5 @@
-import type { ColumnDef } from "@tanstack/react-table";
 import { IconChevronDown } from "@tabler/icons-react";
+import type { ColumnDef } from "@tanstack/react-table";
 import {
   Box,
   CircleX,
@@ -10,6 +10,13 @@ import {
   XIcon,
 } from "lucide-react";
 
+import type { Security } from "@/lib/types/security";
+import type { Strategy, StrategyMetric } from "@/lib/types/strategy";
+import type { Universe } from "@/lib/types/universe";
+import type { UniverseSecurity } from "@/lib/types/universe-security";
+import { formatCurrency, formatVolume } from "@/lib/utils";
+
+import { RankBadge } from "@/components/(dashboard)/portfolios/rank-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,12 +27,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
-import { RankBadge } from "@/components/(dashboard)/portfolios/rank-badge";
-import type { Security } from "@/lib/types/security";
-import type { Strategy, StrategyMetric } from "@/lib/types/strategy";
-import type { Universe } from "@/lib/types/universe";
-import type { UniverseSecurity } from "@/lib/types/universe-security";
-import { formatCurrency, formatVolume } from "@/lib/utils";
 
 type GetUniverseColumnsOptions = {
   universe: Universe;

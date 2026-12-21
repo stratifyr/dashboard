@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+
 import {
   Box,
   Briefcase,
@@ -11,14 +10,22 @@ import {
   Globe,
   Plus,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
+import { Index } from "@/lib/types";
+import { Portfolio } from "@/lib/types/portfolio";
+import { User } from "@/lib/types/user";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
+
+import { navItems } from "@/components/(dashboard)/nav-portfolio";
+import { PortfolioForm } from "@/components/(dashboard)/portfolios/portfolio-form";
 import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
-  DialogHeader,
   DialogContent,
+  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
@@ -35,11 +42,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { PortfolioForm } from "@/components/(dashboard)/portfolios/portfolio-form";
-import { navItems } from "@/components/(dashboard)/nav-portfolio";
-import { Portfolio } from "@/lib/types/portfolio";
-import { User } from "@/lib/types/user";
-import { Index } from "@/lib/types";
 
 type PortfolioSwitcherProps = {
   activePortfolio: Portfolio | null;

@@ -1,10 +1,11 @@
 "use client";
 
-import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { DataTable } from "@/components/data-table";
-import { strategyMetricsColumns } from "@/components/(dashboard)/portfolios/strategy/strategy-metrics-table-columns";
 import { useDataTable } from "@/lib/hooks/use-data-table";
 import type { Strategy } from "@/lib/types/strategy";
+
+import { strategyMetricsColumns } from "@/components/(dashboard)/portfolios/strategy/strategy-metrics-table-columns";
+import { DataTable } from "@/components/data-table";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 
 type StrategyMetricsTableProps = {
   strategy: Strategy;

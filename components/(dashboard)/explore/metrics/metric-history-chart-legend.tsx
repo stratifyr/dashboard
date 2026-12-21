@@ -1,7 +1,8 @@
-import type { ChartConfig } from "@/components/ui/chart";
+import { cn } from "@/lib/utils";
+
 import type { ChartSeriesEntry } from "@/components/(dashboard)/explore/metrics/metric-history-chart-utils";
 import { PRICE_KEY } from "@/components/(dashboard)/explore/metrics/metric-history-chart-utils";
-import { cn } from "@/lib/utils";
+import type { ChartConfig } from "@/components/ui/chart";
 
 type MetricHistoryChartLegendProps = {
   series: ChartSeriesEntry[];

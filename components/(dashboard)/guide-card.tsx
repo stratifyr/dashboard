@@ -1,15 +1,22 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
+import { type ReactNode,useEffect, useState } from "react";
+
 import {
   Check,
   ChevronDown,
   ChevronRight,
   ChevronUp,
-  X,
   type LucideIcon,
+  X,
 } from "lucide-react";
+import Link from "next/link";
+
+import {
+  setSidebarHighlight,
+  type SidebarHighlightTarget,
+} from "@/lib/sidebar-highlight";
+import { cn } from "@/lib/utils";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,11 +30,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import {
-  setSidebarHighlight,
-  type SidebarHighlightTarget,
-} from "@/lib/sidebar-highlight";
-import { cn } from "@/lib/utils";
 
 export type GuideStep = {
   key: string;

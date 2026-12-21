@@ -2,17 +2,18 @@
 
 import { useMemo, useState } from "react";
 
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { DataTable } from "@/components/data-table";
-import { DataTableToolbar } from "@/components/data-table-toolbar";
+import { useDataTable } from "@/lib/hooks/use-data-table";
+import type { Index } from "@/lib/types";
+import type { Metric } from "@/lib/types/metric";
+import type { Security, SecurityHolding } from "@/lib/types/security";
+
 import { IndexSelector } from "@/components/(dashboard)/explore/index-selector";
 import { SecuritiesMovers } from "@/components/(dashboard)/explore/securities/securities-movers";
 import { getSecuritiesColumns } from "@/components/(dashboard)/explore/securities/securities-table-columns";
-import { useDataTable } from "@/lib/hooks/use-data-table";
-import type { Metric } from "@/lib/types/metric";
-import type { Security, SecurityHolding } from "@/lib/types/security";
-import type { Index } from "@/lib/types";
+import { DataTable } from "@/components/data-table";
+import { DataTableToolbar } from "@/components/data-table-toolbar";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 
 type SecuritiesTableProps = {
   data: Security[];

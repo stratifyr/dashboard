@@ -1,20 +1,41 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
+
 import { ChartLine } from "lucide-react";
 import {
   Area,
   CartesianGrid,
   ComposedChart,
   Line,
+  type MouseHandlerDataParam,
   ReferenceArea,
   ReferenceDot,
   ReferenceLine,
   XAxis,
   YAxis,
-  type MouseHandlerDataParam,
 } from "recharts";
 
+import type { Metric } from "@/lib/types/metric";
+import type { MarketData } from "@/lib/types/security";
+import { cn } from "@/lib/utils";
+
+import { MetricHistoryChartLegend } from "@/components/(dashboard)/explore/metrics/metric-history-chart-legend";
+import { MetricHistoryChartTooltip } from "@/components/(dashboard)/explore/metrics/metric-history-chart-tooltip";
+import {
+  buildChartSeries,
+  type ChartSelection,
+  computeDomain,
+  formatAxisValue,
+  formatTooltipDate,
+  inrNumber,
+  metricValueFormat,
+  parseChartDate,
+  PRICE_DOWN_COLOR,
+  PRICE_KEY,
+  PRICE_LABEL,
+  PRICE_UP_COLOR,
+} from "@/components/(dashboard)/explore/metrics/metric-history-chart-utils";
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import {
   Empty,
@@ -23,25 +44,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { MetricHistoryChartLegend } from "@/components/(dashboard)/explore/metrics/metric-history-chart-legend";
-import { MetricHistoryChartTooltip } from "@/components/(dashboard)/explore/metrics/metric-history-chart-tooltip";
-import {
-  PRICE_DOWN_COLOR,
-  PRICE_KEY,
-  PRICE_LABEL,
-  PRICE_UP_COLOR,
-  buildChartSeries,
-  computeDomain,
-  formatAxisValue,
-  formatTooltipDate,
-  inrNumber,
-  metricValueFormat,
-  parseChartDate,
-  type ChartSelection,
-} from "@/components/(dashboard)/explore/metrics/metric-history-chart-utils";
-import type { MarketData } from "@/lib/types/security";
-import type { Metric } from "@/lib/types/metric";
-import { cn } from "@/lib/utils";
 
 type MetricHistoryChartProps = {
   data: MarketData[];

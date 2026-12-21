@@ -1,24 +1,26 @@
 "use client";
 
 import { useState } from "react";
+
 import { IndianRupee } from "lucide-react";
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Toggle } from "@/components/ui/toggle";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { DataTable } from "@/components/data-table";
-import { DataTableToolbar } from "@/components/data-table-toolbar";
-import { HoldingsAddCombobox } from "@/components/(dashboard)/portfolios/holdings/holdings-add-combobox";
-import { getHoldingsColumns } from "@/components/(dashboard)/portfolios/holdings/holdings-table-columns";
-import {
-  HoldingsTableDialogs,
-  type HoldingsTableDialog,
-} from "@/components/(dashboard)/portfolios/holdings/holdings-table-dialogs";
 import { useDataTable } from "@/lib/hooks/use-data-table";
 import type { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
 import type { Universe } from "@/lib/types/universe";
 import { formatCurrency } from "@/lib/utils";
+
+import { HoldingsAddCombobox } from "@/components/(dashboard)/portfolios/holdings/holdings-add-combobox";
+import { getHoldingsColumns } from "@/components/(dashboard)/portfolios/holdings/holdings-table-columns";
+import {
+  type HoldingsTableDialog,
+  HoldingsTableDialogs,
+} from "@/components/(dashboard)/portfolios/holdings/holdings-table-dialogs";
+import { DataTable } from "@/components/data-table";
+import { DataTableToolbar } from "@/components/data-table-toolbar";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Toggle } from "@/components/ui/toggle";
 
 type HoldingsTableProps = {
   portfolio: Portfolio;

@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
+
 import { toast } from "sonner";
 
-import type { Portfolio } from "@/lib/types/portfolio";
 import type { BackTest } from "@/lib/types/backtest";
+import type { Portfolio } from "@/lib/types/portfolio";
 
-import PortfolioBackTestCard from "@/components/(dashboard)/portfolios/backtest/portfolio-backtest-card";
 import { BackTestAreaChart } from "@/components/(dashboard)/portfolios/backtest/backtest-area-chart";
-import { PortfolioBackTestCardSkeleton } from "@/components/(dashboard)/portfolios/backtest/portfolio-backtest-card.skeleton";
 import { BackTestAreaChartSkeleton } from "@/components/(dashboard)/portfolios/backtest/backtest-area-chart.skeleton";
+import PortfolioBackTestCard from "@/components/(dashboard)/portfolios/backtest/portfolio-backtest-card";
+import { PortfolioBackTestCardSkeleton } from "@/components/(dashboard)/portfolios/backtest/portfolio-backtest-card.skeleton";
 
 type BackTestViewProps = {
   portfolio: Portfolio;

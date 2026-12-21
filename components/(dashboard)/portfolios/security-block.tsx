@@ -1,9 +1,10 @@
 import { Box, XIcon } from "lucide-react";
 
+import { formatCurrency } from "@/lib/utils";
+
+import { RankBadge } from "@/components/(dashboard)/portfolios/rank-badge";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { RankBadge } from "@/components/(dashboard)/portfolios/rank-badge";
-import { formatCurrency } from "@/lib/utils";
 
 type SecurityBlockProps = {
   noOfHoldings?: number;

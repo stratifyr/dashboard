@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import Link from "next/link";
+
+import { googleAuthUrl } from "@/lib/google-auth";
+import { cn } from "@/lib/utils";
 
 import { GoogleIcon } from "@/components/(auth)/google-icon";
 import { BrandLogo } from "@/components/(home)/brand";
 import { MobileNav } from "@/components/(home)/mobile-nav";
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
-import { googleAuthUrl } from "@/lib/google-auth";
-import { cn } from "@/lib/utils";
 
 const navigation = [
   { href: "/#features", label: "Features" },

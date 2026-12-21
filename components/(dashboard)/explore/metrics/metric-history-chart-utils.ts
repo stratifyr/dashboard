@@ -1,7 +1,8 @@
-import type { ChartConfig } from "@/components/ui/chart";
 import type { Metric } from "@/lib/types/metric";
 import type { MarketData } from "@/lib/types/security";
 import { parseYYYYMMDD } from "@/lib/utils";
+
+import type { ChartConfig } from "@/components/ui/chart";
 
 export const SERIES_COLORS = [
   "#3B82F6",

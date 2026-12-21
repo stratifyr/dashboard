@@ -1,12 +1,12 @@
 import type { Table } from "@tanstack/react-table";
 import { ArrowDownAz, ArrowUpDown, ArrowUpZA } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Popover,
-  PopoverTrigger,
   PopoverContent,
+  PopoverTrigger,
 } from "@/components/ui/popover";
 
 type TableColumnSortProps = {

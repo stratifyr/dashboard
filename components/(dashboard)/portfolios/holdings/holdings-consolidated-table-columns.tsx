@@ -1,6 +1,8 @@
-import type { ColumnDef } from "@tanstack/react-table";
 import { IconChevronDown } from "@tabler/icons-react";
+import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, Box, SquarePen, XIcon } from "lucide-react";
+
+import type { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
-import type { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
 
 type GetHoldingsConsolidatedColumnsOptions = {
   portfolios: Portfolio[];

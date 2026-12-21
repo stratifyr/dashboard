@@ -3,6 +3,8 @@
 import { ChevronsUpDown, LogOut } from "lucide-react";
 
 import { logout } from "@/lib/actions/auth";
+import { User } from "@/lib/types/user";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -18,7 +20,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { User } from "@/lib/types/user";
 
 type NavUserProps = {
   user: User;

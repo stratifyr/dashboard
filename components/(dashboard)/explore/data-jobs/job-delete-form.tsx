@@ -2,11 +2,11 @@ import { useCallback } from "react";
 
 import { removeJob } from "@/lib/actions/job";
 import { useFormAction } from "@/lib/hooks/use-form-action";
+import { FormState } from "@/lib/types/form-state";
+import { Job } from "@/lib/types/jobs";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { FormState } from "@/lib/types/form-state";
-import { Job } from "@/lib/types/jobs";
 
 type JobDeleteFormProps = {
   job: Job;

@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+
 import { startOfYear, subMonths, subYears } from "date-fns";
 
-import { MetricCard } from "@/components/(dashboard)/explore/metrics/metric-card";
-import { formatDate, parseYYYYMMDD } from "@/lib/utils";
 import type { Metric, MetricRange } from "@/lib/types/metric";
 import type { MarketData, Security } from "@/lib/types/security";
+import { formatDate, parseYYYYMMDD } from "@/lib/utils";
+
+import { MetricCard } from "@/components/(dashboard)/explore/metrics/metric-card";
 
 const RANGE_MONTHS: Record<Exclude<MetricRange, "YTD" | "Max">, number> = {
   "1M": 1,

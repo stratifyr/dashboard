@@ -1,7 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import type { ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
 
 import {
   Dialog,
@@ -9,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
 
 type FormDialogProps = {
   open: boolean;

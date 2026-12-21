@@ -1,18 +1,14 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+
+import { ChevronDown, Layers, Paintbrush } from "lucide-react";
 import { useTheme } from "next-themes";
 import { ResponsiveContainer, Treemap } from "recharts";
-import { ChevronDown, Layers, Paintbrush } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { selectedDropdownItemClass, themeColors } from "@/lib/treemap";
+import type { PortfolioHolding } from "@/lib/types/portfolio";
+
 import { HoldingsTreemapCell } from "@/components/(dashboard)/portfolios/treemap/holdings-treemap-cell";
 import {
   buildHoldingsTreemapData,
@@ -21,11 +17,17 @@ import {
   type PortfolioAllocation,
 } from "@/components/(dashboard)/portfolios/treemap/holdings-treemap-data";
 import {
-  TreemapAllocationLegend,
   type AllocationItem,
+  TreemapAllocationLegend,
 } from "@/components/(dashboard)/portfolios/treemap/treemap-allocation-legend";
-import type { PortfolioHolding } from "@/lib/types/portfolio";
-import { selectedDropdownItemClass, themeColors } from "@/lib/treemap";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export type { ColorMetric, PortfolioAllocation };
 

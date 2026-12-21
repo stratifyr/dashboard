@@ -1,5 +1,5 @@
-import type { ColumnDef } from "@tanstack/react-table";
 import { IconChevronDown } from "@tabler/icons-react";
+import type { ColumnDef } from "@tanstack/react-table";
 import {
   ArrowUpDown,
   Box,
@@ -8,6 +8,11 @@ import {
   XIcon,
 } from "lucide-react";
 
+import type { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
+import { cn } from "@/lib/utils";
+
+import type { HoldingsTableDialog } from "@/components/(dashboard)/portfolios/holdings/holdings-table-dialogs";
+import { RankBadge } from "@/components/(dashboard)/portfolios/rank-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,10 +24,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
-import { RankBadge } from "@/components/(dashboard)/portfolios/rank-badge";
-import type { HoldingsTableDialog } from "@/components/(dashboard)/portfolios/holdings/holdings-table-dialogs";
-import type { Portfolio, PortfolioHolding } from "@/lib/types/portfolio";
-import { cn } from "@/lib/utils";
 
 type GetHoldingsColumnsOptions = {
   portfolio: Portfolio;

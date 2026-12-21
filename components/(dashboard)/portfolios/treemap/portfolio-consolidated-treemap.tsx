@@ -1,10 +1,11 @@
 "use client";
 
+import type { Portfolio } from "@/lib/types/portfolio";
+
+import { usePortfolioSummary } from "@/components/(dashboard)/portfolios/portfolio-summary-provider";
 import HoldingsTreeMap, {
   type PortfolioAllocation,
 } from "@/components/(dashboard)/portfolios/treemap/holdings-treemap";
-import { usePortfolioSummary } from "@/components/(dashboard)/portfolios/portfolio-summary-provider";
-import type { Portfolio } from "@/lib/types/portfolio";
 
 type PortfolioConsolidatedTreemapProps = {
   portfolios: Portfolio[];

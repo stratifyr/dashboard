@@ -1,11 +1,11 @@
 import {
-  Scale,
-  type LucideIcon,
-  ShieldUser,
-  Landmark,
-  Crosshair,
   BadgeCheck,
+  Crosshair,
   HeartX,
+  Landmark,
+  type LucideIcon,
+  Scale,
+  ShieldUser,
 } from "lucide-react";
 
 import { SectionHeading } from "@/components/(home)/section-heading";

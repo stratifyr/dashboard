@@ -1,12 +1,30 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronsUpDown } from "lucide-react";
 
+import { ChevronDown, ChevronsUpDown } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
+import { METRIC_NAMES } from "@/lib/metric-meta";
+import {
+  type Metric,
+  METRIC_RANGES,
+  type MetricRange,
+} from "@/lib/types/metric";
+import type { MarketData, Security } from "@/lib/types/security";
 import { cn, formatCurrency } from "@/lib/utils";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,23 +37,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { METRIC_NAMES } from "@/lib/metric-meta";
-import {
-  METRIC_RANGES,
-  type Metric,
-  type MetricRange,
-} from "@/lib/types/metric";
-import type { MarketData, Security } from "@/lib/types/security";
 
 type MetricCardHeaderProps = {
   metric: Metric;

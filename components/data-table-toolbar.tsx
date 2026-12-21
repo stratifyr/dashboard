@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
 import type { Table } from "@tanstack/react-table";
+import type { ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
 
 import { TableColumnSelect } from "@/components/table-column-select";
 import { TableColumnSort } from "@/components/table-column-sort";
-import { cn } from "@/lib/utils";
 
 type DataTableToolbarProps = {
   table: Table<any>;

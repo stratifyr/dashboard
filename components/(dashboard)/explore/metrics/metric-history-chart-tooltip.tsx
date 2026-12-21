@@ -1,12 +1,13 @@
-import { ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import type { Metric } from "@/lib/types/metric";
+
 import {
-  PRICE_KEY,
+  type ChartSeriesEntry,
   formatMetricValue,
   formatTooltipDate,
   metricValueFormat,
-  type ChartSeriesEntry,
+  PRICE_KEY,
 } from "@/components/(dashboard)/explore/metrics/metric-history-chart-utils";
-import type { Metric } from "@/lib/types/metric";
+import { type ChartConfig,ChartTooltipContent } from "@/components/ui/chart";
 
 type MetricHistoryChartTooltipProps = {
   active?: boolean;

@@ -2,6 +2,14 @@
 
 import { usePathname } from "next/navigation";
 
+import { Index } from "@/lib/types";
+import { Portfolio } from "@/lib/types/portfolio";
+import { User } from "@/lib/types/user";
+
+import { NavExplore } from "@/components/(dashboard)/nav-explore";
+import { NavPortfolio } from "@/components/(dashboard)/nav-portfolio";
+import { NavUser } from "@/components/(dashboard)/nav-user";
+import { PortfolioSwitcher } from "@/components/(dashboard)/portfolio-switcher";
 import {
   Sidebar,
   SidebarContent,
@@ -9,13 +17,6 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { NavPortfolio } from "@/components/(dashboard)/nav-portfolio";
-import { NavUser } from "@/components/(dashboard)/nav-user";
-import { PortfolioSwitcher } from "@/components/(dashboard)/portfolio-switcher";
-import { NavExplore } from "@/components/(dashboard)/nav-explore";
-import { Portfolio } from "@/lib/types/portfolio";
-import { User } from "@/lib/types/user";
-import { Index } from "@/lib/types";
 
 type AppSidebarProps = {
   user: User;

@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { getIndices } from "@/lib/api";
-import IndicesTreeMap from "@/components/(dashboard)/explore/nifty-indices/indices-treemap";
 import { getPortfolios } from "@/lib/api/portfolio";
-import type { Metadata } from "next";
+
+import IndicesTreeMap from "@/components/(dashboard)/explore/nifty-indices/indices-treemap";
 
 export const metadata: Metadata = {
   title: "Nifty Indices",

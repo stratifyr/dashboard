@@ -2,8 +2,8 @@
 
 import { RotateCcw } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import BackButton from "@/components/back-button";
+import { Button } from "@/components/ui/button";
 
 export default function Error({
   error,

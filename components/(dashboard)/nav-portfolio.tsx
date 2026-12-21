@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+
 import {
   ArrowLeft,
   Box,
@@ -13,6 +12,14 @@ import {
   PanelsLeftBottom,
   PieChartIcon,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import {
+  type SidebarHighlightTarget,
+  subscribeToSidebarHighlight,
+} from "@/lib/sidebar-highlight";
+import { Portfolio } from "@/lib/types/portfolio";
 
 import {
   SidebarGroup,
@@ -22,11 +29,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { Portfolio } from "@/lib/types/portfolio";
-import {
-  subscribeToSidebarHighlight,
-  type SidebarHighlightTarget,
-} from "@/lib/sidebar-highlight";
 
 export const navItems: {
   name: string;

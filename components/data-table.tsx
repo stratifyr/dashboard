@@ -1,15 +1,17 @@
 import { useMemo } from "react";
-import {
-  Table as ReactTable,
-  ColumnDef,
-  flexRender,
-} from "@tanstack/react-table";
+
+import { UniqueIdentifier } from "@dnd-kit/core";
 import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { UniqueIdentifier } from "@dnd-kit/core";
+import {
+  ColumnDef,
+  flexRender,
+  Table as ReactTable,
+} from "@tanstack/react-table";
 
+import { TablePagination } from "@/components/table-pagination";
 import {
   Table,
   TableBody,
@@ -18,7 +20,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TablePagination } from "@/components/table-pagination";
 
 type BaseEntity = Record<string, unknown>;
 

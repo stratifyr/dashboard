@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTheme } from "next-themes";
-import { ResponsiveContainer, Treemap } from "recharts";
+
 import {
   ChevronDown,
   Layers,
@@ -10,7 +9,21 @@ import {
   MoveUp,
   ProportionsIcon,
 } from "lucide-react";
+import { useTheme } from "next-themes";
+import { ResponsiveContainer, Treemap } from "recharts";
 
+import { selectedDropdownItemClass, themeColors } from "@/lib/treemap";
+import type { Index } from "@/lib/types";
+import type { Portfolio } from "@/lib/types/portfolio";
+import { asINR, asPL, getPctChange } from "@/lib/utils";
+
+import { IndexSelector } from "@/components/(dashboard)/explore/index-selector";
+import { IndicesTreemapCell } from "@/components/(dashboard)/explore/nifty-indices/indices-treemap-cell";
+import {
+  buildIndicesTreemapData,
+  type IndicesGroupBy,
+  type IndicesSizeMetric,
+} from "@/components/(dashboard)/explore/nifty-indices/indices-treemap-data";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,17 +32,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { IndexSelector } from "@/components/(dashboard)/explore/index-selector";
-import { IndicesTreemapCell } from "@/components/(dashboard)/explore/nifty-indices/indices-treemap-cell";
-import {
-  buildIndicesTreemapData,
-  type IndicesGroupBy,
-  type IndicesSizeMetric,
-} from "@/components/(dashboard)/explore/nifty-indices/indices-treemap-data";
-import type { Index } from "@/lib/types";
-import type { Portfolio } from "@/lib/types/portfolio";
-import { selectedDropdownItemClass, themeColors } from "@/lib/treemap";
-import { asINR, asPL, getPctChange } from "@/lib/utils";
 
 type IndicesTreeMapProps = {
   indices: Index[];

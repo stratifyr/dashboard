@@ -1,17 +1,19 @@
 import { memo } from "react";
+
 import { Box } from "lucide-react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { GroupContent } from "@/components/group-content";
 import {
   formatPercent,
   getColorShade,
   getDynamicFontSize,
   getGroupHeaderHeight,
   getGroupInnerBounds,
-  themeColors,
   type RechartsTreeNode,
+  themeColors,
 } from "@/lib/treemap";
+
+import { GroupContent } from "@/components/group-content";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 type ThemeColors = typeof themeColors.light;
 

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+
 import { Box, Brain, Gamepad2, Globe, HistoryIcon } from "lucide-react";
 
-import { GuideCard, type GuideStep } from "@/components/(dashboard)/guide-card";
 import { useGuideProgress } from "@/lib/hooks/use-guide-progress";
 import { getBacktestHref } from "@/lib/utils";
+
+import { GuideCard, type GuideStep } from "@/components/(dashboard)/guide-card";
 
 type PlayzoneGuideProps = {
   userId: number;

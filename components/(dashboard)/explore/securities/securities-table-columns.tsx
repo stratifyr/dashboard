@@ -8,12 +8,13 @@ import {
   XIcon,
 } from "lucide-react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
 import type { Metric } from "@/lib/types/metric";
 import type { Security, SecurityHolding } from "@/lib/types/security";
 import { formatCurrency, formatVolume } from "@/lib/utils";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 
 type GetSecuritiesColumnsOptions = {
   metrics: Metric[];

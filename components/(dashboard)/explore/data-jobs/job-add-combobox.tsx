@@ -1,23 +1,24 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import { Plus } from "lucide-react";
+
+import { JobAddForm } from "@/components/(dashboard)/explore/data-jobs/job-add-form";
 import { Button } from "@/components/ui/button";
 import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from "@/components/ui/popover";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
-  Command,
-  CommandInput,
-  CommandList,
-  CommandEmpty,
-  CommandItem,
-  CommandGroup,
-} from "@/components/ui/command";
-import { JobAddForm } from "@/components/(dashboard)/explore/data-jobs/job-add-form";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 type JobAddComboboxProps = {
   jobs: string[];

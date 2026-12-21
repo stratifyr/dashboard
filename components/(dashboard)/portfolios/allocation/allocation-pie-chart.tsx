@@ -1,21 +1,22 @@
 import React from "react";
-import { useTheme } from "next-themes";
 
+import { useTheme } from "next-themes";
 import {
-  Pie,
-  PieChart,
   Cell,
   Label,
+  Pie,
+  PieChart,
   PieSectorShapeProps,
   Sector,
 } from "recharts";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { ChartContainer, ChartStyle } from "@/components/ui/chart";
-import { AllocationLegend } from "@/components/(dashboard)/portfolios/allocation/allocation-legend";
 
 import { useIsMobile } from "@/lib/hooks/use-mobile";
-import { cn, asINR, normalizeIndustryKey } from "@/lib/utils";
+import { asINR, cn, normalizeIndustryKey } from "@/lib/utils";
+
+import { AllocationLegend } from "@/components/(dashboard)/portfolios/allocation/allocation-legend";
 import { Industry as chartConfig } from "@/components/(dashboard)/portfolios/allocation/industry";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { ChartContainer, ChartStyle } from "@/components/ui/chart";
 
 type AllocationPieChartItem = {
   name: string;

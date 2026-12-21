@@ -2,19 +2,20 @@
 
 import { useState } from "react";
 
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { DataTable } from "@/components/data-table";
-import { DataTableToolbar } from "@/components/data-table-toolbar";
-import { FormDialog } from "@/components/form-dialog";
-import { UniverseAddSecurityCombobox } from "@/components/(dashboard)/portfolios/universe/universe-add-security-combobox";
-import { UniverseDeleteSecurityForm } from "@/components/(dashboard)/portfolios/universe/universe-delete-security-form";
-import { getUniverseColumns } from "@/components/(dashboard)/portfolios/universe/universe-table-columns";
 import { useDataTable } from "@/lib/hooks/use-data-table";
 import type { Security } from "@/lib/types/security";
 import type { Strategy } from "@/lib/types/strategy";
 import type { Universe } from "@/lib/types/universe";
 import type { UniverseSecurity } from "@/lib/types/universe-security";
+
+import { UniverseAddSecurityCombobox } from "@/components/(dashboard)/portfolios/universe/universe-add-security-combobox";
+import { UniverseDeleteSecurityForm } from "@/components/(dashboard)/portfolios/universe/universe-delete-security-form";
+import { getUniverseColumns } from "@/components/(dashboard)/portfolios/universe/universe-table-columns";
+import { DataTable } from "@/components/data-table";
+import { DataTableToolbar } from "@/components/data-table-toolbar";
+import { FormDialog } from "@/components/form-dialog";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 
 type UniverseTableProps = {
   universe: Universe;

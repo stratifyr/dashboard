@@ -1,18 +1,19 @@
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { Badge } from "@/components/ui/badge";
-import {
-  CenteredHeader,
-  RelativeScoreFormula,
-  ScaledValueFormula,
-  ValueFormula,
-} from "@/components/(dashboard)/portfolios/strategy/strategy-metric-formulas";
 import {
   INDICATOR_ICONS,
   INTERPRETATIONS,
   METRIC_NAMES,
 } from "@/lib/metric-meta";
 import type { StrategyMetric } from "@/lib/types/strategy";
+
+import {
+  CenteredHeader,
+  RelativeScoreFormula,
+  ScaledValueFormula,
+  ValueFormula,
+} from "@/components/(dashboard)/portfolios/strategy/strategy-metric-formulas";
+import { Badge } from "@/components/ui/badge";
 
 export const strategyMetricsColumns: ColumnDef<StrategyMetric>[] = [
   {

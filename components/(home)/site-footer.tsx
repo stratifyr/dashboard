@@ -1,9 +1,10 @@
-import Link from "next/link";
 import { ArrowUp } from "lucide-react";
+import Link from "next/link";
+
+import { googleAuthUrl } from "@/lib/google-auth";
 
 import { BrandLogo } from "@/components/(home)/brand";
 import { Separator } from "@/components/ui/separator";
-import { googleAuthUrl } from "@/lib/google-auth";
 
 const columns = [
   {

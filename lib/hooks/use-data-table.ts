@@ -1,19 +1,20 @@
 "use client";
 
 import { useState } from "react";
+
 import {
   type ColumnDef,
   type ColumnFiltersState,
   type FilterFn,
-  type SortingState,
-  type VisibilityState,
   getCoreRowModel,
   getFacetedRowModel,
   getFacetedUniqueValues,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
+  type SortingState,
   useReactTable,
+  type VisibilityState,
 } from "@tanstack/react-table";
 
 import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+
 import { Box, Brain, Briefcase, Globe, HistoryIcon } from "lucide-react";
 
-import { GuideCard, type GuideStep } from "@/components/(dashboard)/guide-card";
 import { useGuideProgress } from "@/lib/hooks/use-guide-progress";
 import { getBacktestHref } from "@/lib/utils";
+
+import { GuideCard, type GuideStep } from "@/components/(dashboard)/guide-card";
 
 export default function PortfolioGuide() {
   const [guide, setGuide] = useState<PortfolioGuideInfo | null>(null);

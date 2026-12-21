@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
 import * as React from "react";
-import { Input } from "@/components/ui/input";
+import { useEffect, useState } from "react";
+
 import { asINR } from "@/lib/utils";
+
+import { Input } from "@/components/ui/input";
 
 type CurrencyInputProps = {
   placeholder: string;

@@ -1,29 +1,30 @@
 "use client";
 
-import { format } from "date-fns";
 import { useState } from "react";
-import { Download, MoreVerticalIcon } from "lucide-react";
 
 import { type ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
+import { Download, MoreVerticalIcon } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { useDataTable } from "@/lib/hooks/use-data-table";
+import { createGlobalFilterFn } from "@/lib/table-filter";
+import { Job } from "@/lib/types/jobs";
+
+import { JobAddCombobox } from "@/components/(dashboard)/explore/data-jobs/job-add-combobox";
+import { JobDeleteForm } from "@/components/(dashboard)/explore/data-jobs/job-delete-form";
 import { DataTable } from "@/components/data-table";
 import { FormDialog } from "@/components/form-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { JobAddCombobox } from "@/components/(dashboard)/explore/data-jobs/job-add-combobox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { JobDeleteForm } from "@/components/(dashboard)/explore/data-jobs/job-delete-form";
-import { useDataTable } from "@/lib/hooks/use-data-table";
-import { createGlobalFilterFn } from "@/lib/table-filter";
-import { Job } from "@/lib/types/jobs";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 
 type JobsTableProps = {
   jobs: string[];

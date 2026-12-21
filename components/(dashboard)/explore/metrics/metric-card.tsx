@@ -1,10 +1,11 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { MetricCardHeader } from "@/components/(dashboard)/explore/metrics/metric-card-header";
-import { MetricHistoryChart } from "@/components/(dashboard)/explore/metrics/metric-history-chart";
 import type { Metric, MetricRange } from "@/lib/types/metric";
 import type { MarketData, Security } from "@/lib/types/security";
+
+import { MetricCardHeader } from "@/components/(dashboard)/explore/metrics/metric-card-header";
+import { MetricHistoryChart } from "@/components/(dashboard)/explore/metrics/metric-history-chart";
+import { Card, CardContent } from "@/components/ui/card";
 
 type MetricCardProps = {
   metric: Metric;

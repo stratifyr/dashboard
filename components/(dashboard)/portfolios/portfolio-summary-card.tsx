@@ -1,28 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
-import { Box, Briefcase, Calendar, EllipsisVertical } from "lucide-react";
 
+import { Box, Briefcase, Calendar, EllipsisVertical } from "lucide-react";
+import dynamic from "next/dynamic";
+
+import type { Portfolio } from "@/lib/types/portfolio";
 import { asINR, cn, formatCurrency, getHoldingsTodayPL } from "@/lib/utils";
-import { Label } from "@/components/ui/label";
+
+import { usePortfolioSummary } from "@/components/(dashboard)/portfolios/portfolio-summary-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { usePortfolioSummary } from "@/components/(dashboard)/portfolios/portfolio-summary-provider";
-import type { Portfolio } from "@/lib/types/portfolio";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Label } from "@/components/ui/label";
 
 export type PortfolioSummaryCardProps =
   | {

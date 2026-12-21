@@ -1,20 +1,27 @@
 "use client";
 
-import { z } from "zod";
-import { createPortfolio } from "@/lib/actions/portfolio";
-import { useFormAction } from "@/lib/hooks/use-form-action";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import * as React from "react";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ControllerRenderProps, useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { createPortfolio } from "@/lib/actions/portfolio";
+import { useFormAction } from "@/lib/hooks/use-form-action";
+import { Index } from "@/lib/types";
+import { PortfolioCreate, PortfolioCreateSchema } from "@/lib/types/portfolio";
+
+import { showPortfolioGuide } from "@/components/(dashboard)/portfolios/portfolio-guide";
+import { Button } from "@/components/ui/button";
 import {
   Form,
-  FormField,
   FormControl,
-  FormLabel,
+  FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -23,10 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import * as React from "react";
-import { PortfolioCreate, PortfolioCreateSchema } from "@/lib/types/portfolio";
-import { Index } from "@/lib/types";
-import { showPortfolioGuide } from "@/components/(dashboard)/portfolios/portfolio-guide";
 
 type PortfolioFormProps = {
   indices: Index[];

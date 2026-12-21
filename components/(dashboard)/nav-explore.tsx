@@ -2,12 +2,15 @@
 
 import {
   Box,
-  Sigma,
-  type LucideIcon,
-  DatabaseArrowUp,
-  PanelsTopLeft,
   CalendarX,
+  DatabaseArrowUp,
+  type LucideIcon,
+  PanelsTopLeft,
+  Sigma,
 } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+
+import { User } from "@/lib/types/user";
 
 import {
   SidebarGroup,
@@ -16,8 +19,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { usePathname, useRouter } from "next/navigation";
-import { User } from "@/lib/types/user";
 
 const navItems: {
   name: string;

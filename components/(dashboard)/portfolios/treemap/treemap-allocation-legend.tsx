@@ -1,6 +1,7 @@
-import { Badge } from "@/components/ui/badge";
 import { formatPercent } from "@/lib/treemap";
 import { cn } from "@/lib/utils";
+
+import { Badge } from "@/components/ui/badge";
 
 export type AllocationItem = {
   name: string;

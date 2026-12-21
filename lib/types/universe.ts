@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { UniverseSecurity } from "@/lib/types/universe-security";
 
 export type Universe = {

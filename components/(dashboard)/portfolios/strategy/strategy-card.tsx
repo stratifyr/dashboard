@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+
 import {
   Box,
   Calendar,
@@ -11,27 +12,28 @@ import {
   TrendingUpDown,
 } from "lucide-react";
 
+import { Metric } from "@/lib/types/metric";
+import { Portfolio } from "@/lib/types/portfolio";
+import { Strategy } from "@/lib/types/strategy";
+
+import { PortfolioDeleteForm } from "@/components/(dashboard)/portfolios/portfolio-delete-form";
+import { UpdateStrategyForm } from "@/components/(dashboard)/portfolios/strategy/strategy-update-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { UpdateStrategyForm } from "@/components/(dashboard)/portfolios/strategy/strategy-update-form";
-import { Metric } from "@/lib/types/metric";
-import { Portfolio } from "@/lib/types/portfolio";
-import { Strategy } from "@/lib/types/strategy";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PortfolioDeleteForm } from "@/components/(dashboard)/portfolios/portfolio-delete-form";
+import { Label } from "@/components/ui/label";
 
 const INDICATORS = [
   { indicator: "Trend", icon: TrendingUp },

@@ -1,9 +1,9 @@
 import {
-  GROUP_HEADER_FONT_SIZE,
-  GROUP_HEADER_FONT_SIZE_COMPACT,
   formatPercent,
   getGroupHeaderHeight,
   getGroupInnerBounds,
+  GROUP_HEADER_FONT_SIZE,
+  GROUP_HEADER_FONT_SIZE_COMPACT,
 } from "@/lib/treemap";
 
 type GroupContentProps = {

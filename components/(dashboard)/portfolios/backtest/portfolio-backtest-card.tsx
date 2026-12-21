@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
+
 import { EllipsisVertical } from "lucide-react";
 
-import { asPL, cn } from "@/lib/utils";
-import { Portfolio } from "@/lib/types/portfolio";
 import { BackTest } from "@/lib/types/backtest";
+import { Portfolio } from "@/lib/types/portfolio";
+import { asPL, cn } from "@/lib/utils";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { PortfolioDeleteForm } from "@/components/(dashboard)/portfolios/portfolio-delete-form";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PortfolioDeleteForm } from "@/components/(dashboard)/portfolios/portfolio-delete-form";
+import { Label } from "@/components/ui/label";
 
 type PortfolioBackTestCardProps = {
   portfolio: Portfolio;

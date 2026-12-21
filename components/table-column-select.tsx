@@ -1,8 +1,8 @@
-import type { Table } from "@tanstack/react-table";
 import { IconChevronDown, IconLayoutColumns } from "@tabler/icons-react";
+import type { Table } from "@tanstack/react-table";
 
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,

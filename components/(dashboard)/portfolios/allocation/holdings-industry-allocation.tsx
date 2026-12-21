@@ -2,10 +2,10 @@
 
 import React from "react";
 
-import { AllocationPieChart } from "@/components/(dashboard)/portfolios/allocation/allocation-pie-chart";
-
-import { groupByIndustry } from "@/lib/utils";
 import { PortfolioHolding } from "@/lib/types/portfolio";
+import { groupByIndustry } from "@/lib/utils";
+
+import { AllocationPieChart } from "@/components/(dashboard)/portfolios/allocation/allocation-pie-chart";
 
 type HoldingsIndustryAllocationProps = {
   className?: string;

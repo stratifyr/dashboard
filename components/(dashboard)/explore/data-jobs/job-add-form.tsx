@@ -2,10 +2,10 @@ import { useCallback } from "react";
 
 import { createJob } from "@/lib/actions/job";
 import { useFormAction } from "@/lib/hooks/use-form-action";
+import { FormState } from "@/lib/types/form-state";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { FormState } from "@/lib/types/form-state";
 
 type JobAddFormProps = {
   job: string;

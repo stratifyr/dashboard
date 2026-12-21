@@ -1,5 +1,5 @@
-import type { ChartConfig } from "@/components/ui/chart";
 import { BENCHMARK_COLOR_MAP } from "@/components/(dashboard)/portfolios/backtest/backtest-chart-utils";
+import type { ChartConfig } from "@/components/ui/chart";
 
 type BackTestChartLegendProps = {
   chartConfig: ChartConfig;
