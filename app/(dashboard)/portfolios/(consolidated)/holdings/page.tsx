@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
-import { HoldingsConsolidatedTable } from "@/components/dashboard/holdings-consolidated-table";
+import { HoldingsConsolidatedTable } from "@/components/(dashboard)/portfolios/holdings/holdings-consolidated-table";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

@@ -2,9 +2,9 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { getPortfolioByID } from "@/lib/api/portfolio";
-import PortfolioSummaryProvider from "@/components/dashboard/portfolio-summary-provider";
-import PortfolioSummaryCard from "@/components/dashboard/portfolio-summary-card";
-import { PortfolioSummaryCardSkeleton } from "@/components/dashboard/portfolio-summary-card.skeleton";
+import PortfolioSummaryProvider from "@/components/(dashboard)/portfolios/portfolio-summary-provider";
+import PortfolioSummaryCard from "@/components/(dashboard)/portfolios/portfolio-summary-card";
+import { PortfolioSummaryCardSkeleton } from "@/components/(dashboard)/portfolios/portfolio-summary-card.skeleton";
 
 type PortfolioSummaryLayoutProps = Readonly<{
   children: React.ReactNode;

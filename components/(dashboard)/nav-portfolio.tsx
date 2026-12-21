@@ -1,0 +1,184 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Box,
+  Brain,
+  Globe,
+  HistoryIcon,
+  type LucideIcon,
+  PanelsLeftBottom,
+  PieChartIcon,
+} from "lucide-react";
+
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import { Portfolio } from "@/lib/types/portfolio";
+import {
+  subscribeToSidebarHighlight,
+  type SidebarHighlightTarget,
+} from "@/lib/sidebar-highlight";
+
+export const navItems: {
+  name: string;
+  icon: LucideIcon;
+  consolidatedPath?: string;
+  path?: string;
+  needsHoldings?: boolean;
+}[] = [
+  {
+    name: "Overview",
+    icon: PanelsLeftBottom,
+    consolidatedPath: "/portfolios/treemap",
+    path: "/portfolios/[id]/treemap",
+    needsHoldings: true,
+  },
+  {
+    name: "Allocation",
+    icon: PieChartIcon,
+    consolidatedPath: "/portfolios/allocation",
+    path: "/portfolios/[id]/allocation",
+    needsHoldings: true,
+  },
+  {
+    name: "Holdings",
+    icon: Box,
+    consolidatedPath: "/portfolios/holdings",
+    path: "/portfolios/[id]/holdings",
+  },
+  {
+    name: "Universe",
+    icon: Globe,
+    path: "/portfolios/[id]/universe",
+  },
+  {
+    name: "Strategy",
+    icon: Brain,
+    path: "/portfolios/[id]/strategy",
+  },
+  {
+    name: "Backtest",
+    icon: HistoryIcon,
+    path: "/portfolios/[id]/backtest",
+  },
+];
+
+const highlightTargetByItemName: Partial<
+  Record<string, SidebarHighlightTarget>
+> = {
+  Holdings: "holdings",
+  Universe: "universe",
+  Strategy: "strategy",
+  Backtest: "backtest",
+};
+
+type NavPortfolioProps = {
+  portfolios: Portfolio[];
+  activePortfolio: Portfolio | null;
+};
+
+export function NavPortfolio({
+  portfolios,
+  activePortfolio,
+}: NavPortfolioProps) {
+  const pathname = usePathname();
+  const [highlightedTarget, setHighlightedTarget] =
+    useState<SidebarHighlightTarget | null>(null);
+
+  useEffect(() => {
+    return subscribeToSidebarHighlight(setHighlightedTarget);
+  }, []);
+
+  const portfolioId = activePortfolio?.id;
+  const hasHoldings = activePortfolio
+    ? (activePortfolio.holdings?.length ?? 0) > 0
+    : portfolios.some((portfolio) => (portfolio.holdings?.length ?? 0) > 0);
+  const hasInvested = portfolios.some((portfolio) => portfolio.invested > 0);
+  const hasPortfolios = portfolios.length > 0;
+
+  const getTarget = (item: (typeof navItems)[number]) => {
+    if (portfolioId) {
+      return item.path?.replace("[id]", portfolioId.toString()) ?? null;
+    }
+
+    return item.consolidatedPath ?? null;
+  };
+
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>Portfolio</SidebarGroupLabel>
+
+      <SidebarMenu>
+        {navItems.map((item) => {
+          const target = getTarget(item);
+          const isActive = pathname === target;
+          const isHighlighted =
+            highlightedTarget !== null &&
+            highlightTargetByItemName[item.name] === highlightedTarget;
+          const highlightClassName = isHighlighted
+            ? "bg-primary/10 text-primary ring-2 ring-primary/50"
+            : undefined;
+          const highlightArrow = isHighlighted ? (
+            <SidebarMenuBadge className="text-primary">
+              <ArrowLeft
+                className="size-3.5 animate-pulse"
+                aria-hidden="true"
+              />
+            </SidebarMenuBadge>
+          ) : null;
+
+          const disabled =
+            !target ||
+            (item.needsHoldings && !hasHoldings) ||
+            (item.name === "Overview" && !hasInvested) ||
+            (item.name === "Holdings" && !hasPortfolios);
+
+          if (disabled) {
+            return (
+              <SidebarMenuItem key={item.name}>
+                <SidebarMenuButton
+                  disabled
+                  isActive={isActive}
+                  tooltip={`Portfolio ${item.name}`}
+                  className={highlightClassName}
+                >
+                  <item.icon />
+                  <span className="truncate">{item.name}</span>
+                </SidebarMenuButton>
+                {highlightArrow}
+              </SidebarMenuItem>
+            );
+          }
+
+          const href = target!;
+
+          return (
+            <SidebarMenuItem key={item.name}>
+              <SidebarMenuButton
+                asChild
+                isActive={isActive}
+                tooltip={`Portfolio ${item.name}`}
+                className={highlightClassName}
+              >
+                <Link href={href}>
+                  <item.icon />
+                  <span className="truncate">{item.name}</span>
+                </Link>
+              </SidebarMenuButton>
+              {highlightArrow}
+            </SidebarMenuItem>
+          );
+        })}
+      </SidebarMenu>
+    </SidebarGroup>
+  );
+}

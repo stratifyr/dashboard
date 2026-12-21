@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getMetrics } from "@/lib/api/metric";
 import { getHistoricalData, getSecurities } from "@/lib/api/security";
 import { getIndices } from "@/lib/api";
-import { MetricsExplorer } from "@/components/dashboard/metrics-explorer";
+import { MetricsExplorer } from "@/components/(dashboard)/explore/metrics/metrics-explorer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

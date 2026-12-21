@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { UniverseTable } from "@/components/dashboard/universe-table";
-import UniverseCard from "@/components/dashboard/universe-card";
+import { UniverseTable } from "@/components/(dashboard)/portfolios/universe/universe-table";
+import UniverseCard from "@/components/(dashboard)/portfolios/universe/universe-card";
 import { getSecurities } from "@/lib/api/security";
 import { getMetrics } from "@/lib/api/metric";
 import { getStrategyByPortfolioID } from "@/lib/api/strategy";

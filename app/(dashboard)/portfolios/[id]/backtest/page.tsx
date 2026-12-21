@@ -6,7 +6,7 @@ import { getPortfolioByID } from "@/lib/api/portfolio";
 import { postBackTest } from "@/lib/api/backtest";
 import { BackTestCreate } from "@/lib/types/backtest";
 
-import BackTestView from "@/components/dashboard/backtest-view";
+import BackTestView from "@/components/(dashboard)/portfolios/backtest/backtest-view";
 import type { Metadata } from "next";
 
 type PageProps = {

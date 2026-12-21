@@ -17,12 +17,6 @@ import {
 import { Card } from "@/components/ui/card";
 import { DateRangeDisplay } from "@/components/ui/date-range";
 
-type DatePickerWithRangeProps = {
-  startDate: string;
-  endDate: string;
-  onDateChange: (startDate: string, endDate: string) => void;
-};
-
 const MIN_RANGE_DAYS = 30;
 
 const RANGE_PRESETS = [
@@ -33,6 +27,12 @@ const RANGE_PRESETS = [
   { label: "6M", months: 6 },
   { label: "3M", months: 3 },
 ];
+
+type DatePickerWithRangeProps = {
+  startDate: string;
+  endDate: string;
+  onDateChange: (startDate: string, endDate: string) => void;
+};
 
 export function DatePickerWithRange({
   startDate,

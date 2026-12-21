@@ -2,9 +2,9 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
-import PortfolioSummaryProvider from "@/components/dashboard/portfolio-summary-provider";
-import PortfolioSummaryCard from "@/components/dashboard/portfolio-summary-card";
-import { PortfolioSummaryCardSkeleton } from "@/components/dashboard/portfolio-summary-card.skeleton";
+import PortfolioSummaryProvider from "@/components/(dashboard)/portfolios/portfolio-summary-provider";
+import PortfolioSummaryCard from "@/components/(dashboard)/portfolios/portfolio-summary-card";
+import { PortfolioSummaryCardSkeleton } from "@/components/(dashboard)/portfolios/portfolio-summary-card.skeleton";
 
 export default function ConsolidatedPortfolioLayout({
   children,

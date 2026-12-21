@@ -9,15 +9,15 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/dashboard/app-sidebar";
+import { AppSidebar } from "@/components/(dashboard)/app-sidebar";
 import { Separator } from "@/components/ui/separator";
-import PathLabel from "@/components/dashboard/path-label";
-import PlayzoneCountDown from "@/components/dashboard/play-countdown";
-import PlayzoneGuide from "@/components/dashboard/playzone-guide";
-import PortfolioGuide from "@/components/dashboard/portfolio-guide";
-import { ModeToggle } from "@/components/dashboard/mode-toggle";
+import PathLabel from "@/components/(dashboard)/path-label";
+import PlayzoneCountDown from "@/components/(dashboard)/play-countdown";
+import PlayzoneGuide from "@/components/(dashboard)/playzone-guide";
+import PortfolioGuide from "@/components/(dashboard)/portfolios/portfolio-guide";
+import { ModeToggle } from "@/components/mode-toggle";
 import { getIndices } from "@/lib/api";
-import IndexLabel from "@/components/dashboard/index-label";
+import IndexLabel from "@/components/(dashboard)/index-label";
 
 export const metadata: Metadata = {
   title: "Dashboard",

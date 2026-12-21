@@ -1,6 +1,6 @@
 import { Empty, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { AuthProviderForm } from "@/components/dashboard/auth-provider-form";
+import { AuthProviderForm } from "@/components/(auth)/auth-provider-form";
 import type { Metadata } from "next";
 
 type PageProps = {

@@ -25,6 +25,12 @@ All backend calls go through `lib/api/utils/serverFetch.ts`. Its contract: attac
 
 Layouts use explicit `<Suspense>` boundaries with a matching route skeleton for their own async data. Pages use route-level `loading.tsx` files with a matching skeleton instead of wrapping page content in `<Suspense>`—do not use keyed page Suspense. Every page must have a skeleton that mirrors its real layout and spacing; colocate paired skeletons as `<component>.skeleton.tsx` exporting `<Component>Skeleton` and reuse shared skeleton primitives (for example `DataTableSkeleton`) where appropriate. Whenever a component's styling, layout, spacing, or responsive classes change, check and update the corresponding skeleton in the same change.
 
+### Component organization
+
+Feature components live in the `components/` folder that mirrors the route that owns them (`components/(dashboard)/portfolios/*`, `components/(dashboard)/explore/*`, `components/(auth)/*`, `components/(home)/*`). The authenticated shell components live at the root of `components/(dashboard)/` matching `app/(dashboard)/layout.tsx`. Mirror route groups, brackets, and page sections with matching folders (`components/(dashboard)/portfolios/holdings/*`, `components/(dashboard)/explore/metrics/*`). Keep components shared across features at the `components/` root (for example `data-table`, `data-table-toolbar`, `form-dialog`, `group-content`) and shadcn primitives in `components/ui/*`.
+
+Use kebab-case file names (`holdings-table.tsx`, `holdings-table.skeleton.tsx`). In component files, declare `ComponentNameProps` immediately before the exported component and keep helper functions, constants, and subcomponents below it.
+
 ### Layouts and shared UI/state
 
 Route-level layouts own the page shell, padding, safe-area insets, header cards, and gaps. Group routes under a shared layout when they share the same header and structure instead of repeating wrapper markup in each page; keep single-use headers in their page.

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { SiteFooter } from "@/components/home/site-footer";
-import { SiteHeader } from "@/components/home/site-header";
+import { SiteFooter } from "@/components/(home)/site-footer";
+import { SiteHeader } from "@/components/(home)/site-header";
 
 export default function MarketingLayout({
   children,

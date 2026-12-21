@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 
 import { getPortfolios } from "@/lib/api/portfolio";
 import { getHoldingsTodayPL } from "@/lib/utils";
-import PortfolioConsolidatedTreemap from "@/components/dashboard/portfolio-consolidated-treemap";
-import type { PortfolioAllocation } from "@/components/dashboard/holdings-treemap";
+import PortfolioConsolidatedTreemap from "@/components/(dashboard)/portfolios/treemap/portfolio-consolidated-treemap";
+import type { PortfolioAllocation } from "@/components/(dashboard)/portfolios/treemap/holdings-treemap";
 import type { Portfolio } from "@/lib/types/portfolio";
 import type { Metadata } from "next";
 

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { FeaturesSection } from "@/components/home/features";
-import { HeroSection } from "@/components/home/hero";
-import { HowItWorksSection } from "@/components/home/how-it-works";
-import { PrinciplesSection } from "@/components/home/principles";
+import { FeaturesSection } from "@/components/(home)/features";
+import { HeroSection } from "@/components/(home)/hero";
+import { HowItWorksSection } from "@/components/(home)/how-it-works";
+import { PrinciplesSection } from "@/components/(home)/principles";
 
 export const metadata: Metadata = {
   title: "Stratifyr",

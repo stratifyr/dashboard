@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { getPortfolioByID } from "@/lib/api/portfolio";
 import { getUniverseByPortfolioID } from "@/lib/api/universe";
-import { HoldingsTable } from "@/components/dashboard/holdings-table";
+import { HoldingsTable } from "@/components/(dashboard)/portfolios/holdings/holdings-table";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

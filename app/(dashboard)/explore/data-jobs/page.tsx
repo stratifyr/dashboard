@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getUser } from "@/lib/api/me";
 import { getJobs } from "@/lib/api/jobs";
 
-import { JobsTable } from "@/components/dashboard/jobs-table";
+import { JobsTable } from "@/components/(dashboard)/explore/data-jobs/jobs-table";
 import { getJobTypes } from "@/lib/api/job-types";
 import type { Metadata } from "next";
 

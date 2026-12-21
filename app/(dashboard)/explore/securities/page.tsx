@@ -4,7 +4,7 @@ import { getSecurities } from "@/lib/api/security";
 import { getMetrics } from "@/lib/api/metric";
 import { getPortfolios } from "@/lib/api/portfolio";
 import { getUser } from "@/lib/api/me";
-import { SecuritiesTable } from "@/components/dashboard/securities-table";
+import { SecuritiesTable } from "@/components/(dashboard)/explore/securities/securities-table";
 import { getIndices } from "@/lib/api";
 import type { Metadata } from "next";
 
