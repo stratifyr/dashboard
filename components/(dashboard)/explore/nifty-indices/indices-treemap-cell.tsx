@@ -162,11 +162,7 @@ export const IndicesTreemapCell = memo(function IndicesTreemapCell({
               height={iconSize}
               pointerEvents="none"
             >
-              <Box
-                className="text-white/80"
-                size={iconSize}
-                strokeWidth={2}
-              />
+              <Box className="text-white/80" size={iconSize} strokeWidth={2} />
             </foreignObject>
           );
         })()}

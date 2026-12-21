@@ -45,9 +45,7 @@ export function MetricHistoryChartLegend({
                 )}
                 style={{ backgroundColor: chartConfig[key]?.color }}
               />
-              <span className="truncate">
-                {chartConfig[key]?.label ?? key}
-              </span>
+              <span className="truncate">{chartConfig[key]?.label ?? key}</span>
             </button>
           );
         })}

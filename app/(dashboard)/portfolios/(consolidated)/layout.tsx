@@ -13,10 +13,12 @@ export default function ConsolidatedPortfolioLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <PortfolioSummaryProvider>
-      <Suspense fallback={<PortfolioSummaryCardSkeleton />}>
-        <ConsolidatedSummaryHeader />
-      </Suspense>
-      {children}
+      <div className="flex h-[calc(100dvh-3rem-max(0.75rem,env(safe-area-inset-bottom)))] min-h-0 flex-col gap-2 md:h-[calc(100dvh-3rem-0.5rem)]">
+        <Suspense fallback={<PortfolioSummaryCardSkeleton />}>
+          <ConsolidatedSummaryHeader />
+        </Suspense>
+        {children}
+      </div>
     </PortfolioSummaryProvider>
   );
 }

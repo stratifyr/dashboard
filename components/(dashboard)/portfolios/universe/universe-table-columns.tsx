@@ -158,9 +158,7 @@ export function getUniverseColumns({
                         row.original.zRank <= strategy.noOfHoldings
                           ? "bg-profit/10 text-profit"
                           : row.original.zRank <=
-                              Math.floor(
-                                universe.universeSecurities.length / 5,
-                              )
+                              Math.floor(universe.universeSecurities.length / 5)
                             ? "bg-yellow-50 text-yellow-700"
                             : "bg-loss/10 text-loss"
                       }`}

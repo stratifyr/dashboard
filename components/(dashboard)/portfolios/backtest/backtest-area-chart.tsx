@@ -277,7 +277,9 @@ export function BackTestAreaChart({
               />
             )}
 
-            <ChartTooltip content={<BackTestChartTooltip benchmark={benchmark} />} />
+            <ChartTooltip
+              content={<BackTestChartTooltip benchmark={benchmark} />}
+            />
 
             <Area
               dataKey="portfolio"

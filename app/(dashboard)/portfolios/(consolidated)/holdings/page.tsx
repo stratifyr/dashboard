@@ -23,10 +23,5 @@ export default async function Page() {
 
   const aggregatedSecurities = portfolios.flatMap((p) => p.holdings ?? []);
 
-  return (
-    <HoldingsConsolidatedTable
-      portfolios={portfolios}
-      securities={aggregatedSecurities}
-    />
-  );
+  return <HoldingsConsolidatedTable securities={aggregatedSecurities} />;
 }

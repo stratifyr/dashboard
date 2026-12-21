@@ -42,9 +42,8 @@ export function getHoldingsColumns({
   return [
     {
       accessorKey: "Rank",
-      header: () => (
-        <span className="justify-center items-center px-2">Rank</span>
-      ),
+      meta: { className: "text-center" },
+      header: () => <span>Rank</span>,
       cell: ({ row }) => {
         return (
           <div className="flex flex-col items-center gap-2">
@@ -93,7 +92,7 @@ export function getHoldingsColumns({
           </Avatar>
 
           <div className="flex flex-col gap-2 sm:pl-2">
-            <div className="flex flex-col sm:flex-row gap-1 sm:gap-1 items-start">
+            <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-1 items-start">
               {/* Row with zRank and Symbol */}
               <div className="flex flex-row gap-2 items-center text-left">
                 <RankBadge
@@ -105,7 +104,7 @@ export function getHoldingsColumns({
               </div>
 
               {/* Row with Quantity and Average Price */}
-              <div className="flex flex-row gap-1 items-center text-left">
+              <div className="flex flex-row gap-1.5 sm:gap-1 items-center text-left">
                 <Badge variant="ghost" className="text-left">
                   <Box />
                   {row.original.quantity}
@@ -136,7 +135,6 @@ export function getHoldingsColumns({
     },
     {
       accessorKey: "industry",
-      meta: { className: "hidden md:table-cell" },
       header: ({ column }) => {
         const uniqueIndustries = Array.from(
           new Set(column.getFacetedUniqueValues().keys()),
@@ -189,51 +187,9 @@ export function getHoldingsColumns({
       enableSorting: false,
     },
     {
-      accessorKey: "investment",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-1"
-          >
-            Invested
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50" />
-          </Button>
-        );
-      },
-      cell: ({ row }) => {
-        const investedINR = row.original.invested * row.original.forexRate;
-        const totalInvestment = portfolio.invested + portfolio.cashBalance;
-
-        const formattedValue = formatAmount(
-          row.original,
-          row.original.invested,
-        );
-
-        const percent = (investedINR / totalInvestment) * 100;
-        const formattedPercent =
-          totalInvestment > 0 ? `${percent.toFixed(2)}%` : "N/A";
-
-        return (
-          <div className="flex flex-col gap-2 pl-3">
-            <Label>{formattedValue}</Label>
-            <Badge variant="ghost">{formattedPercent}</Badge>
-          </div>
-        );
-      },
-      sortingFn: (rowA, rowB) => {
-        const valueA = rowA.original.invested * rowA.original.forexRate;
-        const valueB = rowB.original.invested * rowB.original.forexRate;
-        return valueA - valueB;
-      },
-      enableSorting: true,
-      enableHiding: false,
-    },
-    {
       accessorKey: "value",
-      header: () => <span className="pl-15">Value</span>,
+      meta: { className: "text-right" },
+      header: () => <span>Value</span>,
       cell: ({ row }) => {
         const percent = row.original.currentAllocation;
 
@@ -250,7 +206,7 @@ export function getHoldingsColumns({
           percent > 0 ? `${percent.toFixed(2)}%` : "0.00%";
 
         return (
-          <div className="flex flex-col gap-1 max-w-[150px]">
+          <div className="ml-auto flex w-full max-w-[150px] flex-col gap-1">
             <div className="flex flex-row items-center justify-end gap-1">
               <span>{formattedValue}</span>
               <span>({formattedPercent})</span>
@@ -274,7 +230,8 @@ export function getHoldingsColumns({
     },
     {
       accessorKey: "P&L",
-      header: () => <span className="pl-15">P&L</span>,
+      meta: { className: "text-right" },
+      header: () => <span>P&L</span>,
       cell: ({ row }) => {
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
@@ -301,7 +258,7 @@ export function getHoldingsColumns({
             : "0.00%";
 
         return (
-          <div className="flex flex-col gap-1 max-w-[150px]">
+          <div className="ml-auto flex w-full max-w-[150px] flex-col gap-1">
             <div className="flex flex-row items-center justify-end gap-1">
               <span
                 className={
@@ -366,18 +323,22 @@ export function getHoldingsColumns({
     },
     {
       accessorKey: "LTP",
-      meta: { className: "hidden md:table-cell" },
+      meta: { className: "hidden md:table-cell text-right" },
       header: ({ column }) => {
         return (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-2"
-          >
-            LTP
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50" />
-          </Button>
+          <div className="flex justify-end">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+              className="flex items-center gap-2"
+            >
+              LTP
+              <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50" />
+            </Button>
+          </div>
         );
       },
       cell: ({ row }) => {
@@ -394,7 +355,7 @@ export function getHoldingsColumns({
             : "N/A";
 
         return (
-          <div className="flex flex-col gap-2">
+          <div className="ml-auto flex w-full max-w-[150px] flex-col items-end gap-2">
             <Label className={percentChange >= 0 ? "text-profit" : "text-loss"}>
               {formattedPrice}
             </Label>
@@ -425,6 +386,7 @@ export function getHoldingsColumns({
     },
     {
       id: "actions",
+      meta: { className: "text-right" },
       cell: ({ row }) => {
         const canAddUnits =
           Number(row.original.ltp) <= Number(portfolio.cashBalance);
@@ -441,7 +403,7 @@ export function getHoldingsColumns({
           Math.floor((portfolio.strategy?.noOfHoldings ?? 0) * 2);
 
         return (
-          <div>
+          <div className="flex justify-end">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -479,9 +441,7 @@ export function getHoldingsColumns({
                     </DropdownMenuItem>
                     {hasReplaceSuggestion && (
                       <DropdownMenuItem
-                        onSelect={() =>
-                          onDialogAction("replace", row.original)
-                        }
+                        onSelect={() => onDialogAction("replace", row.original)}
                         className={cn(mustReplace && "animate-pulse bg-muted")}
                       >
                         Replace

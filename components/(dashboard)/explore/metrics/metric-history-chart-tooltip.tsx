@@ -7,7 +7,7 @@ import {
   metricValueFormat,
   PRICE_KEY,
 } from "@/components/(dashboard)/explore/metrics/metric-history-chart-utils";
-import { type ChartConfig,ChartTooltipContent } from "@/components/ui/chart";
+import { type ChartConfig, ChartTooltipContent } from "@/components/ui/chart";
 
 type MetricHistoryChartTooltipProps = {
   active?: boolean;

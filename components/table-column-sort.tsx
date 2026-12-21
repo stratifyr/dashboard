@@ -21,7 +21,7 @@ export function TableColumnSort({ table }: TableColumnSortProps) {
       <PopoverTrigger asChild>
         <Button variant="outline">
           <ArrowUpDown />
-          <span className="hidden lg:inline">Sort</span>
+          <span className="hidden md:inline">Sort</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent

@@ -64,7 +64,6 @@ export function HoldingsSellUnitsForm({
     mode: "onChange",
   });
 
-
   return (
     <Form {...form}>
       <SecurityBlock

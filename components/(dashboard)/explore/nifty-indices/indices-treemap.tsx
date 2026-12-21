@@ -51,8 +51,7 @@ export default function IndicesTreeMap({
     () => indices.find((index) => index.name === "NIFTY 50") ?? indices[0],
   );
 
-  const [sizeMetric, setSizeMetric] =
-    useState<IndicesSizeMetric>("marketCap");
+  const [sizeMetric, setSizeMetric] = useState<IndicesSizeMetric>("marketCap");
 
   const [groupBy, setGroupBy] = useState<IndicesGroupBy>("industry");
 
@@ -140,9 +139,7 @@ export default function IndicesTreeMap({
             <DropdownMenuContent align="start">
               <DropdownMenuRadioGroup
                 value={groupBy}
-                onValueChange={(value) =>
-                  setGroupBy(value as IndicesGroupBy)
-                }
+                onValueChange={(value) => setGroupBy(value as IndicesGroupBy)}
               >
                 <DropdownMenuRadioItem
                   value="industry"

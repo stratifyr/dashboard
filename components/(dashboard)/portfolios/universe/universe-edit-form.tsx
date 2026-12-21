@@ -48,7 +48,6 @@ export function UniverseEditForm({
     mode: "onChange",
   });
 
-
   return (
     <Form {...form}>
       <form action={formAction} className="space-y-4">
