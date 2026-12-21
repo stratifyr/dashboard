@@ -31,9 +31,11 @@ Feature components live in the `components/` folder that mirrors the route that 
 
 Use kebab-case file names (`holdings-table.tsx`, `holdings-table.skeleton.tsx`). In component files, declare `ComponentNameProps` immediately before the exported component and keep helper functions, constants, and subcomponents below it.
 
-### Import order
+### Formatting and import order
 
-Imports are grouped and sorted by `eslint-plugin-simple-import-sort` in this order: side-effect imports, React/Node built-ins, external packages, `@/lib/*`, `@/components/*`, and relative imports. Run `npm run lint:fix` (or `make format`, which also runs Prettier) to sort imports automatically.
+Run `make format` before committing: it runs `next lint --fix` (ESLint fixes, including import sorting) followed by Prettier (`npx prettier --write .`). Use `npm run lint:fix` for ESLint fixes alone.
+
+Imports are grouped and sorted by `eslint-plugin-simple-import-sort` in this order: side-effect imports, React/Node built-ins, external packages, `@/lib/*`, `@/components/*`, and relative imports.
 
 ### Layouts and shared UI/state
 
