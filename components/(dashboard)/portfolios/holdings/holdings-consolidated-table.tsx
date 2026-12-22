@@ -56,7 +56,6 @@ export function HoldingsConsolidatedTable({
     initialSorting: [{ id: "symbol", desc: false }],
     visibilityKey: `holdings-${breakpoint}`,
     hiddenColumns: COLUMN_VISIBILITY_DEFAULTS[breakpoint],
-    persistVisibility: false,
   });
 
   return (
@@ -76,7 +75,13 @@ export function HoldingsConsolidatedTable({
             <DataTableToolbar
               table={table}
               className="ml-auto"
-              columnSelectMode={breakpoint === "base" ? "single" : "none"}
+              columnSelectMode={
+                breakpoint === "base" ||
+                breakpoint === "sm" ||
+                breakpoint === "md"
+                  ? "single"
+                  : "none"
+              }
               columnIds={SINGLE_METRIC_COLUMN_IDS}
             >
               {hasUSDHoldings && (
@@ -124,6 +129,8 @@ const SINGLE_METRIC_COLUMN_IDS = ["value", "P&L"];
 
 const COLUMN_VISIBILITY_DEFAULTS: Record<Breakpoint, VisibilityState> = {
   base: { industry: false, value: false, LTP: false },
+  sm: { industry: false, value: false, LTP: false },
+  md: { industry: false, value: false, LTP: false },
   lg: { industry: false, LTP: false },
   xl: { LTP: false },
 };

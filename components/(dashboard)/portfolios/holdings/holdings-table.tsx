@@ -67,7 +67,6 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
     initialSorting: [{ id: "Rank", desc: false }],
     visibilityKey: `holdings-${breakpoint}`,
     hiddenColumns: COLUMN_VISIBILITY_DEFAULTS[breakpoint],
-    persistVisibility: false,
   });
 
   return (
@@ -92,7 +91,13 @@ export function HoldingsTable({ portfolio, universe }: HoldingsTableProps) {
             <DataTableToolbar
               table={table}
               className="ml-auto"
-              columnSelectMode={breakpoint === "base" ? "single" : "none"}
+              columnSelectMode={
+                breakpoint === "base" ||
+                breakpoint === "sm" ||
+                breakpoint === "md"
+                  ? "single"
+                  : "none"
+              }
               columnIds={SINGLE_METRIC_COLUMN_IDS}
             >
               {hasUSDHoldings && (
@@ -140,6 +145,8 @@ const SINGLE_METRIC_COLUMN_IDS = ["value", "P&L"];
 
 const COLUMN_VISIBILITY_DEFAULTS: Record<Breakpoint, VisibilityState> = {
   base: { Rank: false, industry: false, value: false, LTP: false },
+  sm: { Rank: false, industry: false, value: false, LTP: false },
+  md: { Rank: false, industry: false, value: false, LTP: false },
   lg: { Rank: false, industry: false, LTP: false },
   xl: { Rank: false, LTP: false },
 };

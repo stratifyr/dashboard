@@ -12,6 +12,7 @@ type DataTableToolbarProps = {
   className?: string;
   columnSelectMode?: "multiple" | "single" | "none";
   columnIds?: string[];
+  columnSelectMax?: number;
 };
 
 export function DataTableToolbar({
@@ -20,6 +21,7 @@ export function DataTableToolbar({
   className,
   columnSelectMode = "multiple",
   columnIds,
+  columnSelectMax,
 }: DataTableToolbarProps) {
   return (
     <div className={cn("flex flex-row gap-1", className)}>
@@ -30,6 +32,7 @@ export function DataTableToolbar({
           table={table}
           mode={columnSelectMode}
           columnIds={columnIds}
+          maxSelected={columnSelectMax}
         />
       )}
     </div>

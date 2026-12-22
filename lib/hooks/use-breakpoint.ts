@@ -2,9 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 
-export type Breakpoint = "base" | "lg" | "xl";
+export type Breakpoint = "base" | "sm" | "md" | "lg" | "xl";
 
 const BREAKPOINT_QUERIES = {
+  sm: "(min-width: 640px)",
+  md: "(min-width: 768px)",
   lg: "(min-width: 1024px)",
   xl: "(min-width: 1280px)",
 } as const;
@@ -18,19 +20,28 @@ function getBreakpoint(): Breakpoint {
     return "lg";
   }
 
+  if (window.matchMedia(BREAKPOINT_QUERIES.md).matches) {
+    return "md";
+  }
+
+  if (window.matchMedia(BREAKPOINT_QUERIES.sm).matches) {
+    return "sm";
+  }
+
   return "base";
 }
 
 function subscribe(onStoreChange: () => void) {
-  const lgQuery = window.matchMedia(BREAKPOINT_QUERIES.lg);
-  const xlQuery = window.matchMedia(BREAKPOINT_QUERIES.xl);
+  const queries = Object.values(BREAKPOINT_QUERIES).map((query) =>
+    window.matchMedia(query),
+  );
 
-  lgQuery.addEventListener("change", onStoreChange);
-  xlQuery.addEventListener("change", onStoreChange);
+  queries.forEach((query) => query.addEventListener("change", onStoreChange));
 
   return () => {
-    lgQuery.removeEventListener("change", onStoreChange);
-    xlQuery.removeEventListener("change", onStoreChange);
+    queries.forEach((query) =>
+      query.removeEventListener("change", onStoreChange),
+    );
   };
 }
 

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 
+import type { VisibilityState } from "@tanstack/react-table";
+
+import { type Breakpoint, useBreakpoint } from "@/lib/hooks/use-breakpoint";
 import { useDataTable } from "@/lib/hooks/use-data-table";
 import type { Security } from "@/lib/types/security";
 import type { Strategy } from "@/lib/types/strategy";
@@ -15,6 +18,7 @@ import { DataTable } from "@/components/data-table";
 import { DataTableToolbar } from "@/components/data-table-toolbar";
 import { FormDialog } from "@/components/form-dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 
 type UniverseTableProps = {
@@ -28,10 +32,15 @@ export function UniverseTable({
   strategy,
   securities,
 }: UniverseTableProps) {
+  const breakpoint = useBreakpoint();
   const [deleteSecurityDialogOpen, setDeleteSecurityDialogOpen] =
     useState(false);
   const [selectedSecurity, setSelectedSecurity] =
     useState<UniverseSecurity | null>(null);
+
+  const metricColumnIds = strategy.strategyMetrics.map((metric) => metric.name);
+  const selectableColumnIds = ["industry", "LTP", ...metricColumnIds];
+  const maxSelectedColumns = MAX_SELECTED_COLUMNS[breakpoint];
 
   const columns = getUniverseColumns({
     universe,
@@ -48,22 +57,36 @@ export function UniverseTable({
     columns,
     getRowId: (row) => row.id.toString(),
     initialSorting: [{ id: "Rank", desc: false }],
-    visibilityKey: `portfolios/${universe.portfolioId}/universe`,
-    hiddenColumns: { Rank: false, industry: false },
+    visibilityKey: `portfolios/${universe.portfolioId}/universe-${breakpoint}`,
+    hiddenColumns: getColumnVisibilityDefaults(breakpoint, metricColumnIds),
   });
 
   return (
     <>
-      <Tabs defaultValue="outline" className="w-full h-full flex-col">
-        <div className="flex flex-col h-auto md:h-[calc(100dvh-125px)]">
-          <div className="flex justify-between pb-2 gap-1">
+      <Tabs
+        defaultValue="outline"
+        className="flex min-h-0 w-full flex-1 flex-col"
+      >
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex flex-wrap items-center gap-1 pb-2">
+            <Label htmlFor="universe-search" className="sr-only">
+              Search universe
+            </Label>
             <Input
+              id="universe-search"
+              type="search"
               placeholder="Search"
               value={(table.getState().globalFilter as string) ?? ""}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="max-w-[300px]"
+              className="min-w-32 flex-1 sm:max-w-[300px]"
             />
-            <DataTableToolbar table={table}>
+            <DataTableToolbar
+              table={table}
+              className="ml-auto"
+              columnSelectMode="multiple"
+              columnIds={selectableColumnIds}
+              columnSelectMax={maxSelectedColumns}
+            >
               <UniverseAddSecurityCombobox
                 universe={universe}
                 allSecurities={securities}
@@ -72,7 +95,7 @@ export function UniverseTable({
           </div>
           <TabsContent
             value="outline"
-            className="relative flex flex-col gap-4 overflow-auto"
+            className="flex min-h-0 flex-1 flex-col gap-4"
           >
             <DataTable
               data={universe.universeSecurities}
@@ -88,7 +111,7 @@ export function UniverseTable({
         onOpenChange={setDeleteSecurityDialogOpen}
         title="Remove from universe"
         hiddenTitle
-        className="sm:max-w-[425px]"
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[425px]"
       >
         {selectedSecurity && (
           <UniverseDeleteSecurityForm
@@ -101,4 +124,27 @@ export function UniverseTable({
       </FormDialog>
     </>
   );
+}
+
+const MAX_SELECTED_COLUMNS: Record<Breakpoint, number> = {
+  base: 1,
+  sm: 1,
+  md: 2,
+  lg: 4,
+  xl: 5,
+};
+
+function getColumnVisibilityDefaults(
+  breakpoint: Breakpoint,
+  metricColumnIds: string[],
+): VisibilityState {
+  const maxSelected = MAX_SELECTED_COLUMNS[breakpoint];
+  const selectableColumns = ["LTP", ...metricColumnIds, "industry"];
+
+  return {
+    Rank: false,
+    ...Object.fromEntries(
+      selectableColumns.map((id, index) => [id, index < maxSelected]),
+    ),
+  };
 }

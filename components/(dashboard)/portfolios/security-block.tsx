@@ -1,6 +1,6 @@
 import { Box, XIcon } from "lucide-react";
 
-import { formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 
 import { RankBadge } from "@/components/(dashboard)/portfolios/rank-badge";
 import { Badge } from "@/components/ui/badge";
@@ -34,13 +34,12 @@ export function SecurityBlock({
 }: SecurityBlockProps & { variant?: "default" | "compact" }) {
   return (
     <div
-      className={
-        variant === "compact"
-          ? "flex flex-row justify-between items-center w-full"
-          : "flex flex-row justify-between items-center pr-7"
-      }
+      className={cn(
+        "flex min-w-0 flex-row items-center justify-between gap-2",
+        variant === "compact" ? "w-full" : "pr-7",
+      )}
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-row gap-2 items-center">
           {noOfHoldings && universeSize && zRank && (
             <RankBadge
@@ -66,11 +65,11 @@ export function SecurityBlock({
           </div>
         </div>
         <span
-          className={
-            variant === "compact"
-              ? "text-muted-foreground text-xs"
-              : "text-muted-foreground hidden sm:block"
-          }
+          className={cn(
+            "truncate text-muted-foreground",
+            variant === "compact" ? "text-xs" : "hidden sm:block",
+          )}
+          title={name}
         >
           {name}
         </span>
@@ -102,7 +101,7 @@ function LTPBlock({
       : "N/A";
 
   return (
-    <div className="flex flex-col gap-2 pt-1 text-right">
+    <div className="flex shrink-0 flex-col gap-2 pt-1 text-right">
       <Label className={percentChange >= 0 ? "text-profit" : "text-loss"}>
         {formattedPrice}
       </Label>
