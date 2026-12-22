@@ -22,10 +22,14 @@ export default function HoldingsIndustryAllocation({
     (a, b) => b.allocation - a.allocation,
   );
   const topN = sortedIndustries.slice(0, 5);
-  const bottomN = sortedIndustries.slice(-5);
+  const remainingCount = sortedIndustries.length - topN.length;
+  const bottomN =
+    remainingCount > 0
+      ? sortedIndustries.slice(-Math.min(5, remainingCount))
+      : [];
 
   const [activeIndustry, setActiveIndustry] = React.useState(
-    industries[0]?.name || "",
+    sortedIndustries[0]?.name || "",
   );
 
   return (

@@ -3,29 +3,32 @@ import React from "react";
 type AllocationLegendProps = {
   item: { name: string; allocation: number };
   total: number;
-  onHover: () => void;
+  onSelect: () => void;
   color?: string;
 };
 
 export const AllocationLegend: React.FC<AllocationLegendProps> = ({
   item,
   total,
-  onHover,
+  onSelect,
   color,
 }) => (
-  <div
-    className="flex items-center justify-between px-1 rounded-md transition hover:bg-muted"
-    onMouseEnter={onHover}
+  <button
+    type="button"
+    className="flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-1 py-0.5 text-left transition hover:bg-muted focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+    onMouseEnter={onSelect}
+    onFocus={onSelect}
+    onClick={onSelect}
   >
-    <div className="flex items-center gap-2">
+    <span className="flex min-w-0 flex-1 items-center gap-2">
       <span
-        className="h-2.5 w-2.5 rounded-sm"
+        className="h-2.5 w-2.5 shrink-0 rounded-sm"
         style={{ backgroundColor: color }}
       />
-      <span className="max-w-[75px] md:max-w-[150px] truncate">
-        {item.name}
-      </span>
-    </div>
-    <span>{((item.allocation / total) * 100).toFixed(2)}%</span>
-  </div>
+      <span className="truncate">{item.name}</span>
+    </span>
+    <span className="shrink-0 tabular-nums">
+      {((item.allocation / total) * 100).toFixed(2)}%
+    </span>
+  </button>
 );

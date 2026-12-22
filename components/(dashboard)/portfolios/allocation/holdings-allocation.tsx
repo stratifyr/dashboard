@@ -38,7 +38,11 @@ export default function HoldingsAllocation({
     (a, b) => b.allocation - a.allocation,
   );
   const topN = sortedSecurities.slice(0, 5);
-  const bottomN = sortedSecurities.slice(-5);
+  const remainingCount = sortedSecurities.length - topN.length;
+  const bottomN =
+    remainingCount > 0
+      ? sortedSecurities.slice(-Math.min(5, remainingCount))
+      : [];
 
   const [activeSecurity, setActiveSecurity] = React.useState(
     topN[0]?.name || "",
