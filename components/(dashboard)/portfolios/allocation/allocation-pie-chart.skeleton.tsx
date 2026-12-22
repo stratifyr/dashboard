@@ -1,19 +1,32 @@
+import { cn } from "@/lib/utils";
+
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function AllocationPieChartSkeleton() {
+type AllocationPieChartSkeletonProps = {
+  className?: string;
+};
+
+export function AllocationPieChartSkeleton({
+  className,
+}: AllocationPieChartSkeletonProps) {
   const legendWidths = [
-    "w-24 md:w-36",
-    "w-20 md:w-32",
-    "w-28 md:w-40",
-    "w-24 md:w-36",
-    "w-16 md:w-24",
+    "w-24 lg:w-32 xl:w-36",
+    "w-20 lg:w-28 xl:w-32",
+    "w-28 lg:w-36 xl:w-40",
+    "w-24 lg:w-32 xl:w-36",
+    "w-16 lg:w-24 xl:w-28",
   ];
 
   return (
-    <div className="flex h-full w-full flex-col gap-0 rounded-none border-0 py-6 shadow-none md:w-1/2">
-      <div className="flex flex-1 justify-center px-6 pb-0">
-        <div className="relative mx-auto flex aspect-square w-full max-h-[60vh] items-center justify-center">
-          <div className="relative size-[80%]">
+    <div
+      className={cn(
+        "flex h-full w-full min-h-0 flex-col gap-0 rounded-none border-0 py-4 shadow-none sm:py-6",
+        className,
+      )}
+    >
+      <div className="flex min-h-0 flex-1 flex-col px-3 pb-0 sm:px-6">
+        <div className="relative flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]">
+          <div className="relative aspect-square size-[min(80cqw,80cqh)]">
             <Skeleton className="size-full rounded-full" />
             <div className="absolute inset-[30%] flex flex-col items-center justify-center gap-1 rounded-full bg-background p-2">
               <Skeleton className="h-4 w-3/5 max-w-20 rounded-sm" />
@@ -23,10 +36,10 @@ export function AllocationPieChartSkeleton() {
           </div>
         </div>
       </div>
-      <div className="px-6">
-        <div className="grid w-full grid-cols-2 gap-1 text-xs md:gap-8 md:text-sm">
+      <div className="px-3 sm:px-6">
+        <div className="grid w-full grid-cols-2 gap-x-2 gap-y-1 text-xs sm:gap-x-4 sm:text-sm xl:gap-x-8">
           {Array.from({ length: 2 }).map((_, column) => (
-            <div key={column} className="space-y-2">
+            <div key={column} className="space-y-1 sm:space-y-1.5">
               {Array.from({ length: 5 }).map((_, row) => (
                 <div
                   key={row}
@@ -38,7 +51,7 @@ export function AllocationPieChartSkeleton() {
                       className={`h-3.5 max-w-full rounded-sm ${legendWidths[row]}`}
                     />
                   </div>
-                  <Skeleton className="h-3.5 w-10 shrink-0 rounded-sm md:w-12" />
+                  <Skeleton className="h-3.5 w-10 shrink-0 rounded-sm sm:w-12" />
                 </div>
               ))}
             </div>
