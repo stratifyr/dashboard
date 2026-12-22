@@ -12,12 +12,11 @@ import {
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
+  type OnChangeFn,
   type SortingState,
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-
-import { useColumnVisibility } from "@/lib/hooks/use-column-visibility";
 
 type UseDataTableOptions<TData> = {
   data: TData[];
@@ -26,7 +25,6 @@ type UseDataTableOptions<TData> = {
   initialSorting?: SortingState;
   visibilityKey: string;
   hiddenColumns?: VisibilityState;
-  persistVisibility?: boolean;
   pageSize?: number;
   globalFilterFn?: FilterFn<TData>;
   enableRowSelection?: boolean;
@@ -39,7 +37,6 @@ export function useDataTable<TData>({
   initialSorting = [],
   visibilityKey,
   hiddenColumns = {},
-  persistVisibility = true,
   pageSize = 1000,
   globalFilterFn,
   enableRowSelection = true,
@@ -51,18 +48,41 @@ export function useDataTable<TData>({
     pageIndex: 0,
     pageSize,
   });
-  const [columnVisibility, setColumnVisibility] = useColumnVisibility(
-    visibilityKey,
-    hiddenColumns,
-    persistVisibility,
-  );
+  const [visibilityState, setVisibilityState] = useState(() => ({
+    key: visibilityKey,
+    visibility: hiddenColumns,
+  }));
+
+  let currentVisibility = visibilityState;
+
+  // Re-initialize when the visibility key changes (e.g. responsive breakpoints).
+  if (visibilityState.key !== visibilityKey) {
+    currentVisibility = {
+      key: visibilityKey,
+      visibility: hiddenColumns,
+    };
+    setVisibilityState(currentVisibility);
+  }
+
+  const setColumnVisibility: OnChangeFn<VisibilityState> = (updater) => {
+    setVisibilityState((prev) => {
+      const base =
+        prev.key === visibilityKey
+          ? prev.visibility
+          : currentVisibility.visibility;
+      return {
+        key: visibilityKey,
+        visibility: typeof updater === "function" ? updater(base) : updater,
+      };
+    });
+  };
 
   return useReactTable({
     data,
     columns,
     state: {
       sorting,
-      columnVisibility,
+      columnVisibility: currentVisibility.visibility,
       rowSelection,
       columnFilters,
       pagination,

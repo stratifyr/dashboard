@@ -11,6 +11,8 @@ import {
   Table as ReactTable,
 } from "@tanstack/react-table";
 
+import { cn } from "@/lib/utils";
+
 import { TablePagination } from "@/components/table-pagination";
 import {
   Table,
@@ -56,7 +58,13 @@ export function DataTable<TData extends BaseEntity>({
                   <TableHead
                     key={header.id}
                     colSpan={header.colSpan}
-                    className={`text-left px-4 py-2 ${(header.column.columnDef.meta as { className?: string } | undefined)?.className ?? ""}`}
+                    className={cn(
+                      "text-left px-4 py-2",
+                      (
+                        header.column.columnDef.meta as
+                          { className?: string } | undefined
+                      )?.className,
+                    )}
                   >
                     {header.isPlaceholder
                       ? null
@@ -86,7 +94,13 @@ export function DataTable<TData extends BaseEntity>({
                     {row.getVisibleCells().map((cell) => (
                       <TableCell
                         key={cell.id}
-                        className={`px-4 py-2 text-left ${(cell.column.columnDef.meta as { className?: string } | undefined)?.className ?? ""}`}
+                        className={cn(
+                          "px-4 py-2 text-left",
+                          (
+                            cell.column.columnDef.meta as
+                              { className?: string } | undefined
+                          )?.className,
+                        )}
                       >
                         {flexRender(
                           cell.column.columnDef.cell,

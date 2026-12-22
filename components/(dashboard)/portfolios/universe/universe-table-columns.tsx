@@ -46,12 +46,12 @@ export function getUniverseColumns({
   ): ColumnDef<UniverseSecurity>[] =>
     metrics.map((metric) => ({
       accessorKey: metric.name,
-      meta: { className: "hidden md:table-cell" },
+      meta: { className: "text-center" },
       header: () => {
         const [name, subscript] = metric.name.split("_");
 
         return (
-          <div className="flex justify-left gap-2 pl-3">
+          <div className="mx-auto flex w-full max-w-[150px] items-center justify-center gap-2">
             <span>
               {name}
               <sub>{subscript}</sub>
@@ -74,7 +74,11 @@ export function getUniverseColumns({
       },
       cell: ({ row }) => {
         if (!row.original.metrics) {
-          return <Label className="text-muted-foreground">-</Label>;
+          return (
+            <Label className="mx-auto flex w-full max-w-[150px] justify-center text-muted-foreground">
+              -
+            </Label>
+          );
         }
 
         const metricData = row.original.metrics.find(
@@ -82,7 +86,11 @@ export function getUniverseColumns({
         );
 
         if (!metricData) {
-          return <Label className="text-muted-foreground">-</Label>;
+          return (
+            <Label className="mx-auto flex w-full max-w-[150px] justify-center text-muted-foreground">
+              -
+            </Label>
+          );
         }
 
         const { value, zNormalizedValue } = metricData;
@@ -117,7 +125,7 @@ export function getUniverseColumns({
         const formattedZNormalizedValue = zNormalizedValue.toFixed(2);
 
         return (
-          <div className="flex flex-col gap-2 pl-4">
+          <div className="mx-auto flex w-full max-w-[150px] flex-col items-center gap-2">
             <Label className={colorClass}>{formattedValue}</Label>
             <Badge variant="ghost" className={colorClass}>
               {formattedWeight} x {formattedZNormalizedValue}
@@ -144,9 +152,8 @@ export function getUniverseColumns({
   return [
     {
       accessorKey: "Rank",
-      header: () => (
-        <span className="justify-center items-center px-2">Rank</span>
-      ),
+      meta: { className: "text-center" },
+      header: () => <span>Rank</span>,
       cell: ({ row }) => {
         return (
           <div className="flex flex-col items-center gap-2">
@@ -181,7 +188,7 @@ export function getUniverseColumns({
     },
     {
       accessorKey: "symbol",
-      header: () => <span className="pl-15">Name</span>,
+      header: () => <span className="pl-0 sm:pl-14">Name</span>,
       cell: ({ row }) => {
         const portfolioSecurity = universe.universeSecurities.find(
           (s) => s.securityId === row.original.securityId && s.quantity != null,
@@ -192,7 +199,7 @@ export function getUniverseColumns({
         }
 
         return (
-          <div className="flex flex-row items-center">
+          <div className="flex min-w-0 flex-row items-center">
             <Avatar className="hidden sm:block sm:ml-3 sm:mr-1">
               <AvatarImage
                 src={`/securities/${row.original.symbol}.svg`}
@@ -202,8 +209,8 @@ export function getUniverseColumns({
                 {row.original.name.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <div className="flex flex-col gap-2 sm:pl-2">
-              <div className="flex flex-row gap-1 items-start">
+            <div className="flex min-w-0 flex-col gap-2 sm:pl-2">
+              <div className="flex flex-row flex-wrap gap-1 items-center">
                 {/* Row with zRank and Symbol */}
                 <div className="flex flex-row gap-2 items-center text-left">
                   <RankBadge
@@ -217,6 +224,7 @@ export function getUniverseColumns({
                 {!portfolioSecurity && (
                   <Button
                     variant="ghost"
+                    aria-label={`Remove ${row.original.symbol} from universe`}
                     onClick={() => onRemoveSecurity(row.original)}
                     className="w-5 h-5 text-muted-foreground"
                   >
@@ -226,19 +234,30 @@ export function getUniverseColumns({
 
                 {portfolioSecurity && (
                   <div className="flex flex-row gap-1 items-center text-left">
-                    <Badge variant="ghost" className="text-left">
-                      <Box />
-                      {portfolioSecurity.quantity}
-                      <XIcon />
-                      {formatCurrency(
+                    <Badge
+                      variant="ghost"
+                      className="text-left"
+                      title={`Holding: ${portfolioSecurity.quantity} x ${formatCurrency(
                         Number(portfolioSecurity.averagePrice),
                         portfolioSecurity.currency,
-                      )}
+                      )}`}
+                    >
+                      <Box />
+                      <span className="hidden sm:inline">
+                        {portfolioSecurity.quantity}
+                      </span>
+                      <XIcon className="hidden sm:block" />
+                      <span className="hidden sm:inline">
+                        {formatCurrency(
+                          Number(portfolioSecurity.averagePrice),
+                          portfolioSecurity.currency,
+                        )}
+                      </span>
                     </Badge>
                   </div>
                 )}
               </div>
-              <Label className="text-muted-foreground max-w-[250px] truncate block">
+              <Label className="text-muted-foreground max-w-[180px] truncate block sm:max-w-[250px]">
                 {row.original.name}
               </Label>
             </div>
@@ -250,52 +269,56 @@ export function getUniverseColumns({
     },
     {
       accessorKey: "industry",
-      meta: { className: "hidden md:table-cell" },
+      meta: { className: "text-center" },
       header: ({ column }) => {
         const uniqueIndustries = Array.from(
           new Set(column.getFacetedUniqueValues().keys()),
         ).sort();
 
         return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm">
-                Industry
-                <IconChevronDown className="ml-2 h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-70">
-              <DropdownMenuCheckboxItem
-                key="all"
-                checked={!column.getFilterValue()}
-                onCheckedChange={() => column.setFilterValue(undefined)}
-              >
-                All
-              </DropdownMenuCheckboxItem>
-              {uniqueIndustries.map((industry) => (
+          <div className="mx-auto flex w-full max-w-[200px] justify-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm">
+                  Industry
+                  <IconChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-70">
                 <DropdownMenuCheckboxItem
-                  key={industry}
-                  checked={column.getFilterValue() === industry}
-                  onCheckedChange={(checked) =>
-                    column.setFilterValue(checked ? industry : undefined)
-                  }
+                  key="all"
+                  checked={!column.getFilterValue()}
+                  onCheckedChange={() => column.setFilterValue(undefined)}
                 >
-                  <Badge
-                    variant="outline"
-                    className="text-muted-foreground px-1.5"
-                  >
-                    {industry}
-                  </Badge>
+                  All
                 </DropdownMenuCheckboxItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {uniqueIndustries.map((industry) => (
+                  <DropdownMenuCheckboxItem
+                    key={industry}
+                    checked={column.getFilterValue() === industry}
+                    onCheckedChange={(checked) =>
+                      column.setFilterValue(checked ? industry : undefined)
+                    }
+                  >
+                    <Badge
+                      variant="outline"
+                      className="text-muted-foreground px-1.5"
+                    >
+                      {industry}
+                    </Badge>
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         );
       },
       cell: ({ row }) => (
-        <Badge variant="outline" className="text-muted-foreground px-1.5">
-          {row.original.industry}
-        </Badge>
+        <div className="mx-auto flex w-full max-w-[200px] justify-left">
+          <Badge variant="outline" className="text-muted-foreground px-1.5">
+            {row.original.industry}
+          </Badge>
+        </div>
       ),
       filterFn: (row, columnId, filterValue) => {
         return row.getValue(columnId) === filterValue;
@@ -304,7 +327,12 @@ export function getUniverseColumns({
     },
     {
       accessorKey: "LTP",
-      header: "LTP",
+      meta: { className: "text-center" },
+      header: () => (
+        <div className="mx-auto flex w-full max-w-[150px] justify-center">
+          LTP
+        </div>
+      ),
       cell: ({ row }) => {
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
@@ -318,7 +346,7 @@ export function getUniverseColumns({
             : "N/A";
 
         return (
-          <div className="flex flex-col gap-2">
+          <div className="mx-auto flex w-full max-w-[150px] flex-col items-center gap-2">
             <Label
               className={
                 percentChange
@@ -359,7 +387,7 @@ export function getUniverseColumns({
         return percentChangeA - percentChangeB;
       },
       enableSorting: true,
-      enableHiding: false,
+      enableHiding: true,
     },
     ...metricColumns(strategy.strategyMetrics),
   ];

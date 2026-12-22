@@ -16,12 +16,14 @@ type TableColumnSelectProps = {
   table: Table<any>;
   mode?: "multiple" | "single";
   columnIds?: string[];
+  maxSelected?: number;
 };
 
 export function TableColumnSelect({
   table,
   mode = "multiple",
   columnIds,
+  maxSelected,
 }: TableColumnSelectProps) {
   const columns = table
     .getAllColumns()
@@ -33,6 +35,11 @@ export function TableColumnSelect({
     );
 
   const visibleColumnId = columns.find((column) => column.getIsVisible())?.id;
+  const selectedCount = columns.filter((column) =>
+    column.getIsVisible(),
+  ).length;
+  const limitReached =
+    maxSelected !== undefined && selectedCount >= maxSelected;
 
   return (
     <DropdownMenu>
@@ -65,9 +72,20 @@ export function TableColumnSelect({
             ))}
           </DropdownMenuRadioGroup>
         ) : (
-          columns.map((column) => (
-            <ColumnCheckboxItem key={column.id} column={column} />
-          ))
+          <>
+            {maxSelected !== undefined && (
+              <div className="px-2 pb-1 pt-0.5 text-xs text-muted-foreground">
+                {selectedCount}/{maxSelected} selected
+              </div>
+            )}
+            {columns.map((column) => (
+              <ColumnCheckboxItem
+                key={column.id}
+                column={column}
+                disabled={limitReached && !column.getIsVisible()}
+              />
+            ))}
+          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -87,14 +105,26 @@ function ColumnRadioItem({ columnId }: { columnId: string }) {
   );
 }
 
-function ColumnCheckboxItem({ column }: { column: Column<any> }) {
+function ColumnCheckboxItem({
+  column,
+  disabled,
+}: {
+  column: Column<any>;
+  disabled?: boolean;
+}) {
   const [name, subscript] = column.id.split("_");
 
   return (
     <DropdownMenuCheckboxItem
       className="capitalize py-0.5"
       checked={column.getIsVisible()}
-      onCheckedChange={(value) => column.toggleVisibility(!!value)}
+      disabled={disabled}
+      onCheckedChange={(value) => {
+        if (value && disabled) {
+          return;
+        }
+        column.toggleVisibility(!!value);
+      }}
     >
       <Badge className="text-muted-foreground capitalize" variant="ghost">
         {name}

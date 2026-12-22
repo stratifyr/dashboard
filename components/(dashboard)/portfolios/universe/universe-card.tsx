@@ -50,23 +50,23 @@ export default function UniverseCard({
 
   return (
     <>
-      <div className="relative">
+      <div className="relative shrink-0">
         <Card className="rounded-none border-0 border-b px-2 pt-0 pb-2 shadow-none">
-          <CardContent className="p-0 flex flex-col lg:flex-row items-start gap-3">
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-row items-center gap-2">
-                <h2 className="text-base md:text-lg font-semibold truncate">
+          <CardContent className="p-0 flex min-w-0 flex-col items-start gap-3 xl:flex-row xl:items-center">
+            <div className="flex w-full min-w-0 flex-col gap-2 xl:w-auto">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 pr-8">
+                <h2 className="min-w-0 max-w-full truncate text-base font-semibold md:text-lg">
                   {universe.name}
                 </h2>
                 <Badge
                   variant="outline"
-                  className="text-xs flex items-center gap-1"
+                  className="shrink-0 text-xs flex items-center gap-1"
                 >
                   <Box size={12} /> {universe.universeSecurities.length} Stocks
                 </Badge>
               </div>
-              <div className="text-xs text-muted-foreground flex flex-row gap-5">
-                <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
+              <div className="text-xs text-muted-foreground flex min-w-0 max-w-full flex-row gap-5">
+                <Label className="block max-w-full truncate">
                   {portfolio.name} | {strategy.name}
                 </Label>
               </div>
@@ -76,6 +76,7 @@ export default function UniverseCard({
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
+                  aria-label="Universe actions"
                   className="p-0 w-6 h-6 flex items-center justify-center text-xs absolute top-2 right-2"
                 >
                   <EllipsisVertical size={14} />
@@ -109,7 +110,7 @@ export default function UniverseCard({
         open={editUniverseNameDialogOpen}
         onOpenChange={setEditUniverseNameDialogOpen}
       >
-        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Universe</DialogTitle>
           </DialogHeader>
@@ -138,7 +139,7 @@ export default function UniverseCard({
         open={deletePortfolioDialogOpen}
         onOpenChange={setDeletePortfolioDialogOpen}
       >
-        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Are you sure?</DialogTitle>
           </DialogHeader>
@@ -169,7 +170,7 @@ function IndustryWeights({ universe }: { universe: Universe }) {
     .sort((a, b) => b.count - a.count);
 
   return (
-    <div className="flex max-h-[52px] max-w-[750px] flex-wrap content-start items-center justify-end gap-1 overflow-hidden lg:ml-auto pr-10">
+    <div className="hidden max-h-[52px] w-full flex-wrap content-start items-center gap-1 overflow-hidden xl:ml-auto xl:flex xl:w-auto xl:max-w-[750px] xl:justify-end xl:pr-10">
       {weights.map(({ industry, count }) => (
         <Badge
           key={industry}

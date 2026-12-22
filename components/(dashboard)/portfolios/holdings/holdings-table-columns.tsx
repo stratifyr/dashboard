@@ -44,6 +44,7 @@ export function getHoldingsColumns({
       accessorKey: "Rank",
       meta: { className: "text-center" },
       header: () => <span>Rank</span>,
+
       cell: ({ row }) => {
         return (
           <div className="flex flex-col items-center gap-2">
@@ -78,7 +79,7 @@ export function getHoldingsColumns({
     },
     {
       accessorKey: "symbol",
-      header: () => <span className="pl-15">Name</span>,
+      header: () => <span className="pl-0 sm:pl-16">Name</span>,
       cell: ({ row }) => (
         <div className="flex flex-row items-center">
           <Avatar className="hidden sm:block mx-3">
@@ -135,51 +136,56 @@ export function getHoldingsColumns({
     },
     {
       accessorKey: "industry",
+      meta: { className: "text-center" },
       header: ({ column }) => {
         const uniqueIndustries = Array.from(
           new Set(column.getFacetedUniqueValues().keys()),
         ).sort();
 
         return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm">
-                Industry
-                <IconChevronDown className="ml-2 h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-70">
-              <DropdownMenuCheckboxItem
-                key="all"
-                checked={!column.getFilterValue()}
-                onCheckedChange={() => column.setFilterValue(undefined)}
-              >
-                All
-              </DropdownMenuCheckboxItem>
-              {uniqueIndustries.map((industry) => (
+          <div className="mx-auto flex w-full max-w-[150px] justify-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm">
+                  Industry
+                  <IconChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-70">
                 <DropdownMenuCheckboxItem
-                  key={industry}
-                  checked={column.getFilterValue() === industry}
-                  onCheckedChange={(checked) =>
-                    column.setFilterValue(checked ? industry : undefined)
-                  }
+                  key="all"
+                  checked={!column.getFilterValue()}
+                  onCheckedChange={() => column.setFilterValue(undefined)}
                 >
-                  <Badge
-                    variant="outline"
-                    className="text-muted-foreground px-1.5"
-                  >
-                    {industry}
-                  </Badge>
+                  All
                 </DropdownMenuCheckboxItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {uniqueIndustries.map((industry) => (
+                  <DropdownMenuCheckboxItem
+                    key={industry}
+                    checked={column.getFilterValue() === industry}
+                    onCheckedChange={(checked) =>
+                      column.setFilterValue(checked ? industry : undefined)
+                    }
+                  >
+                    <Badge
+                      variant="outline"
+                      className="text-muted-foreground px-1.5"
+                    >
+                      {industry}
+                    </Badge>
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         );
       },
       cell: ({ row }) => (
-        <Badge variant="outline" className="text-muted-foreground px-1.5">
-          {row.original.industry}
-        </Badge>
+        <div className="mx-auto flex w-full max-w-[150px] justify-center">
+          <Badge variant="outline" className="text-muted-foreground px-1.5">
+            {row.original.industry}
+          </Badge>
+        </div>
       ),
       filterFn: (row, columnId, filterValue) => {
         return row.getValue(columnId) === filterValue;
@@ -188,8 +194,12 @@ export function getHoldingsColumns({
     },
     {
       accessorKey: "value",
-      meta: { className: "text-right" },
-      header: () => <span>Value</span>,
+      meta: { className: "text-center" },
+      header: () => (
+        <div className="mx-auto flex w-full max-w-[150px] justify-center">
+          Value
+        </div>
+      ),
       cell: ({ row }) => {
         const percent = row.original.currentAllocation;
 
@@ -206,13 +216,13 @@ export function getHoldingsColumns({
           percent > 0 ? `${percent.toFixed(2)}%` : "0.00%";
 
         return (
-          <div className="ml-auto flex w-full max-w-[150px] flex-col gap-1">
-            <div className="flex flex-row items-center justify-end gap-1">
+          <div className="mx-auto flex w-full max-w-[150px] flex-col gap-1">
+            <div className="flex flex-row items-center justify-center gap-1">
               <span>{formattedValue}</span>
               <span>({formattedPercent})</span>
             </div>
 
-            <div className="flex flex-row items-center justify-end text-xs gap-1">
+            <div className="flex flex-row items-center justify-center text-xs gap-1">
               <div className="flex items-center gap-1">
                 <span className="text-muted-foreground">Invested </span>
                 <span>{formattedInvested}</span>
@@ -230,8 +240,12 @@ export function getHoldingsColumns({
     },
     {
       accessorKey: "P&L",
-      meta: { className: "text-right" },
-      header: () => <span>P&L</span>,
+      meta: { className: "text-center" },
+      header: () => (
+        <div className="mx-auto flex w-full max-w-[150px] justify-center">
+          P&amp;L
+        </div>
+      ),
       cell: ({ row }) => {
         const ltp = row.original.ltp;
         const prevClose = row.original.previousClose;
@@ -258,8 +272,8 @@ export function getHoldingsColumns({
             : "0.00%";
 
         return (
-          <div className="ml-auto flex w-full max-w-[150px] flex-col gap-1">
-            <div className="flex flex-row items-center justify-end gap-1">
+          <div className="mx-auto flex w-full max-w-[150px] flex-col gap-1">
+            <div className="flex flex-row items-center justify-center gap-1">
               <span
                 className={
                   plPercent
@@ -284,7 +298,7 @@ export function getHoldingsColumns({
               </span>
             </div>
 
-            <div className="flex flex-row items-center justify-end text-xs gap-1">
+            <div className="flex flex-row items-center justify-center text-xs gap-1">
               <div className="flex items-center gap-1">
                 <span className="text-muted-foreground">LTP</span>
                 <span
@@ -323,20 +337,20 @@ export function getHoldingsColumns({
     },
     {
       accessorKey: "LTP",
-      meta: { className: "hidden md:table-cell text-right" },
+      meta: { className: "hidden md:table-cell text-center" },
       header: ({ column }) => {
         return (
-          <div className="flex justify-end">
+          <div className="mx-auto flex w-full max-w-[150px] justify-center">
             <Button
               variant="ghost"
               size="sm"
               onClick={() =>
                 column.toggleSorting(column.getIsSorted() === "asc")
               }
-              className="flex items-center gap-2"
+              className="flex items-center gap-1.5"
             >
-              LTP
               <ArrowUpDown className="h-4 w-4 text-muted-foreground opacity-50" />
+              LTP
             </Button>
           </div>
         );
@@ -355,7 +369,7 @@ export function getHoldingsColumns({
             : "N/A";
 
         return (
-          <div className="ml-auto flex w-full max-w-[150px] flex-col items-end gap-2">
+          <div className="mx-auto flex w-full max-w-[150px] flex-col items-center gap-2">
             <Label className={percentChange >= 0 ? "text-profit" : "text-loss"}>
               {formattedPrice}
             </Label>

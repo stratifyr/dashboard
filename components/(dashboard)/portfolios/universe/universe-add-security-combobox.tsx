@@ -51,9 +51,10 @@ export function UniverseAddSecurityCombobox({
             disabled={securities.length === 0}
             variant="outline"
             role="combobox"
+            aria-label="Add security"
             aria-expanded={popoverOpen}
           >
-            <Plus /> Add
+            <Plus /> <span className="hidden sm:inline">Add</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="p-0">
@@ -91,9 +92,9 @@ export function UniverseAddSecurityCombobox({
         open={addHoldingDialogOpen}
         onOpenChange={setAddHoldingDialogOpen}
       >
-        <DialogContent className="sm:rounded-lg">
+        <DialogContent className="sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <VisuallyHidden>
-            <DialogTitle>Add Holding</DialogTitle>
+            <DialogTitle>Add Security</DialogTitle>
           </VisuallyHidden>
           <UniverseAddSecurityForm
             universe={universe}
