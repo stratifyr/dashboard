@@ -22,20 +22,21 @@ export function StrategyMetricsTable({ strategy }: StrategyMetricsTableProps) {
   });
 
   return (
-    <Tabs defaultValue="outline" className="h-full w-full">
-      <div className="flex h-auto flex-col md:h-[calc(100dvh-237px)]">
-        <TabsContent
-          value="outline"
-          className="flex h-full min-h-0 flex-col gap-4"
-        >
-          <DataTable
-            data={strategy.strategyMetrics}
-            table={table}
-            columns={strategyMetricsColumns}
-            skipPagination
-          />
-        </TabsContent>
-      </div>
+    <Tabs
+      defaultValue="outline"
+      className="flex min-h-0 w-full flex-1 flex-col"
+    >
+      <TabsContent
+        value="outline"
+        className="flex min-h-0 flex-1 flex-col gap-4"
+      >
+        <DataTable
+          data={strategy.strategyMetrics}
+          table={table}
+          columns={strategyMetricsColumns}
+          skipPagination
+        />
+      </TabsContent>
     </Tabs>
   );
 }

@@ -160,7 +160,7 @@ export function UpdateStrategyForm({
               </FormItem>
             )}
           />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               control={form.control}
               name="noOfHoldings"
@@ -236,9 +236,9 @@ export function UpdateStrategyForm({
                           key={metric.metricId}
                           className="flex-col justify-items-center"
                         >
-                          <div className="flex flex-row gap-2 items-center">
+                          <div className="flex flex-row items-center gap-2">
                             <Input
-                              className="max-w-[5rem]"
+                              className="max-w-[5rem] shrink-0"
                               min={1}
                               inputMode="decimal"
                               max={100}
@@ -278,15 +278,15 @@ export function UpdateStrategyForm({
                                 }
                               }}
                             />
-                            <div className="flex flex-row gap-2 w-[120px] justify-between">
+                            <div className="flex min-w-0 flex-1 flex-row items-center justify-between gap-2 sm:w-[120px] sm:flex-none">
                               <span> % </span>
-                              <span>
+                              <span className="min-w-0 truncate">
                                 {name}
                                 <sub>{sub}</sub>
                               </span>
                               <Button
                                 variant="secondary"
-                                className="size-5"
+                                className="size-5 shrink-0"
                                 disabled={strategyMetrics.length <= 1}
                                 onClick={() =>
                                   handleRemoveMetric(metric.metricId)

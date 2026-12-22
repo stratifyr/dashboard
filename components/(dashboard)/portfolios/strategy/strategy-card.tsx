@@ -59,30 +59,30 @@ export default function StrategyCard({
 
   return (
     <>
-      <div className="relative">
+      <div className="relative shrink-0">
         <Card className="rounded-none border-0 border-b px-2 pt-0 pb-2 shadow-none">
-          <CardContent className="p-0 flex flex-col lg:flex-row lg:items-center gap-3">
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base md:text-lg font-semibold truncate">
+          <CardContent className="p-0 flex min-w-0 flex-col items-stretch gap-3 lg:flex-row lg:items-center">
+            <div className="flex w-full min-w-0 flex-col gap-2 lg:w-auto">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 pr-8">
+                <h2 className="min-w-0 max-w-full truncate text-base font-semibold md:text-lg">
                   {strategy.name}
                 </h2>
                 <Badge
                   variant="outline"
-                  className="text-xs flex items-center gap-1"
+                  className="shrink-0 text-xs flex items-center gap-1"
                 >
                   <Box size={12} /> {strategy.noOfHoldings} Stocks
                 </Badge>
                 <Badge
                   variant="outline"
-                  className="text-xs flex items-center gap-1"
+                  className="shrink-0 text-xs flex items-center gap-1"
                 >
                   <Calendar size={12} /> T+
                   {strategy.rebalanceInterval}
                 </Badge>
               </div>
-              <div className="text-xs text-muted-foreground flex flex-row gap-5">
-                <Label className="whitespace-nowrap overflow-hidden text-ellipsis">
+              <div className="text-xs text-muted-foreground flex min-w-0 max-w-full flex-row gap-5">
+                <Label className="block max-w-full truncate">
                   {portfolio.name} | {portfolio.universe.name}
                 </Label>
               </div>
@@ -92,6 +92,7 @@ export default function StrategyCard({
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
+                  aria-label="Strategy actions"
                   className="p-0 w-6 h-6 flex items-center justify-center text-xs absolute top-2 right-2"
                 >
                   <EllipsisVertical size={14} />
@@ -136,7 +137,7 @@ export default function StrategyCard({
         open={deletePortfolioDialogOpen}
         onOpenChange={setDeletePortfolioDialogOpen}
       >
-        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Are you sure?</DialogTitle>
           </DialogHeader>
@@ -164,16 +165,16 @@ function IndicatorWeights({ strategy }: { strategy: Strategy }) {
   }
 
   return (
-    <div className="flex flex-row flex-wrap gap-4 md:gap-6 lg:ml-auto pr-10 pt-2">
+    <div className="hidden flex-wrap items-center gap-x-6 pt-2 lg:ml-auto lg:flex lg:pr-10">
       {weights.map(({ indicator, icon: Icon, weight }) => (
         <div
           key={indicator}
-          className="flex flex-col items-center min-w-[60px]"
+          className="flex min-w-[60px] flex-col items-center gap-0.5"
         >
-          <span className="text-sm md:text-base font-semibold">
+          <span className="text-sm font-semibold tabular-nums md:text-base">
             {Number(weight.toFixed(2))}%
           </span>
-          <span className="text-xs text-muted-foreground flex items-center gap-1">
+          <span className="flex items-center gap-1 whitespace-nowrap text-xs text-muted-foreground">
             <Icon size={12} />
             {indicator}
           </span>
@@ -196,10 +197,10 @@ function ScoreFormula({ strategy }: { strategy: Strategy }) {
   };
 
   return (
-    <div className="p-8">
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
+    <div className="shrink-0 p-3 sm:p-6 lg:p-8">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-x-4 sm:gap-y-3">
         <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <span className="text-2xl">∑</span>
+          <span className="text-xl sm:text-2xl">∑</span>
           <span className="italic">
             W<sub>i</sub>
           </span>
@@ -212,19 +213,21 @@ function ScoreFormula({ strategy }: { strategy: Strategy }) {
 
         <span className="text-lg text-muted-foreground">=</span>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3">
+        <div className="flex w-full flex-wrap items-center justify-center gap-x-2 gap-y-2 sm:w-auto sm:gap-x-3 sm:gap-y-3">
           {metrics.map((metric, index) => {
             const [name, subscript] = metric.name.split("_");
             const Icon = indicatorIcons[metric.indicator];
 
             return (
-              <div key={metric.id} className="flex items-center gap-3">
+              <div key={metric.id} className="flex items-center gap-2 sm:gap-3">
                 {index > 0 && (
-                  <span className="text-lg text-muted-foreground/60">+</span>
+                  <span className="text-base text-muted-foreground/60 sm:text-lg">
+                    +
+                  </span>
                 )}
 
-                <div className="space-y-1.5">
-                  <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+                <div className="space-y-1 sm:space-y-1.5">
+                  <div className="flex items-baseline gap-1 whitespace-nowrap sm:gap-1.5">
                     <span className="text-sm font-semibold tabular-nums">
                       {(metric.weight / 100).toFixed(2)}
                     </span>
@@ -239,7 +242,7 @@ function ScoreFormula({ strategy }: { strategy: Strategy }) {
                   </div>
 
                   <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <Icon className="size-3" />
+                    <Icon className="size-3 shrink-0" />
                     <span>{metric.indicator}</span>
                   </div>
                 </div>
@@ -248,6 +251,12 @@ function ScoreFormula({ strategy }: { strategy: Strategy }) {
           })}
         </div>
       </div>
+      <p className="mt-2 text-center text-xs text-muted-foreground sm:mt-3 lg:hidden">
+        Each M<sub>i</sub>
+        <sup>R</sup> uses the metric&apos;s{" "}
+        <span className="font-medium text-foreground">Relative Score</span>{" "}
+        within the universe.
+      </p>
     </div>
   );
 }
