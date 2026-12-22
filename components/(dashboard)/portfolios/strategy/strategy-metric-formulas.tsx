@@ -28,9 +28,9 @@ export function FormulaFraction({
 }: FormulaFractionProps) {
   return (
     <div className="flex flex-col items-center gap-1 text-center">
-      <span>{numerator}</span>
+      <span className="whitespace-nowrap">{numerator}</span>
       <div className={cn("border-t border-current/70", lineWidth)} />
-      <span>{denominator}</span>
+      <span className="whitespace-nowrap">{denominator}</span>
     </div>
   );
 }

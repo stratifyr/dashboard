@@ -20,6 +20,7 @@ export const strategyMetricsColumns: ColumnDef<StrategyMetric>[] = [
     id: "weight",
     accessorFn: (row) => row.weight,
     header: "Metric",
+    meta: { className: "px-2 xl:px-4" },
     enableHiding: false,
     cell: ({ row }) => {
       const metric = row.original;
@@ -27,29 +28,27 @@ export const strategyMetricsColumns: ColumnDef<StrategyMetric>[] = [
       const IndicatorIcon = INDICATOR_ICONS[metric.indicator];
 
       return (
-        <div className="flex flex-col justify-center gap-1.5 pl-2 max-w-[300px] whitespace-normal">
-          <div className="flex flex-row justify-between">
-            <div className="flex items-center gap-2">
-              <span className="font-medium">
-                {name}
-                {subscript && <sub>{subscript}</sub>}
-              </span>
+        <div className="flex w-full max-w-none flex-col justify-center gap-1.5 pl-0 whitespace-normal sm:pl-2 md:max-w-[300px] lg:max-w-[220px] xl:max-w-[300px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">
+              {name}
+              {subscript && <sub>{subscript}</sub>}
+            </span>
 
-              <Badge
-                variant="outline"
-                className="items-center gap-1 py-0 text-xs text-muted-foreground"
-              >
-                {metric.indicator}
-                {IndicatorIcon && <IndicatorIcon className="size-3" />}
-              </Badge>
-            </div>
+            <Badge
+              variant="outline"
+              className="shrink-0 items-center gap-1 py-0 text-xs text-muted-foreground"
+            >
+              {metric.indicator}
+              {IndicatorIcon && <IndicatorIcon className="size-3" />}
+            </Badge>
           </div>
 
           <span className="text-xs text-muted-foreground">
             {METRIC_NAMES[metric.type] ?? metric.type} · {metric.period} trading
             days
           </span>
-          <span className="text-xs text-wrap pt-2 text-muted-foreground">
+          <span className="text-wrap pt-1.5 text-xs text-muted-foreground sm:pt-2">
             {INTERPRETATIONS[metric.type]}
           </span>
         </div>
@@ -58,7 +57,7 @@ export const strategyMetricsColumns: ColumnDef<StrategyMetric>[] = [
   },
   {
     id: "value",
-    meta: { className: "hidden md:table-cell" },
+    meta: { className: "px-1 text-center text-xs xl:px-2 xl:text-sm" },
     header: () => (
       <CenteredHeader
         label={
@@ -72,14 +71,17 @@ export const strategyMetricsColumns: ColumnDef<StrategyMetric>[] = [
       />
     ),
     cell: ({ row }) => (
-      <div className="mx-auto w-[250px] p-2 text-center">
+      <div className="mx-auto w-full max-w-[140px] whitespace-normal p-1 text-center xl:max-w-[180px] xl:p-2 2xl:max-w-[220px]">
         <ValueFormula metric={row.original} />
       </div>
     ),
   },
   {
     id: "normalizedValue",
-    meta: { className: "hidden md:table-cell" },
+    meta: {
+      className:
+        "hidden px-1 text-center text-xs lg:table-cell xl:px-2 xl:text-sm",
+    },
     header: () => (
       <CenteredHeader
         label={
@@ -94,14 +96,17 @@ export const strategyMetricsColumns: ColumnDef<StrategyMetric>[] = [
       />
     ),
     cell: ({ row }) => (
-      <div className="mx-auto w-[250px] p-2 text-center">
+      <div className="mx-auto w-full max-w-[140px] whitespace-normal p-1 text-center xl:max-w-[180px] xl:p-2 2xl:max-w-[220px]">
         <ScaledValueFormula metric={row.original} />
       </div>
     ),
   },
   {
     id: "relativeScore",
-    meta: { className: "hidden md:table-cell" },
+    meta: {
+      className:
+        "hidden px-1 text-center text-xs lg:table-cell xl:px-2 xl:text-sm",
+    },
     header: () => (
       <CenteredHeader
         label={
@@ -116,7 +121,7 @@ export const strategyMetricsColumns: ColumnDef<StrategyMetric>[] = [
       />
     ),
     cell: ({ row }) => (
-      <div className="mx-auto w-[250px] p-2 text-center">
+      <div className="mx-auto w-full max-w-[140px] whitespace-normal p-1 text-center xl:max-w-[180px] xl:p-2 2xl:max-w-[220px]">
         <RelativeScoreFormula metric={row.original} />
       </div>
     ),
