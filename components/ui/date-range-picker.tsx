@@ -94,22 +94,26 @@ export function DatePickerWithRange({
   };
 
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex w-full max-w-[280px] flex-col items-stretch gap-1.5 lg:w-auto lg:max-w-none lg:items-start">
       <Popover>
         <PopoverTrigger asChild>
-          <Button variant="ghost" className="h-auto px-2.5 py-1 font-normal">
+          <Button
+            variant="ghost"
+            className="h-auto w-full justify-center px-2.5 py-1.5 font-normal lg:w-auto lg:justify-start"
+          >
             <DateRangeDisplay startDate={startDate} endDate={endDate} />
           </Button>
         </PopoverTrigger>
 
         <PopoverContent
-          className="w-auto p-0"
+          className="max-h-[calc(100dvh-2rem)] w-auto max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain p-0"
           side="bottom"
           align="center"
           sideOffset={6}
+          collisionPadding={8}
         >
-          <Card className="w-full p-0 border-0 shadow-none gap-2">
-            <div className="flex gap-4 p-2">
+          <Card className="w-full gap-2 border-0 p-0 py-0 shadow-none">
+            <div className="flex flex-col gap-2 p-2 sm:flex-row sm:gap-4">
               {/* LEFT → FROM */}
               <Calendar
                 mode="single"
@@ -177,12 +181,13 @@ export function DatePickerWithRange({
           </Card>
         </PopoverContent>
       </Popover>
-      <div className="flex flex-row flex-wrap gap-1 w-full justify-between">
+      <div className="flex w-full flex-row gap-1">
         {RANGE_PRESETS.map((preset) => (
           <Button
             key={preset.label}
             variant="outline"
             size="xs"
+            className="h-7 min-w-0 flex-1 px-0 sm:h-6"
             onClick={() => applyPreset(preset.months)}
           >
             {preset.label}

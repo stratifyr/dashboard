@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 
-import { Box, Briefcase, Calendar, EllipsisVertical } from "lucide-react";
+import {
+  Box,
+  Briefcase,
+  Calendar,
+  EllipsisVertical,
+  SquarePen,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 
 import type { Portfolio } from "@/lib/types/portfolio";
@@ -43,6 +49,7 @@ export default function PortfolioSummaryCard(props: PortfolioSummaryCardProps) {
   const [deletePortfolioDialogOpen, setDeletePortfolioDialogOpen] =
     useState(false);
   const [editPortfolioDialogOpen, setEditPortfolioDialogOpen] = useState(false);
+  const [editPortfolioCashOnly, setEditPortfolioCashOnly] = useState(false);
 
   const totalHoldings = portfolioList.reduce(
     (sum, portfolio) => sum + (portfolio.strategy?.noOfHoldings ?? 0),
@@ -105,7 +112,10 @@ export default function PortfolioSummaryCard(props: PortfolioSummaryCardProps) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
-                  onClick={() => setEditPortfolioDialogOpen(true)}
+                  onClick={() => {
+                    setEditPortfolioCashOnly(false);
+                    setEditPortfolioDialogOpen(true);
+                  }}
                 >
                   Edit Portfolio
                 </DropdownMenuItem>
@@ -168,20 +178,30 @@ export default function PortfolioSummaryCard(props: PortfolioSummaryCardProps) {
               <div className="hidden flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-muted-foreground lg:flex">
                 {isConsolidated ? (
                   <>
-                    <span>Consolidated Holdings</span>
-                    <span aria-hidden="true" className="hidden sm:inline">
+                    <Label>Consolidated Holdings</Label>
+                    <Label aria-hidden="true" className="hidden sm:inline">
                       |
-                    </span>
-                    <span className="break-words">
-                      Cash Balance: {cashBalanceText}
-                    </span>
+                    </Label>
+                    <Label className="break-words">
+                      Cash: {cashBalanceText}
+                    </Label>
                   </>
                 ) : (
                   <>
-                    <span className="break-words">
+                    <Label className="break-words">
                       {singlePortfolio?.universe?.name} | Cash Balance:{" "}
                       {cashBalanceText}
-                    </span>
+                    </Label>
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setEditPortfolioCashOnly(true);
+                        setEditPortfolioDialogOpen(true);
+                      }}
+                      className="w-5 h-5 text-muted-foreground"
+                    >
+                      <SquarePen />
+                    </Button>
                   </>
                 )}
               </div>
@@ -240,10 +260,15 @@ export default function PortfolioSummaryCard(props: PortfolioSummaryCardProps) {
           >
             <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
               <DialogHeader>
-                <DialogTitle>Edit Portfolio</DialogTitle>
+                <DialogTitle>
+                  {editPortfolioCashOnly
+                    ? "Edit Cash Balance"
+                    : "Edit Portfolio"}
+                </DialogTitle>
               </DialogHeader>
               <PortfolioEditForm
                 portfolio={singlePortfolio}
+                showName={!editPortfolioCashOnly}
                 onSuccess={() => setEditPortfolioDialogOpen(false)}
               />
             </DialogContent>

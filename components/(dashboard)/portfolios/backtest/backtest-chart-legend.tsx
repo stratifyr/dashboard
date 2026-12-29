@@ -15,7 +15,7 @@ export function BackTestChartLegend({
   onSelect,
 }: BackTestChartLegendProps) {
   return (
-    <div className="flex w-full flex-row flex-wrap items-center justify-center gap-x-6 gap-y-2 p-4 text-xs">
+    <div className="flex w-full shrink-0 flex-row flex-wrap items-center justify-center gap-x-4 gap-y-2 p-3 text-xs sm:gap-x-6 sm:p-4">
       {benchmarkKeys.map((key) => {
         const active = selected === key;
 
@@ -27,14 +27,14 @@ export function BackTestChartLegend({
               if (!active) onSelect(key);
             }}
             aria-pressed={active}
-            className={`flex items-center gap-2 transition ${
+            className={`flex items-center gap-2 py-0.5 transition ${
               active
                 ? "cursor-default opacity-100"
                 : "opacity-50 hover:opacity-80"
             }`}
           >
             <span
-              className="h-2 w-2 rounded-xs"
+              className="h-2 w-2 shrink-0 rounded-xs"
               style={{
                 backgroundColor: BENCHMARK_COLOR_MAP[key] ?? "var(--primary)",
               }}

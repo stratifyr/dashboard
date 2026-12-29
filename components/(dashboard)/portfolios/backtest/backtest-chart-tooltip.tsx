@@ -17,7 +17,7 @@ export function BackTestChartTooltip({
   if (typeof label !== "string" && typeof label !== "number") return null;
 
   return (
-    <div className="min-w-[250px] rounded-lg border bg-background p-3 shadow-md">
+    <div className="min-w-[220px] max-w-[calc(100vw-2rem)] rounded-lg border bg-background p-2.5 shadow-md sm:min-w-[250px] sm:p-3">
       <div className="mb-2 text-xs text-muted-foreground">
         {formatLongDate(label)}
       </div>
@@ -39,7 +39,7 @@ export function BackTestChartTooltip({
             return (
               <div
                 key={entry.dataKey}
-                className="grid grid-cols-[minmax(0,1fr)_auto_3.75rem] items-center gap-x-3 text-xs tabular-nums"
+                className="grid grid-cols-[minmax(0,1fr)_auto_3.75rem] items-center gap-x-2 text-xs tabular-nums sm:gap-x-3"
               >
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span

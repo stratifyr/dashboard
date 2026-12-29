@@ -25,11 +25,13 @@ import { Input } from "@/components/ui/input";
 type PortfolioEditFormProps = {
   portfolio: Portfolio;
   onSuccess?: () => void;
+  showName?: boolean;
 };
 
 export function PortfolioEditForm({
   portfolio,
   onSuccess,
+  showName = true,
 }: PortfolioEditFormProps) {
   const updatePortfolioAction = useCallback(
     (prevState: FormState, formData: FormData) =>
@@ -57,19 +59,21 @@ export function PortfolioEditForm({
   return (
     <Form {...form}>
       <form action={formAction} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Name</FormLabel>
-              <FormControl>
-                <Input placeholder={portfolio.name} {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {showName && (
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl>
+                  <Input placeholder={portfolio.name} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
 
         <FormField
           control={form.control}

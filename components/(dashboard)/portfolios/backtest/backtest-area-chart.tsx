@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
+import { useBreakpoint } from "@/lib/hooks/use-breakpoint";
 import { BackTest } from "@/lib/types/backtest";
 import { asINR, asPL, formatShortDate } from "@/lib/utils";
 
@@ -33,6 +34,14 @@ export function BackTestAreaChart({
   backtest,
   onRangeChange,
 }: BackTestAreaChartProps) {
+  const breakpoint = useBreakpoint();
+  const tickCount =
+    breakpoint === "base"
+      ? 5
+      : breakpoint === "sm" || breakpoint === "md"
+        ? 6
+        : 8;
+
   const chartData = useMemo(
     () => buildNavData(backtest.snapshots),
     [backtest.snapshots],
@@ -112,8 +121,8 @@ export function BackTestAreaChart({
       });
     });
 
-    return niceScale(min, max);
-  }, [chartData, benchmark]);
+    return niceScale(min, max, tickCount);
+  }, [chartData, benchmark, tickCount]);
 
   const benchmarkValuePerNav = useMemo(() => {
     if (!benchmark) return null;
@@ -140,20 +149,23 @@ export function BackTestAreaChart({
       navScale.domain[1] * benchmarkValuePerNav,
     ];
 
-    return { domain, ticks: niceTicksWithin(domain[0], domain[1]) };
-  }, [navScale, benchmarkValuePerNav]);
+    return {
+      domain,
+      ticks: niceTicksWithin(domain[0], domain[1], tickCount),
+    };
+  }, [navScale, benchmarkValuePerNav, tickCount]);
 
   return (
-    <Card className="w-full h-auto md:flex-1 md:min-h-0 py-4 sm:py-0 pb-2 gap-2 rounded-none border-0 shadow-none">
-      <CardHeader className="grid shrink-0 grid-cols-1 md:grid-cols-3 gap-4 md:gap-0 md:items-center px-4 py-4">
-        <div className="flex flex-col gap-1">
+    <Card className="flex w-full min-h-0 flex-col gap-2 rounded-none border-0 py-0 shadow-none md:flex-1">
+      <CardHeader className="grid shrink-0 grid-cols-1 items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4 sm:py-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
           <span className="font-semibold">Performance</span>
-          <span className="text-muted-foreground text-sm">
+          <span className="text-xs text-muted-foreground sm:text-sm">
             Portfolio NAV vs Benchmarks
           </span>
         </div>
 
-        <div className="flex justify-center">
+        <div className="flex min-w-0 justify-center">
           <DatePickerWithRange
             startDate={backtest.startDate}
             endDate={backtest.endDate}
@@ -161,34 +173,34 @@ export function BackTestAreaChart({
           />
         </div>
 
-        <div className="flex flex-col text-sm md:justify-self-end">
-          <div className="flex flex-row justify-between items-center">
-            <div className="flex flex-row gap-2 items-center">
+        <div className="flex w-full min-w-0 flex-col gap-1 text-xs sm:text-sm lg:w-auto lg:min-w-[180px] lg:justify-self-end">
+          <div className="flex flex-row items-center justify-between gap-4">
+            <div className="flex min-w-0 flex-row items-center gap-2">
               <span
-                className="h-2 w-2 rounded-xs"
+                className="h-2 w-2 shrink-0 rounded-xs"
                 style={{ backgroundColor: portfolioColour }}
               />
-              <span className="text-muted-foreground">Portfolio</span>
+              <span className="truncate text-muted-foreground">Portfolio</span>
             </div>
 
-            <span className="font-semibold pl-4">
+            <span className="shrink-0 font-semibold tabular-nums">
               {asPL(Number(backtest.pl))}
             </span>
           </div>
 
           {selectedBenchmark && (
-            <div className="flex flex-row justify-between items-center">
-              <div className="flex flex-row gap-2 items-center">
+            <div className="flex flex-row items-center justify-between gap-4">
+              <div className="flex min-w-0 flex-row items-center gap-2">
                 <span
-                  className="h-2 w-2 rounded-xs"
+                  className="h-2 w-2 shrink-0 rounded-xs"
                   style={{ backgroundColor: selectedColor }}
                 />
-                <span className="text-muted-foreground">
+                <span className="truncate text-muted-foreground">
                   {selectedBenchmark.name}
                 </span>
               </div>
 
-              <span className="font-semibold pl-4">
+              <span className="shrink-0 font-semibold tabular-nums">
                 {asPL(Number(selectedBenchmark.pl))}
               </span>
             </div>
@@ -196,10 +208,10 @@ export function BackTestAreaChart({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-col px-4 md:flex-1 md:min-h-0">
+      <CardContent className="flex flex-col px-3 pb-0 sm:px-4 md:min-h-0 md:flex-1">
         <ChartContainer
           config={chartConfig}
-          className="w-full h-[50dvh] md:h-0 md:flex-1 md:min-h-0 aspect-auto select-none [&_g[class*='recharts-zIndex-layer']]:outline-hidden"
+          className="h-[52dvh] max-h-[420px] min-h-[260px] w-full aspect-auto select-none md:h-0 md:max-h-none md:min-h-0 md:flex-1 [&_g[class*='recharts-zIndex-layer']]:outline-hidden"
         >
           <AreaChart
             data={chartData}

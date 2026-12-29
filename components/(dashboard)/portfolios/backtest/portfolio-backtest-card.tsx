@@ -43,20 +43,20 @@ export default function PortfolioBackTestCard({
     <>
       <div className="relative shrink-0">
         <Card className="rounded-none border-0 border-b px-2 pt-0 pb-2 shadow-none">
-          <CardContent className="p-0 flex flex-row items-center gap-3">
-            <div className="flex min-w-0 shrink-0 flex-col justify-center gap-2">
-              <div className="flex min-w-0 flex-row items-center gap-2">
-                <h2 className="text-base md:text-lg font-semibold truncate">
+          <CardContent className="p-0 flex min-w-0 flex-col items-stretch gap-3 xl:flex-row xl:items-center">
+            <div className="flex w-full min-w-0 flex-col gap-1.5 xl:w-auto xl:max-w-[320px] xl:shrink-0">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 pr-8">
+                <h2 className="min-w-0 max-w-full truncate text-base font-semibold md:text-lg">
                   Backtest {portfolio.name}
                 </h2>
               </div>
-              <div className="text-xs text-muted-foreground flex flex-row items-center">
-                <Label className="whitespace-nowrap">
+              <div className="text-xs text-muted-foreground flex min-w-0 max-w-full flex-row items-center">
+                <Label className="block max-w-full truncate">
                   {portfolio.universe.name} | {portfolio.strategy.name}
                 </Label>
               </div>
             </div>
-            <dl className="hidden sm:flex flex-1 min-w-0 flex-row items-center justify-evenly gap-2 text-sm pt-2">
+            <dl className="grid w-full min-w-0 grid-cols-2 gap-x-4 gap-y-3 text-sm lg:grid-cols-4 lg:gap-x-2 xl:flex xl:flex-1 xl:items-center xl:justify-evenly xl:gap-2">
               <Stat
                 label="Absolute Return"
                 value={asPL(Number(backTest.pl))}
@@ -67,7 +67,6 @@ export default function PortfolioBackTestCard({
               <Stat
                 label="Portfolio Size"
                 value={`${portfolio.strategy?.noOfHoldings} (Equal Weight)`}
-                containerClassName="hidden lg:flex"
               />
 
               <Stat
@@ -75,7 +74,6 @@ export default function PortfolioBackTestCard({
                 value={`Weekly (1-${
                   (portfolio.strategy?.noOfHoldings ?? 0) * 2
                 } Ranks)`}
-                containerClassName="hidden lg:flex"
               />
 
               <Stat
@@ -123,7 +121,7 @@ export default function PortfolioBackTestCard({
         open={deletePortfolioDialogOpen}
         onOpenChange={setDeletePortfolioDialogOpen}
       >
-        <DialogContent className="sm:max-w-[425px] sm:rounded-lg">
+        <DialogContent className="sm:max-w-[425px] sm:rounded-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Are you sure?</DialogTitle>
           </DialogHeader>
@@ -142,23 +140,24 @@ function Stat({
   label,
   value,
   className,
-  containerClassName,
 }: {
   label: string;
   value: string;
   className?: string;
-  containerClassName?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-center",
-        containerClassName,
-      )}
-    >
-      <dt className="text-muted-foreground truncate">{label}</dt>
+    <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-center">
+      <dt
+        className="w-full truncate text-xs text-muted-foreground sm:text-sm"
+        title={label}
+      >
+        {label}
+      </dt>
 
-      <dd className={cn("font-medium tabular-nums truncate", className)}>
+      <dd
+        className={cn("w-full truncate font-medium tabular-nums", className)}
+        title={value}
+      >
         {value}
       </dd>
     </div>
