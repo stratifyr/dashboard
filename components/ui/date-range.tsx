@@ -18,8 +18,8 @@ export function DateRangeDisplay({
   const end = parseYYYYMMDD(endDate);
 
   return (
-    <div className="flex flex-row items-center gap-2 text-sm font-medium">
-      <CalendarIcon className="size-4 text-muted-foreground" />
+    <div className="flex flex-row items-center gap-2 text-xs font-medium sm:text-sm">
+      <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
       <span className="whitespace-nowrap">
         {format(start, "MMM dd, y")}{" "}
         <span className="text-muted-foreground px-1">-</span>{" "}
