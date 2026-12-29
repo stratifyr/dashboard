@@ -4,9 +4,7 @@ import { serverFetch } from "@/lib/api/utils/serverFetch";
 import { MarketData, Security } from "@/lib/types/security";
 
 export const getSecurities = cache(async (): Promise<Security[] | null> => {
-  return await serverFetch("/securities?page=1&perPage=1000", {
-    method: "GET",
-  });
+  return await serverFetch("/securities", { method: "GET" });
 });
 
 export async function getHistoricalData(
